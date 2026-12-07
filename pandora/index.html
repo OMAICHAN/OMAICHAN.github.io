@@ -1,239 +1,229 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ja">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>箱庭のパンドラ</title>
-<style>
-  html, body {
-    margin: 0;
-    padding: 0;
-    background: #ffffff;
-    color: #000000;
-    font-family: "Hiragino Mincho ProN", "Hiragino Mincho Pro", "Yu Mincho", "YuMincho", "Noto Serif JP", serif;
-  }
-  body {
-    line-height: 1.9;
-  }
-  /* 隠しリンクは普通の文字とまったく同じに見せる */
-  a {
-    color: inherit;
-    text-decoration: none;
-  }
-  a:hover, a:focus, a:active, a:visited {
-    color: inherit;
-    text-decoration: none;
-    outline: none;
-  }
-  .page {
-    display: none;
-    max-width: 720px;
-    margin: 0 auto;
-    padding: 48px 20px 80px;
-    box-sizing: border-box;
-  }
-  .page.active {
-    display: block;
-  }
-  h1 {
-    font-size: 1.6rem;
-    font-weight: normal;
-    margin: 0 0 1.5em;
-  }
-  p {
-    margin: 0 0 1.5em;
-  }
-  /* 4ページ目の見出し：改行しない1行固定、画面幅に合わせて自動縮小 */
-  h1.found {
-    white-space: nowrap;
-    font-size: clamp(16px, 5.7vw, 38px);
-  }
-  .imgwrap {
-    position: relative;
-    margin: 0 0 1.5em;
-    line-height: 0;
-  }
-  .imgwrap img.base {
-    display: block;
-    width: 100%;
-    height: auto;
-  }
-  .imgwrap img.missing {
-    position: absolute;
-    left: 0;
-    top: 0;
-    width: 100%;
-    height: 100%;
-    display: block;
-  }
-  .imgwrap img.missing.hidden {
-    display: none;
-  }
-  .imgwrap img.p5 {
-    display: block;
-    width: 100%;
-    height: auto;
-  }
-  /* 4ページ目：人形の顔だけがタップ判定（見た目の変化なし） */
-  .hotspot-doll {
-    position: absolute;
-    left: 34.2%;
-    top: 7.8%;
-    width: 28.6%;
-    height: 16.9%;
-    display: block;
-    cursor: default;
-  }
-  /* 5ページ目：文章は画面の一番上に近い位置から書き始まる */
-  #p5 {
-    padding-top: 16px;
-  }
-  #typewriter {
-    white-space: pre-wrap;
-    word-break: break-word;
-    min-height: 60vh;
-  }
-  #typewriter .tw-line {
-    display: block;
-    margin: 0 0 1em;
-  }
-</style>
-</head>
-<body>
-
-<!-- 1ページ目 -->
-<section class="page" id="p1">
-  <h1>唯什まいは<a href="#p2">存在</a>しません</h1>
-  <p>唯什まいという人間は存在しません。森の奥にある屋敷の中に、唯什まいという人間は存在しません。そこにあるのは、着飾られた少女のような人形とくまのぬいぐるみだけです。唯什まいを探さないでください。そこに唯什まいは居ません。</p>
-</section>
-
-<!-- 2ページ目 -->
-<section class="page" id="p2">
-  <h1>唯什まいは<a href="#p2">存在</a>しません</h1>
-  <p><a href="#p3">唯什まいを探さないでください。</a>その部屋に唯什まいは居ません。<a href="#p3">唯什まいを探さないでください。</a>唯什まいは存在しません。</p>
-  <div class="imgwrap" id="imgwrap2">
-    <img class="base" src="assets/p1.jpg" alt="">
-    <img class="missing" id="missing2" src="assets/p2-missing.jpg" alt="">
-  </div>
-</section>
-
-<!-- 3ページ目 -->
-<section class="page" id="p3">
-  <h1>唯什まいは<a href="#p2">存在</a>しません</h1>
-  <p>唯什まいは存在しません。その夜も、唯什まいは存在していません。<a href="#p4">薔薇</a>の庭を探さないでください。そこに唯什まいは居ません。</p>
-  <div class="imgwrap" id="imgwrap3">
-    <img class="base" src="assets/p3.jpg" alt="">
-    <img class="missing" id="missing3" src="assets/p4-missing.jpg" alt="">
-  </div>
-</section>
-
-<!-- 4ページ目 -->
-<section class="page" id="p4">
-  <h1 class="found">あなたは唯什まいを見つけました</h1>
-  <div class="imgwrap">
-    <img class="p5" src="assets/p5.jpg" alt="">
-    <a class="hotspot-doll" href="#p5" aria-label="人形の顔"></a>
-  </div>
-</section>
-
-<!-- 5ページ目 -->
-<section class="page" id="p5">
-  <div id="typewriter"></div>
-</section>
-
-<script>
-(function () {
-  var pages = ['p1', 'p2', 'p3', 'p4', 'p5'];
-
-  // Missing 画像のトグル（タップで絵が出たり隠れたりする）
-  function setupToggle(wrapId, missingId) {
-    var wrap = document.getElementById(wrapId);
-    var missing = document.getElementById(missingId);
-    if (!wrap || !missing) return;
-    wrap.addEventListener('click', function () {
-      missing.classList.toggle('hidden');
-    });
-  }
-  setupToggle('imgwrap2', 'missing2');
-  setupToggle('imgwrap3', 'missing3');
-
-  // タイプライター（5ページ目）
-  var lines = [
-    '唯什まいは存在しません。',
-    '唯什まいという人間は存在しません。森の奥にある屋敷の中に、唯什まいという人間は存在しません。そこにあるのは、着飾られた少女のような人形とくまのぬいぐるみだけです。唯什まいを探さないでください。そこに唯什まいは居ません。',
-    '唯什まいを探さないでください。その部屋に唯什まいは居ません。唯什まいを探さないでください。唯什まいは存在しません。',
-    '唯什まいは存在しません。その夜も、唯什まいは存在していません。薔薇の庭を探さないでください。そこに唯什まいは居ません。',
-    '唯什まいを探さないでください。綺麗に手入れされた人形は家を出ることを知りません。金魚は水槽の中でしか生きることができません。唯什まいは存在しません。',
-    '唯什まいは存在しません。この屋敷には夫婦とそのメイドだけが住んでいます。唯什まいを探さないでください。',
-    '唯什まいは存在しません。人形は動きません。唯什まいを探さないでください。',
-    '唯什まいという人間は存在しません。唯什まいは'
-  ];
-  var twTimer = null;
-  var twReturnTimer = null;
-
-  function stopTypewriter() {
-    if (twTimer !== null) { clearInterval(twTimer); twTimer = null; }
-    if (twReturnTimer !== null) { clearTimeout(twReturnTimer); twReturnTimer = null; }
-  }
-
-  function startTypewriter() {
-    stopTypewriter();
-    var box = document.getElementById('typewriter');
-    box.innerHTML = '';
-    var lineIndex = 0;
-    var charIndex = 0;
-    var currentSpan = null;
-
-    function newLine() {
-      currentSpan = document.createElement('span');
-      currentSpan.className = 'tw-line';
-      box.appendChild(currentSpan);
-    }
-    newLine();
-
-    twTimer = setInterval(function () {
-      if (lineIndex >= lines.length) {
-        clearInterval(twTimer);
-        twTimer = null;
-        // 書き終わって約0.3秒後に「存在しません」へ自動で戻る
-        twReturnTimer = setTimeout(function () {
-          location.href = '../nopandora/#loop';
-        }, 300);
-        return;
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light" />
+    <link rel="icon" href="data:," />
+    <title>箱庭のパンドラ</title>
+    <style>
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        background: #fff;
+        color: #000;
+        font-family: "Hiragino Mincho ProN", "Hiragino Mincho Pro", "Yu Mincho", "YuMincho", "Noto Serif JP", serif;
       }
-      var line = lines[lineIndex];
-      if (charIndex >= line.length) {
-        lineIndex++;
-        charIndex = 0;
-        if (lineIndex < lines.length) {
-          newLine();
+      main {
+        max-width: 640px;
+        margin: 0 auto;
+        padding: clamp(40px, 9vh, 96px) clamp(20px, 5vw, 32px) clamp(56px, 12vh, 120px);
+      }
+      .page {
+        display: none;
+        flex-direction: column;
+        gap: clamp(44px, 9vh, 88px);
+      }
+      .page.active { display: flex; }
+      h1 {
+        margin: 0;
+        font-size: clamp(28px, 6vw, 42px);
+        font-weight: 600;
+        line-height: 1.5;
+        letter-spacing: 0.06em;
+      }
+      #page4 h1 {
+        white-space: nowrap;
+        font-size: clamp(16px, 5.7vw, 38px);
+      }
+      #page4 p {
+        white-space: nowrap;
+        font-size: clamp(10px, 3vw, 17px);
+      }
+      p {
+        margin: 0;
+        font-size: clamp(15px, 2.4vw, 17px);
+        line-height: 2.1;
+        letter-spacing: 0.04em;
+      }
+      figure { margin: 0; }
+      figure img {
+        display: block;
+        width: 100%;
+        height: auto;
+      }
+      a.hidden-link {
+        color: inherit;
+        text-decoration: none;
+        cursor: inherit;
+        -webkit-tap-highlight-color: transparent;
+      }
+      a.hidden-link:focus-visible {
+        outline: 2px solid #000;
+        outline-offset: 2px;
+      }
+      .reveal-btn {
+        display: block;
+        position: relative;
+        width: 100%;
+        margin: 0;
+        padding: 0;
+        border: 0;
+        background: none;
+        cursor: pointer;
+        -webkit-tap-highlight-color: transparent;
+      }
+      .reveal-btn:focus-visible {
+        outline: 2px solid #000;
+        outline-offset: 3px;
+      }
+      .reveal-btn .overlay {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+      }
+      .reveal-btn.revealed .overlay { display: none; }
+      .img-wrap { position: relative; }
+      a.face-link {
+        position: absolute;
+        left: 34.2%;
+        top: 7.8%;
+        width: 28.6%;
+        height: 16.9%;
+        color: inherit;
+        text-decoration: none;
+        cursor: inherit;
+        -webkit-tap-highlight-color: transparent;
+      }
+      a.face-link:focus-visible {
+        outline: 2px solid #000;
+        outline-offset: 2px;
+      }
+      #page5 { margin-top: calc(-1 * clamp(32px, 7.5vh, 80px)); }
+      #page5 p { white-space: pre-wrap; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <section class="page" id="page1">
+        <h1>唯什まいは<a class="hidden-link" href="#p2">存在</a>しません</h1>
+
+        <p>唯什まいという人間は存在しません。森の奥にある屋敷の中に、唯什まいという人間は存在しません。そこにあるのは、着飾られた少女のような人形とくまのぬいぐるみだけです。唯什まいを探さないでください。そこに唯什まいは居ません。</p>
+      </section>
+
+      <section class="page" id="page2">
+        <h1>唯什まいは存在しません</h1>
+
+        <p>唯什まいを<a class="hidden-link" href="#p3">探さないでください</a>。その部屋に唯什まいは居ません。唯什まいを<a class="hidden-link" href="#p3">探さないでください</a>。唯什まいは存在しません。</p>
+
+        <figure>
+          <button type="button" class="reveal-btn" aria-pressed="true" aria-label="タップして画像を表示">
+            <img src="assets/p1.jpg" alt="白いボンネットの女の子がくまちゃんを抱えた油絵風イラスト" />
+            <img class="overlay" src="assets/p2-missing.jpg" alt="" aria-hidden="true" />
+          </button>
+        </figure>
+      </section>
+
+      <section class="page" id="page3">
+        <h1>唯什まいは存在しません</h1>
+
+        <p>唯什まいは存在しません。その夜も、唯什まいは存在していません。<a class="hidden-link" href="#p4">薔薇</a>の庭を探さないでください。そこに唯什まいは居ません。</p>
+
+        <figure>
+          <button type="button" class="reveal-btn" aria-pressed="true" aria-label="タップして画像を表示">
+            <img src="assets/p3.jpg" alt="ピンク髪の女の子が薔薇の庭でくまちゃんを抱えた油絵風イラスト" />
+            <img class="overlay" src="assets/p4-missing.jpg" alt="" aria-hidden="true" />
+          </button>
+        </figure>
+      </section>
+
+      <section class="page" id="page4">
+        <h1>あなたは唯什まいを見つけました</h1>
+
+        <figure>
+          <div class="img-wrap">
+            <img src="assets/p5.jpg" alt="白いドレスの人形の女の子と赤い薔薇、左にくまちゃんの油絵風イラスト" />
+            <a class="face-link" href="#p5" aria-label="人形の顔"></a>
+          </div>
+        </figure>
+      </section>
+
+      <section class="page" id="page5">
+        <p id="typewriter" aria-live="off"></p>
+      </section>
+    </main>
+    <script>
+      (function () {
+        var pages = {
+          '#p1': 'page1',
+          '#p2': 'page2',
+          '#p3': 'page3',
+          '#p4': 'page4',
+          '#p5': 'page5'
+        };
+        var typeText = [
+          '唯什まいは存在しません。',
+          '唯什まいという人間は存在しません。森の奥にある屋敷の中に、唯什まいという人間は存在しません。そこにあるのは、着飾られた少女のような人形とくまのぬいぐるみだけです。唯什まいを探さないでください。そこに唯什まいは居ません。',
+          '唯什まいを探さないでください。その部屋に唯什まいは居ません。唯什まいを探さないでください。唯什まいは存在しません。',
+          '唯什まいは存在しません。その夜も、唯什まいは存在していません。薔薇の庭を探さないでください。そこに唯什まいは居ません。',
+          '唯什まいを探さないでください。綺麗に手入れされた人形は家を出ることを知りません。金魚は水槽の中でしか生きることができません。唯什まいは存在しません。',
+          '唯什まいは存在しません。この屋敷には夫婦とそのメイドだけが住んでいます。唯什まいを探さないでください。',
+          '唯什まいは存在しません。人形は動きません。唯什まいを探さないでください。',
+          '唯什まいという人間は存在しません。唯什まいは'
+        ].join('\n');
+        var typeEl = document.getElementById('typewriter');
+        var typeTimer = null;
+        var backTimer = null;
+        function stopTypewriter() {
+          if (typeTimer !== null) { clearInterval(typeTimer); typeTimer = null; }
+          if (backTimer !== null) { clearTimeout(backTimer); backTimer = null; }
         }
-        return;
-      }
-      currentSpan.textContent += line.charAt(charIndex);
-      charIndex++;
-    }, 30);
-  }
+        function startTypewriter() {
+          stopTypewriter();
+          typeEl.textContent = '';
+          var i = 0;
+          typeTimer = setInterval(function () {
+            i++;
+            typeEl.textContent = typeText.slice(0, i);
+            if (i >= typeText.length) {
+              clearInterval(typeTimer);
+              typeTimer = null;
+              backTimer = setTimeout(function () {
+                try { sessionStorage.setItem('omai-loop', '1'); } catch (e) {}
+                location.href = '../nopandora/#loop';
+              }, 300);
+            }
+          }, 30);
+        }
+        function showPage() {
+          var id = pages[location.hash] || 'page1';
+          var sections = document.querySelectorAll('.page');
+          for (var i = 0; i < sections.length; i++) {
+            sections[i].classList.toggle('active', sections[i].id === id);
+          }
+          window.scrollTo(0, 0);
+          if (id === 'page5') {
+            startTypewriter();
+          } else {
+            stopTypewriter();
+          }
+        }
+        window.addEventListener('hashchange', showPage);
+        showPage();
 
-  // ハッシュによるページ切り替え（ブラウザの戻るで前のページに戻れる）
-  function showPage() {
-    var hash = (location.hash || '').replace('#', '');
-    var id = pages.indexOf(hash) !== -1 ? hash : 'p1';
-    for (var i = 0; i < pages.length; i++) {
-      var el = document.getElementById(pages[i]);
-      if (el) el.classList.toggle('active', pages[i] === id);
-    }
-    if (id === 'p5') {
-      startTypewriter();
-    } else {
-      stopTypewriter();
-    }
-    window.scrollTo(0, 0);
-  }
-
-  window.addEventListener('hashchange', showPage);
-  showPage();
-})();
-</script>
-</body>
+        var btns = document.querySelectorAll('.reveal-btn');
+        for (var j = 0; j < btns.length; j++) {
+          (function (btn) {
+            btn.addEventListener('click', function () {
+              var revealed = btn.classList.toggle('revealed');
+              btn.setAttribute('aria-pressed', String(!revealed));
+              btn.setAttribute('aria-label', revealed ? 'タップして画像を隠す' : 'タップして画像を表示');
+            });
+          })(btns[j]);
+        }
+      })();
+    </script>
+  </body>
 </html>

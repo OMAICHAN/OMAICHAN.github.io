@@ -1,751 +1,2215 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ja">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>✦︎おまいちゃんについて✦︎</title>
-<style>
-:root{
-  --pink:#FFBFD7;
-  --pink-deep:#ff3f8e;
-  --pink-card:#ff8fbf;
-  --red:#e60012;
-  --bg:#150a0f;
-  --surface:#210f18;
-  --surface2:#2b1420;
-  --text:#ffe9f2;
-  --muted:#d3a2b8;
-  --line:#57283d;
-  --ink:#160a10;
-}
-*{box-sizing:border-box}
-html{scroll-behavior:smooth}
-body{
-  margin:0;
-  background:var(--bg);
-  color:var(--text);
-  font-family:"Hiragino Maru Gothic ProN","Hiragino Sans","Noto Sans JP",sans-serif;
-  line-height:1.75;
-  -webkit-text-size-adjust:100%;
-}
-img{max-width:100%;height:auto;display:block}
-a{color:var(--pink-card)}
-.hot{color:var(--pink-deep);font-weight:900}
-.rainbow{
-  background-image:linear-gradient(90deg,#ff004c,#ff8c00,#ffee00,#00c853,#00b0ff,#7b1fa2,#ff004c);
-  background-size:200% 100%;
-  -webkit-background-clip:text;background-clip:text;
-  color:transparent;
-  animation:rainbowFlow 1s linear infinite;
-}
-@keyframes rainbowFlow{from{background-position:0% 0}to{background-position:200% 0}}
-.rainbow-huge{
-  display:block;text-align:center;white-space:nowrap;
-  font-size:clamp(1.05rem,calc((100vw - 46px) / 20),1.9rem);
-  font-weight:900;
-}
-.rainbow-big{display:block;text-align:center;font-size:1.5em;font-weight:900;margin-top:.4em}
-@keyframes buruburu{
-  0%{transform:translate(0,0) rotate(0deg)}
-  25%{transform:translate(1.6px,-1px) rotate(2.8deg)}
-  50%{transform:translate(-1.6px,1px) rotate(-2.8deg)}
-  75%{transform:translate(1px,1px) rotate(1.5deg)}
-  100%{transform:translate(0,0) rotate(0deg)}
-}
-.buruburu-mid{animation:buruburu .24s linear infinite}
-@keyframes floaty{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
-@keyframes heartSwap{0%,100%{color:var(--pink-deep)}50%{color:#000}}
-.heart-band{
-  display:flex;justify-content:space-between;align-items:center;
-  font-size:.85rem;line-height:1;margin:1.1em 0;overflow:hidden;
-}
-.heart-band span{animation:heartSwap 1.8s ease-in-out infinite}
-.heart-band span:nth-child(even){animation-delay:-.9s}
-/* ---- loading ---- */
-#loading{
-  position:fixed;inset:0;z-index:1000;
-  background:var(--pink);
-  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;
-  transition:opacity .6s ease;
-}
-#loading.done{opacity:0;pointer-events:none}
-.loading-text{
-  color:var(--pink-deep);
-  font-size:clamp(1.5rem,6vw,2.2rem);
-  font-weight:900;letter-spacing:.04em;
-  display:flex;flex-wrap:wrap;justify-content:center;
-}
-.loading-text .wave-char{display:inline-block;animation:loadingWave 3s ease-in-out infinite;animation-delay:calc(var(--i) * .09s)}
-@keyframes loadingWave{0%{transform:translateY(0)}20%{transform:translateY(-.22em)}40%{transform:translateY(0)}100%{transform:translateY(0)}}
-.loading-bar{width:min(72vw,320px);height:14px;background:#fff5f8;border-radius:999px;overflow:hidden}
-.loading-bar-fill{height:100%;width:0%;background:var(--pink-deep);border-radius:999px}
-/* ---- header ---- */
-.page-nav{
-  position:fixed;top:0;left:0;right:0;z-index:500;
-  background:var(--bg);
-  border-bottom:2px solid var(--pink-card);
-}
-.nav-bar{
-  position:relative;height:52px;
-  display:flex;align-items:center;justify-content:center;
-}
-.nav-brand{
-  color:var(--text);text-decoration:none;
-  font-weight:900;letter-spacing:.18em;font-size:1.05rem;
-}
-.nav-brand:hover,.nav-brand:focus{color:var(--text);text-decoration:none}
-.menu-wrap{position:absolute;right:10px;top:50%;transform:translateY(-50%)}
-#menuBtn{
-  background:transparent;color:var(--text);
-  border:1.5px solid var(--pink-card);border-radius:999px;
-  padding:.3em 1em;font:inherit;font-weight:700;cursor:pointer;
-}
-#menuDrop{
-  display:none;position:absolute;right:0;top:calc(100% + 8px);
-  min-width:190px;background:var(--surface2);
-  border:1.5px solid var(--pink-card);border-radius:12px;
-  padding:.4em;box-shadow:0 8px 24px rgba(0,0,0,.5);
-}
-#menuDrop.open{display:block}
-#menuDrop a{
-  display:block;padding:.55em .8em;border-radius:8px;
-  color:var(--text);text-decoration:none;font-weight:700;
-}
-#menuDrop a.active{background:var(--pink-deep);color:#fff}
-.spikes-down{
-  height:12px;
-  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='12' viewBox='0 0 18 12'%3E%3Cpolygon points='0,0 18,0 9,12' fill='%23ff8fbf'/%3E%3C/svg%3E");
-  background-repeat:repeat-x;background-size:18px 12px;
-}
-.spikes-up{
-  height:12px;
-  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='12' viewBox='0 0 18 12'%3E%3Cpolygon points='0,12 18,12 9,0' fill='%23000'/%3E%3C/svg%3E");
-  background-repeat:repeat-x;background-size:18px 12px;
-}
-body.himitsu-mode .page-nav,body.himitsu-mode .spikes-up,body.himitsu-mode footer,body.himitsu-mode #scrollBtn{display:none}
-main{padding-top:66px}
-.page{max-width:720px;margin:0 auto;padding:0 18px 3em}
-.page[hidden]{display:none}
-/* ---- hero ---- */
-.hero{text-align:center;padding-top:1.2em}
-.main-label{
-  display:inline-block;background:var(--pink-card);color:#fff;
-  font-weight:900;letter-spacing:.14em;
-  padding:.25em 1.1em;border-radius:999px;margin-bottom:.8em;
-}
-.hero img.main-visual{width:min(100%,480px);margin:0 auto;border-radius:14px}
-.hero h1{
-  font-size:clamp(2.2rem,9vw,3.2rem);
-  margin:.35em 0 .1em;white-space:nowrap;
-  display:flex;align-items:center;justify-content:center;gap:.35em;
-}
-.hero-heart{color:var(--pink-deep);animation:floaty 2.6s ease-in-out infinite;line-height:1}
-.hero-heart.small{font-size:1.1rem}
-.hero-heart.big{font-size:1.9rem;animation-duration:3.1s;animation-delay:-.8s}
-.hero-lead{margin:.6em 0 0;font-size:1.02rem}
-.hero-realname{margin:.5em 0 0;color:var(--muted)}
-/* ---- sections ---- */
-section.block{margin-top:2.6em}
-.section-head{display:flex;align-items:baseline;gap:.6em;border-bottom:2px solid var(--line);padding-bottom:.3em;margin-bottom:1em}
-.badge{
-  background:var(--pink-deep);color:#fff;font-weight:900;
-  font-size:.85rem;padding:.1em .6em;border-radius:999px;flex:none;
-}
-.section-head h2{margin:0;font-size:1.45rem}
-.card{
-  background:var(--surface);border:1.5px solid var(--line);
-  border-radius:14px;padding:1em 1.1em;margin-bottom:1em;
-}
-.card h3{margin:.1em 0 .6em;color:var(--pink-deep);font-size:1.15rem}
-.card h3 .mark{color:var(--pink-deep)}
-.card p{margin:.45em 0}
-.card ul{margin:.4em 0;padding-left:1.2em}
-.card li{margin:.25em 0}
-.lbl{
-  display:inline-block;background:var(--pink-deep);color:#fff;
-  font-size:.8rem;font-weight:900;border-radius:999px;
-  padding:.1em .7em;margin-right:.5em;vertical-align:middle;
-}
-.note{color:var(--muted);font-size:.92rem}
-.dotted{border-top:1px dashed var(--pink-card);padding-top:.55em}
-.chip{
-  display:inline-block;width:1.1em;height:1.1em;border-radius:4px;
-  background:var(--red);vertical-align:-0.15em;margin-left:.2em;
-  border:1px solid rgba(255,255,255,.5);
-}
-/* ---- sonota ---- */
-.sonota-item{display:flex;gap:1em;align-items:flex-start}
-.sonota-icon{flex:none;width:64px;height:64px;display:flex;align-items:center;justify-content:center}
-.sonota-icon .static-heart{
-  width:56px;height:56px;background:#111;border-radius:10px;
-  display:flex;align-items:center;justify-content:center;
-  color:var(--pink);font-size:1.7rem;
-}
-.sonota-icon img{width:60px;height:60px;object-fit:contain}
-.sonota-item h3{margin:.1em 0 .4em}
-.sonota-item p{margin:.3em 0}
-/* ---- other pages ---- */
-.other-card{
-  display:block;text-decoration:none;color:var(--text);
-  background:var(--surface);border:1.5px solid var(--line);
-  border-radius:14px;padding:1em 1.1em;margin-bottom:1em;
-}
-.other-card h3{margin:0 0 .3em;color:var(--pink-card)}
-.other-card p{margin:0;color:var(--muted)}
-.settei-link{display:flex;gap:.9em;align-items:flex-start;margin-top:1.4em}
-.qmark{
-  flex:none;width:52px;height:52px;border-radius:50%;
-  background:var(--surface2);border:1.5px solid var(--pink-card);
-  color:var(--pink-card);text-decoration:none;
-  display:flex;align-items:center;justify-content:center;
-  font-size:1.7rem;font-weight:900;
-  animation:qsway 2.6s ease-in-out infinite;
-}
-@keyframes qsway{0%,100%{transform:rotate(-9deg)}50%{transform:rotate(9deg)}}
-.settei-link p{margin:.2em 0}
-.go{color:var(--pink-card);font-weight:900;text-decoration:none}
-/* ---- sub pages ---- */
-.eyebrow{
-  text-align:center;color:var(--muted);
-  letter-spacing:.35em;font-size:.8rem;margin:1.6em 0 0;text-transform:uppercase;
-}
-.page-title{text-align:center;margin:.15em 0 .1em;font-size:clamp(1.8rem,7vw,2.4rem)}
-.page-lead{text-align:center;color:var(--muted);margin:.4em 0 1.2em}
-.subhead{
-  color:var(--pink-deep);text-align:center;
-  font-size:1.25rem;margin:1.6em 0 .6em;font-weight:900;
-}
-.subhead .mark{color:var(--pink-deep)}
-.doc-img{width:min(100%,480px);margin:0 auto 1em;border-radius:12px}
-.doc-img.tall{width:min(100%,420px)}
-.cutout{max-height:60vh;width:auto;max-width:100%;margin:0 auto 1em}
-.pierce-label{color:var(--pink-deep);font-weight:900;margin:1.2em 0 .4em}
-.caption{color:var(--muted);font-size:.95rem;margin:.5em 0 1.2em}
-.reveal-link{
-  color:var(--pink-deep);font-weight:900;
-  border-bottom:2px dotted var(--pink-deep);cursor:pointer;
-}
-.chest-reveal{margin-top:.8em}
-.chest-reveal[hidden]{display:none}
-.nakama-row{display:flex;justify-content:center;gap:1em;margin:1em 0 .4em}
-.nakama-cell{text-align:center}
-.nakama-cell img{width:64px;height:64px;object-fit:contain;margin:0 auto}
-.nakama-cell .nm{font-size:.8rem;white-space:nowrap;margin-top:.2em}
-.back-btn{
-  display:inline-block;margin-top:2em;padding:.55em 1.4em;
-  border:1.5px solid var(--pink-card);border-radius:999px;
-  color:var(--text);text-decoration:none;font-weight:700;
-}
-/* ---- gallery ---- */
-.gallery-grid{
-  display:grid;grid-template-columns:repeat(2,1fr);gap:1em;
-}
-.gallery-grid figure{margin:0}
-.gallery-grid img{border-radius:12px;width:100%}
-.gallery-grid figcaption{text-align:center;margin-top:.4em;font-size:.92rem}
-.gallery-grid figcaption .nm{color:var(--pink-deep);font-weight:900}
-.empty-slot{
-  border:2px dashed var(--line);border-radius:12px;
-  display:flex;align-items:center;justify-content:center;
-  min-height:160px;color:var(--muted);text-align:center;padding:1em;
-}
-/* ---- settei ---- */
-.settei-hero-card{text-align:center}
-.settei-hero-title{
-  font-size:clamp(2.2rem,7.4vw,3.6rem);
-  font-weight:900;line-height:1.35;margin:.2em 0 .4em;
-}
-.settei-hero-body{margin:.4em 0}
-.reason-card p{margin:.5em 0}
-.center{text-align:center}
-/* ---- himitsu ---- */
-#page-himitsu{
-  min-height:100vh;background:var(--pink);color:var(--ink);
-  display:flex;flex-direction:column;align-items:center;justify-content:center;
-  text-align:center;gap:1.2em;max-width:none;margin:0;padding:2em 18px;
-}
-#page-himitsu[hidden]{display:none}
-.attention{
-  color:var(--pink-deep);font-weight:900;
-  font-size:clamp(1.8rem,8vw,2.6rem);letter-spacing:.06em;
-  animation:attentionBlink 1s ease-in-out infinite;
-}
-@keyframes attentionBlink{0%,100%{opacity:1}50%{opacity:0}}
-.himitsu-text{font-size:1.15rem;margin:0}
-.himitsu-btns{display:flex;gap:1em}
-.btn-yes,.btn-no{
-  display:inline-block;padding:.6em 2.2em;border-radius:999px;
-  font:inherit;font-weight:900;text-decoration:none;cursor:pointer;border:none;
-}
-.btn-yes{background:var(--pink-deep);color:#fff}
-.btn-no{background:#111;color:#fff}
-.secret-imgs img{width:min(100%,480px);margin:0 auto 1.4em;border-radius:12px}
-/* ---- footer / scroll btn ---- */
-footer{
-  text-align:center;padding:1.4em 1em 2em;
-  color:var(--muted);letter-spacing:.1em;
-}
-.foot-link{color:inherit;text-decoration:none}
-.foot-link:hover,.foot-link:focus{color:inherit;text-decoration:none}
-#scrollBtn{
-  position:fixed;right:16px;bottom:18px;z-index:400;
-  width:56px;height:56px;border-radius:50%;border:none;cursor:pointer;
-  background:#111;color:var(--pink-card);
-  font-size:1.4rem;line-height:1;
-  display:none;align-items:center;justify-content:center;
-  box-shadow:0 4px 16px rgba(0,0,0,.5);
-}
-#scrollBtn.show{display:flex}
-#scrollBtn.top-mode{background:var(--pink-deep);color:#fff}
-#scrollBtn .arrow{display:inline-block;animation:arrowBob 1.4s ease-in-out infinite}
-@keyframes arrowBob{0%,100%{transform:translateY(-2px)}50%{transform:translateY(3px)}}
-.moko-fly{position:fixed;z-index:390;width:64px;height:64px;pointer-events:none}
-.moko-fly.fall{top:-80px;animation:mokoFall linear forwards}
-.moko-fly.launch{bottom:-80px;animation:mokoLaunch linear forwards}
-@keyframes mokoFall{from{transform:translateY(-10vh) rotate(0deg)}to{transform:translateY(115vh) rotate(340deg)}}
-@keyframes mokoLaunch{from{transform:translateY(10vh) rotate(0deg)}to{transform:translateY(-115vh) rotate(-340deg)}}
-body.himitsu-mode main{padding-top:0}
-@media (prefers-reduced-motion:reduce){
-  html{scroll-behavior:auto}
-  .loading-text .wave-char,.rainbow,.buruburu-mid,.hero-heart,
-  .heart-band span,.attention,.qmark,#scrollBtn .arrow{animation:none !important}
-}
-</style>
-</head>
-<body>
-<div id="loading" role="status" aria-label="読み込み中">
-  <div class="loading-text" id="loadingText" aria-label="Now Loading…♡"></div>
-  <div class="loading-bar"><div class="loading-bar-fill" id="loadingFill"></div></div>
-</div>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="dark" />
+    <link rel="icon" href="data:," />
+    <title>✦︎おまいちゃんについて✦︎</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;700;800&family=Zen+Maru+Gothic:wght@700;900&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) { min-height: 2rem; }
 
-<header class="page-nav">
-  <div class="nav-bar">
-    <a class="nav-brand" href="#top">OMAI-CHAN</a>
-    <div class="menu-wrap">
-      <button id="menuBtn" aria-haspopup="true" aria-expanded="false">MENU</button>
-      <nav id="menuDrop" aria-label="メニュー">
-        <a href="#top" data-page="top">トップ</a>
-        <a href="#shiryou" data-page="shiryou">資料</a>
-        <a href="#gallery" data-page="gallery">いろんなおまいちゃん</a>
-        <a href="#settei" data-page="settei">？？？</a>
-      </nav>
-    </div>
-  </div>
-  <div class="spikes-down" aria-hidden="true"></div>
-</header>
+      :root {
+        color-scheme: dark;
+        --bg: #1a0e16;
+        --bg-deep: #120810;
+        --card: #2a1622;
+        --card-alt: #331b2a;
+        --ink: #ffeef6;
+        --ink-soft: #e3aec6;
+        --line: #f7bcd6;
+        --pink: #f277ae;
+        --pink-sent: #ffbfd7;
+        --pink-deep: #ff8fbf;
+        --red: #ff5d7e;
+        --black: #0d060b;
+        --on-black: #ffd9e9;
+        --shadow: #f06ba4;
+        --dot: rgba(255, 217, 233, 0.14);
+      }
 
-<main>
-<!-- ============ TOP ============ -->
-<section class="page" id="page-top">
-  <div class="hero">
-    <div><span class="main-label">✦ MAIN VISUAL ✦</span></div>
-    <img class="main-visual" src="assets/omai-first.jpg" alt="おまいちゃんのメインイラスト（赤ピンクの髪・メンダコ耳・ネクタイを引っ張る）">
-    <h1><span class="hero-heart small" aria-hidden="true">♥</span>おまい<span class="hot">ちゃん</span><span class="hero-heart big" aria-hidden="true">♥</span></h1>
-    <p class="hero-realname">本名：唯什まい</p>
-    <p class="hero-lead">ちょっぴり<span class="hot">えっち</span>で<span class="hot">バイオレンス</span>な<span class="hot">ドマゾ</span>の女の子。<br>頭の<span class="hot">メンダコ耳</span>はぷりぷりしていて新鮮。ぴこぴこ動く。<br><span class="hot">おっぱい</span>の大きさは<span class="rainbow">自由自在</span>。夢たっぷり。</p>
-    <div class="heart-band" aria-hidden="true"></div>
-  </div>
+      * { box-sizing: border-box; }
+      html { scroll-behavior: smooth; }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: "M PLUS Rounded 1c", "Hiragino Maru Gothic ProN", sans-serif;
+        font-weight: 500;
+        line-height: 1.75;
+        -webkit-font-smoothing: antialiased;
+      }
+      ::selection { background: var(--pink-deep); color: #fff; }
 
-  <section class="block" id="sec-namae">
-    <div class="section-head"><span class="badge">01</span><h2>なまえ</h2></div>
-    <div class="card">
-      <p><span class="lbl">おなまえ</span>おまいちゃん</p>
-      <p><span class="lbl">ほんとうのなまえ</span>唯什まい</p>
-      <p>「いとお まい」と読みます。</p>
-    </div>
-  </section>
+      .wrap { max-width: 1060px; margin: 0 auto; padding: 0 20px; }
 
-  <section class="block" id="sec-mitame">
-    <div class="section-head"><span class="badge">02</span><h2>みため</h2></div>
-    <div class="card">
-      <h3><span class="mark">✦︎</span>かみがた<span class="mark">✦︎</span></h3>
-      <ul>
-        <li>クラゲカット。</li>
-        <li>顔周りは姫カット。</li>
-        <li>髪色は赤黒で、前髪と襟足は黒、ボブ部分は赤に近いピンク。</li>
-        <li>襟足はボブの内側にあり、長め。</li>
-      </ul>
-      <p class="note">髪型髪色の詳細は資料をご参照ください</p>
-    </div>
-    <div class="card">
-      <h3><span class="mark">✦︎</span>かお<span class="mark">✦︎</span></h3>
-      <ul>
-        <li>赤い目</li>
-        <li>まろ眉</li>
-        <li>まつ毛バチバチ</li>
-        <li>口ピアス</li>
-        <li>スプリットタン</li>
-        <li>舌ピ</li>
-        <li>両耳にピアスあり</li>
-      </ul>
-      <p class="note">ピアスに関しては資料をご参照ください</p>
-    </div>
-    <div class="card">
-      <h3><span class="mark">✦︎</span>からだ<span class="mark">✦︎</span></h3>
-      <ul>
-        <li>胸がとても大きい</li>
-        <li>むちむちでやわらかい</li>
-        <li>右腕にスカリフィケーション</li>
-      </ul>
-      <p class="note">スカリフィケーションに関しては資料をご参照ください</p>
-    </div>
-  </section>
+      /* ---------- halftone bands ---------- */
+      .halftone {
+        background-image: radial-gradient(circle, var(--dot) 1.6px, transparent 1.7px);
+        background-size: 15px 15px;
+      }
 
-  <section class="block" id="sec-fukusou">
-    <div class="section-head"><span class="badge">03</span><h2>ふくそう</h2></div>
-    <div class="card">
-      <p>基本は制服ですが、どんな服を着せてもOK！</p>
-      <p class="dotted">✦︎基本は白シャツ、膝上スカート、緑のネクタイ、黒ニーハイ</p>
-      <p class="dotted">✦︎着てても着てなくても脱ぎかけでも下着のみでも裸でもOK！</p>
-      <p>✦︎下着もどんなものでもOK！シンプル、派手、えっちなもの……なんでも可！</p>
-      <p>✦︎ネイルは長めで赤 or 黒<span class="chip" aria-label="赤の色見本"></span></p>
-    </div>
-  </section>
+      /* ---------- hero ---------- */
+      .hero {
+        position: relative;
+        overflow: hidden;
+        background: linear-gradient(180deg, var(--bg-deep), var(--bg) 78%);
+        padding: 44px 0 0;
+      }
+      .hero-inner {
+        display: grid;
+        grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+        gap: 40px;
+        align-items: center;
+      }
+      .hero-photo { position: relative; padding: 10px 6px 26px; }
+      .hero-photo figure {
+        margin: 0;
+        transform: rotate(-1.6deg);
+      }
+      .hero-photo img {
+        display: block;
+        width: 100%;
+        height: auto;
+        filter: drop-shadow(9px 10px 0 rgba(239, 95, 157, 0.45)) drop-shadow(0 20px 22px rgba(23, 16, 26, 0.25));
+      }
+      .tape {
+        position: absolute;
+        top: 2px;
+        left: 4%;
+        transform: rotate(-7deg);
+        background: var(--pink-deep);
+        color: #fff;
+        font-family: "Zen Maru Gothic", sans-serif;
+        font-weight: 900;
+        font-size: 0.8rem;
+        letter-spacing: 0.22em;
+        padding: 4px 18px 5px;
+        z-index: 2;
+        box-shadow: 2px 3px 0 rgba(23, 16, 26, 0.25);
+      }
+      .hero-text { padding-bottom: 30px; }
+      .hero-name-en {
+        font-family: "Zen Maru Gothic", sans-serif;
+        font-weight: 900;
+        letter-spacing: 0.3em;
+        font-size: 0.85rem;
+        color: var(--pink-deep);
+        margin: 0 0 6px;
+      }
+      h1 {
+        font-family: "Zen Maru Gothic", sans-serif;
+        font-weight: 900;
+        font-size: clamp(2.75rem, 7vw, 4.7rem);
+        line-height: 1.08;
+        margin: 0 0 14px;
+        letter-spacing: 0.02em;
+      }
+      .hero h1 { white-space: nowrap; }
+      h1 .toge { color: #ff3f8e; }
+      .hero-realname {
+        display: inline-block;
+        background: var(--black);
+        color: var(--on-black);
+        font-weight: 800;
+        font-size: clamp(1.02rem, 3.4vw, 1.3rem);
+        padding: 8px 20px;
+        transform: rotate(-0.6deg);
+        box-shadow: 5px 5px 0 var(--pink);
+        margin: 0 0 22px;
+      }
+      .hero-realname ruby rt { font-size: 0.52em; font-weight: 700; letter-spacing: 0.08em; }
+      .hero-lead {
+        font-size: clamp(1rem, 3vw, 1.13rem);
+        font-weight: 700;
+        margin: 0 0 26px;
+        max-width: 30em;
+      }
+      .hero-lead strong { color: var(--pink-deep); }
+      .h1-heart {
+        display: inline-block;
+        margin-left: 0.1em;
+        color: #ff3f8e;
+        animation: floaty 4.6s ease-in-out infinite;
+      }
+      .h1-heart svg { display: block; width: 0.4em; height: auto; }
+      .h1-heart.small {
+        margin-left: 0.06em;
+        animation-duration: 3.7s;
+        animation-delay: -1.4s;
+      }
+      .h1-heart.small svg { width: 0.24em; }
+      @keyframes floaty {
+        0%, 100% { transform: translateY(0) rotate(-6deg); }
+        50% { transform: translateY(-12px) rotate(5deg); }
+      }
 
-  <section class="block" id="sec-sonota">
-    <div class="section-head"><span class="badge">04</span><h2>そのた</h2></div>
-    <div class="card sonota-item">
-      <div class="sonota-icon"><span class="static-heart" aria-hidden="true">♥</span></div>
-      <div>
-        <h3>じつは、ふしぎな女の子…？</h3>
-        <p>あなた次第でおまいちゃんは<span class="hot">どんな姿</span>にもなります…♡<br><span class="hot">ドマゾ</span>の<span class="hot">性質</span>を変えたり、<span class="hot">性別</span>を変えたり…♡</p>
+      /* ---------- heart dotted divider ---------- */
+      .heart-dots {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 4px;
+        margin-top: 34px;
+        padding: 0 12px 8px;
+      }
+      .heart-dots svg { width: clamp(10px, 2.4vw, 16px); height: auto; flex: none; }
+      .heart-dots .hd-a { color: var(--pink-deep); animation: hd-swap-a 1.8s linear infinite; }
+      .heart-dots .hd-b { color: var(--black); animation: hd-swap-b 1.8s linear infinite; }
+      @keyframes hd-swap-a {
+        0%, 49% { color: var(--pink-deep); }
+        50%, 100% { color: var(--black); }
+      }
+      @keyframes hd-swap-b {
+        0%, 49% { color: var(--black); }
+        50%, 100% { color: var(--pink-deep); }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .h1-heart, .heart-dots .hd-a, .heart-dots .hd-b, .other-item .icon .hatena-mark { animation: none; }
+        .other-item .icon .moko-mark.buruburu, .slot .moko-img.buruburu, .settei-big { animation: none; }
+        .reason-card p .rainbow-anim, .settei-big .rainbow { animation: none; }
+        .scroll-fab-arrow { animation: none; }
+        .himitsu-attention { animation: none; }
+        html { scroll-behavior: auto; }
+      }
+
+      /* ---------- spike divider ---------- */
+      .spikes { display: block; width: 100%; height: 22px; margin-top: 34px; }
+      .spikes path { fill: var(--black); }
+
+      /* ---------- nav ---------- */
+      .nav-band { background: var(--black); padding: 14px 0 18px; }
+      .nav-band .wrap { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
+      .nav-band a {
+        display: inline-flex;
+        align-items: center;
+        min-height: 44px;
+        padding: 6px 20px;
+        color: var(--on-black);
+        border: 2px solid var(--on-black);
+        text-decoration: none;
+        font-weight: 800;
+        font-size: 0.98rem;
+        letter-spacing: 0.06em;
+      }
+      .nav-band a:hover, .nav-band a:focus-visible { background: var(--pink-deep); border-color: var(--pink-deep); color: #fff; }
+
+      /* ---------- sections ---------- */
+      main { padding: 18px 0 10px; }
+      section { padding: 38px 0 8px; scroll-margin-top: 18px; }
+      .sec-head { display: flex; align-items: baseline; gap: 14px; margin-bottom: 22px; }
+      .sec-head .no {
+        font-family: "Zen Maru Gothic", sans-serif;
+        font-weight: 900;
+        color: #fff;
+        background: #ff3f8e;
+        font-size: 0.95rem;
+        padding: 3px 12px 4px;
+        transform: rotate(-2deg);
+        box-shadow: 3px 3px 0 var(--shadow);
+        flex: none;
+      }
+      h2 {
+        font-family: "Zen Maru Gothic", sans-serif;
+        font-weight: 900;
+        font-size: clamp(1.7rem, 5.4vw, 2.3rem);
+        margin: 0;
+        line-height: 1.25;
+      }
+      .sec-head .en {
+        font-family: "Zen Maru Gothic", sans-serif;
+        font-weight: 700;
+        letter-spacing: 0.26em;
+        font-size: 0.78rem;
+        color: var(--pink-deep);
+      }
+      .zig {
+        height: 8px;
+        margin: -8px 0 24px;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='8' viewBox='0 0 16 8'%3E%3Cpath d='M0 8 L4 1 L8 8 L12 1 L16 8' fill='none' stroke='%23ff8fbf' stroke-width='2.4'/%3E%3C/svg%3E");
+        background-repeat: repeat-x;
+        background-size: 16px 8px;
+      }
+
+      .card {
+        background: var(--card);
+        border: 2.5px solid var(--line);
+        box-shadow: 7px 7px 0 var(--shadow);
+        padding: 26px 28px;
+      }
+
+      /* profile */
+      .profile-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+      .profile-item {
+        border: 2px dashed var(--pink-deep);
+        background: var(--card-alt);
+        padding: 16px 20px 18px;
+      }
+      .profile-item .label {
+        font-family: "Zen Maru Gothic", sans-serif;
+        font-weight: 900;
+        font-size: 0.8rem;
+        letter-spacing: 0.24em;
+        color: var(--pink-deep);
+        margin: 0 0 4px;
+      }
+      .profile-item .value {
+        font-family: "Zen Maru Gothic", sans-serif;
+        font-weight: 900;
+        font-size: clamp(1.5rem, 5vw, 2rem);
+        line-height: 1.3;
+        margin: 0;
+      }
+      .profile-item .value ruby rt { font-size: 0.45em; letter-spacing: 0.1em; }
+      .profile-item .sub { margin: 4px 0 0; font-size: 0.92rem; color: var(--ink-soft); font-weight: 700; }
+
+      /* look groups */
+      .look-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+      .look-card {
+        background: var(--card);
+        border: 2.5px solid var(--line);
+        box-shadow: 7px 7px 0 var(--shadow);
+        padding: 22px 22px 24px;
+        position: relative;
+      }
+      .look-card:nth-child(1) { transform: rotate(-0.5deg); }
+      .look-card:nth-child(3) { transform: rotate(0.5deg); }
+      .look-card h3 {
+        font-family: "Zen Maru Gothic", sans-serif;
+        font-weight: 900;
+        font-size: 1.25rem;
+        margin: 0 0 14px;
+        display: flex;
+        align-items: center;
+        gap: 9px;
+      }
+      .look-card h3 .mark { color: #ff3f8e; font-size: 1.05em; }
+      .stud-row {
+        height: 10px;
+        margin-bottom: 16px;
+        background-image: radial-gradient(circle, var(--pink-deep) 3.2px, transparent 3.6px);
+        background-size: 18px 10px;
+        background-repeat: repeat-x;
+      }
+      ul.toge { list-style: none; margin: 0; padding: 0; }
+      ul.toge li {
+        position: relative;
+        padding: 7px 0 7px 24px;
+        font-weight: 700;
+        font-size: 0.99rem;
+        border-bottom: 1.5px dotted var(--dot);
+      }
+      ul.toge li:last-child { border-bottom: none; }
+      ul.toge.outfit-list li:last-child { border-bottom: 1.5px dotted var(--dot); }
+      ul.toge li::before {
+        content: "✦";
+        position: absolute;
+        left: 2px;
+        top: 7px;
+        color: var(--pink-deep);
+        font-size: 0.85em;
+      }
+      .note {
+        margin: 16px 0 0;
+        font-size: 0.88rem;
+        font-weight: 700;
+        color: var(--ink-soft);
+        background: var(--card-alt);
+        border-left: 5px solid var(--pink);
+        padding: 8px 12px;
+      }
+
+      /* outfit & other */
+      .wide-card { display: grid; grid-template-columns: 1fr; gap: 4px; }
+      .big-line {
+        font-family: "Zen Maru Gothic", sans-serif;
+        font-weight: 900;
+        font-size: clamp(1.25rem, 4.4vw, 1.65rem);
+        line-height: 1.5;
+        margin: 0 0 14px;
+      }
+      .big-line .hl { color: var(--pink-deep); }
+      .nail-chips { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 6px; }
+      .nail {
+        display: inline-flex;
+        align-items: center;
+        gap: 9px;
+        font-weight: 800;
+        border: 2px solid var(--line);
+        padding: 6px 16px 6px 10px;
+        background: var(--card);
+        box-shadow: 3px 3px 0 var(--shadow);
+        min-height: 40px;
+      }
+      .nail .swatch { width: 18px; height: 26px; border-radius: 9px 9px 4px 4px; border: 2px solid var(--line); flex: none; }
+      .swatch.red { background: #e60012; }
+      .nail-red { color: #e60012; }
+      .nail-star { color: var(--pink-deep); margin-right: 6px; }
+      .swatch.black { background: var(--black); }
+
+      .other-list { display: grid; gap: 18px; }
+      .other-item {
+        display: flex;
+        gap: 16px;
+        align-items: flex-start;
+        background: var(--card);
+        border: 2.5px solid var(--line);
+        box-shadow: 7px 7px 0 var(--shadow);
+        padding: 22px 24px;
+      }
+      .other-item .icon {
+        flex: none;
+        width: 46px; height: 46px;
+        display: grid; place-items: center;
+        background: var(--black);
+        color: var(--on-black);
+      }
+      .other-item .icon .moko-mark { display: block; width: 32px; height: auto; }
+      .other-item .icon .heart-mark { display: block; width: 24px; height: auto; }
+      .other-item .icon .hatena-mark {
+        display: block;
+        font-family: "Zen Maru Gothic", sans-serif;
+        font-weight: 900;
+        font-size: 1.7rem;
+        line-height: 1;
+        color: var(--pink-deep);
+        transform: rotate(6deg);
+        transform-origin: 50% 88%;
+        animation: hatena-sway 2.6s ease-in-out infinite;
+      }
+      .other-item a.icon { text-decoration: none; cursor: pointer; }
+      .other-item a.icon:hover, .other-item a.icon:focus-visible { background: #ff3f8e; }
+      .other-item a.icon:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+      @keyframes hatena-sway {
+        0%, 100% { transform: rotate(-1deg); }
+        50% { transform: rotate(13deg); }
+      }
+      .other-item .icon .moko-mark.buruburu { animation: buruburu 0.18s linear infinite; }
+      @keyframes buruburu {
+        0% { transform: translate(0, 0) rotate(0deg); }
+        20% { transform: translate(3px, -2.5px) rotate(5deg); }
+        40% { transform: translate(-3.5px, 2px) rotate(-5.5deg); }
+        60% { transform: translate(2.5px, 3px) rotate(4deg); }
+        80% { transform: translate(-2.5px, -3px) rotate(-4.5deg); }
+        100% { transform: translate(0, 0) rotate(0deg); }
+      }
+      .other-item p { margin: 0; font-weight: 700; font-size: 1.05rem; }
+      .other-item .settei-link { color: inherit; text-decoration: none; }
+      .other-item .settei-link:hover { color: #ff3f8e; }
+      .other-item .settei-link:focus-visible { color: #ff3f8e; outline: 2px solid #ff3f8e; outline-offset: 3px; }
+      .other-item p .hot, .hero-lead .hot { color: #ff3f8e; font-weight: 900; }
+      .other-item p .rainbow, .hero-lead .rainbow {
+        background: linear-gradient(90deg, #ff5d5d, #ff9f43, #ffd93d, #6bcb77, #4d96ff, #9b5de5);
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+        -webkit-text-fill-color: transparent;
+        font-weight: 900;
+      }
+      .other-item p .sub { display: block; margin-top: 4px; font-size: 0.92rem; color: var(--ink-soft); }
+      .other-item.has-pose { flex-wrap: wrap; }
+      .other-item.has-pose p { flex: 1 1 0; min-width: 0; }
+      .pose-link {
+        appearance: none;
+        display: inline;
+        margin: 0;
+        padding: 0 2px;
+        min-height: 0;
+        background: none;
+        border: none;
+        border-bottom: 2px dotted #ff3f8e;
+        color: #ff3f8e;
+        font: inherit;
+        font-weight: 900;
+        text-decoration: none;
+        cursor: pointer;
+      }
+      .pose-link:hover { color: #ff3f8e; }
+      .pose-link:focus-visible { color: #ff3f8e; outline: 2px solid #ff3f8e; outline-offset: 2px; }
+      .pose-link[aria-expanded="true"] { color: #ff3f8e; }
+      .pose-reveal { flex: 1 1 100%; width: 100%; margin-top: 8px; }
+      .pose-reveal figure {
+        margin: 0;
+        background: var(--card-alt);
+        border: 2.5px solid var(--line);
+        box-shadow: 5px 5px 0 var(--shadow);
+        padding: 12px;
+      }
+      .pose-reveal img { display: block; width: 100%; height: auto; }
+      .pose-reveal .pose-note {
+        margin: 0;
+        font-family: "Zen Maru Gothic", sans-serif;
+        font-weight: 900;
+        font-size: 1rem;
+        text-align: center;
+        padding-bottom: 12px;
+        color: var(--ink);
+        letter-spacing: 0.08em;
+        line-height: 1.45;
+      }
+      .pose-reveal figcaption {
+        font-family: "Zen Maru Gothic", sans-serif;
+        font-weight: 900;
+        font-size: 1rem;
+        text-align: center;
+        padding-top: 12px;
+        color: var(--ink);
+        letter-spacing: 0.08em;
+        line-height: 1.45;
+      }
+      .pose-reveal figcaption .handle {
+        display: block;
+        font-family: "M PLUS Rounded 1c", sans-serif;
+        font-weight: 700;
+        font-size: 0.84rem;
+        letter-spacing: 0.03em;
+        color: var(--ink-soft);
+        margin-top: 2px;
+      }
+      .pose-close-row { margin-top: 12px; text-align: center; }
+      .pose-close {
+        display: inline-flex;
+        align-items: center;
+        min-height: 44px;
+        padding: 6px 22px;
+        background: var(--black);
+        color: var(--on-black);
+        border: 2px solid var(--on-black);
+        font-family: "Zen Maru Gothic", sans-serif;
+        font-weight: 900;
+        font-size: 0.9rem;
+        letter-spacing: 0.1em;
+        cursor: pointer;
+      }
+      .pose-close:hover, .pose-close:focus-visible { background: #ff3f8e; border-color: #ff3f8e; color: #fff; }
+
+      /* ---------- footer ---------- */
+      footer { margin-top: 54px; }
+      .foot-band {
+        background: var(--black);
+        color: var(--on-black);
+        text-align: center;
+        padding: 30px 20px 34px;
+      }
+      .foot-band .name {
+        font-family: "Zen Maru Gothic", sans-serif;
+        font-weight: 900;
+        font-size: 1.4rem;
+        letter-spacing: 0.08em;
+        margin: 0 0 4px;
+      }
+      .foot-band .en {
+        font-family: "Zen Maru Gothic", sans-serif;
+        font-weight: 700;
+        letter-spacing: 0.34em;
+        font-size: 0.75rem;
+        margin: 0;
+        opacity: 0.85;
+      }
+      .foot-band .foot-link {
+        color: inherit;
+        text-decoration: none;
+      }
+      .foot-band .foot-link:hover, .foot-band .foot-link:focus-visible {
+        color: inherit;
+        text-decoration: none;
+      }
+      .foot-spikes { display: block; width: 100%; height: 22px; }
+      .foot-spikes path { fill: var(--black); }
+
+      /* ---------- page switch nav ---------- */
+      .page-nav {
+        background: var(--black);
+        position: sticky;
+        top: 0;
+        z-index: 50;
+      }
+      .nav-spikes {
+        position: absolute;
+        left: 0;
+        top: 100%;
+        display: block;
+        width: 100%;
+        height: 18px;
+        border-top: 3px solid var(--pink-deep);
+      }
+      .nav-spikes path { fill: var(--pink-deep); }
+      .page-nav .wrap { position: relative; display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; padding-top: 10px; padding-bottom: 10px; min-height: 64px; align-items: center; }
+      .page-nav .nav-brand {
+        display: inline-flex;
+        align-items: center;
+        text-decoration: none;
+        min-height: 44px;
+        margin: 0 auto;
+        padding: 6px 10px 6px calc(10px + 0.3em);
+        font-family: "Zen Maru Gothic", sans-serif;
+        font-weight: 900;
+        letter-spacing: 0.3em;
+        font-size: 0.9rem;
+        color: var(--pink-sent);
+        white-space: nowrap;
+      }
+      .nav-menu { position: absolute; right: 20px; top: 50%; transform: translateY(-50%); }
+      .menu-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 9px;
+        min-height: 44px;
+        padding: 6px 14px;
+        background: transparent;
+        color: var(--on-black);
+        border: 2px solid var(--on-black);
+        font-family: "Zen Maru Gothic", sans-serif;
+        font-weight: 900;
+        font-size: 0.82rem;
+        letter-spacing: 0.18em;
+        cursor: pointer;
+      }
+      .menu-btn:hover, .menu-btn:focus-visible { background: var(--pink-deep); border-color: var(--pink-deep); color: #fff; }
+      .menu-btn .burger { display: inline-flex; flex-direction: column; gap: 4px; flex: none; }
+      .menu-btn .burger span { display: block; width: 18px; height: 2.5px; background: currentColor; }
+      .menu-panel {
+        position: absolute;
+        right: 0;
+        top: calc(100% + 12px);
+        min-width: 230px;
+        background: var(--card);
+        border: 2.5px solid var(--line);
+        box-shadow: 7px 7px 0 var(--shadow);
+        padding: 10px;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        z-index: 60;
+      }
+      .menu-panel a {
+        display: flex;
+        align-items: center;
+        min-height: 48px;
+        padding: 8px 16px;
+        color: var(--ink);
+        text-decoration: none;
+        font-weight: 800;
+        font-size: 0.98rem;
+        letter-spacing: 0.04em;
+        border: 2px solid transparent;
+      }
+      .menu-panel a:hover, .menu-panel a:focus-visible { background: var(--card-alt); border-color: var(--pink-deep); }
+      .menu-panel a[aria-current="page"] { background: var(--pink-deep); color: #fff; border-color: var(--pink-deep); }
+      @media (max-width: 520px) {
+        .menu-btn .menu-label { display: none; }
+        .menu-btn { padding: 6px 11px; }
+        .page-nav .nav-brand { font-size: 0.82rem; }
+      }
+
+      /* ---------- more pages (top) ---------- */
+      .more-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+      .more-card {
+        display: block;
+        text-decoration: none;
+        color: var(--ink);
+        background: var(--card);
+        border: 2.5px solid var(--line);
+        box-shadow: 7px 7px 0 var(--shadow);
+        padding: 24px 24px 26px;
+      }
+      .more-card:nth-child(1) { transform: rotate(-0.5deg); }
+      .more-card:nth-child(2) { transform: rotate(0.5deg); }
+      .more-card:hover, .more-card:focus-visible { background: var(--card-alt); }
+      .more-card .en {
+        font-family: "Zen Maru Gothic", sans-serif;
+        font-weight: 700;
+        letter-spacing: 0.26em;
+        font-size: 0.75rem;
+        color: var(--pink-deep);
+        margin: 0 0 4px;
+      }
+      .more-card .ttl {
+        font-family: "Zen Maru Gothic", sans-serif;
+        font-weight: 900;
+        font-size: clamp(1.35rem, 4.6vw, 1.7rem);
+        margin: 0 0 8px;
+        line-height: 1.3;
+      }
+      .more-card .desc { margin: 0 0 14px; font-weight: 700; font-size: 0.95rem; color: var(--ink-soft); }
+      .more-card .go, .other-item .go { font-weight: 900; color: var(--pink-deep); }
+
+      /* ---------- sub pages ---------- */
+      .sub-hero {
+        background: linear-gradient(180deg, var(--bg-deep), var(--bg) 82%);
+        padding: 40px 0 0;
+        overflow: hidden;
+      }
+      .sub-hero .en {
+        font-family: "Zen Maru Gothic", sans-serif;
+        font-weight: 900;
+        letter-spacing: 0.3em;
+        font-size: 0.85rem;
+        color: var(--pink-deep);
+        margin: 0 0 6px;
+      }
+      .sub-hero h1 { font-size: clamp(2.2rem, 7.4vw, 3.6rem); }
+      .sub-lead { font-size: clamp(1rem, 3vw, 1.1rem); font-weight: 700; margin: 0; max-width: 34em; }
+      .sub-main { padding: 34px 0 6px; }
+      .slot-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+      .slot {
+        border: 2.5px dashed var(--pink-deep);
+        background: var(--card-alt);
+        padding: 26px 24px;
+        text-align: center;
+      }
+      .slot .slot-mark { color: var(--pink-deep); font-size: 1.5rem; line-height: 1; margin: 0 0 10px; }
+      .slot h3 {
+        font-family: "Zen Maru Gothic", sans-serif;
+        font-weight: 900;
+        font-size: 1.2rem;
+        margin: 0 0 6px;
+      }
+      .slot p { margin: 0; font-weight: 700; font-size: 0.92rem; color: var(--ink-soft); }
+      .slot .soon {
+        display: inline-block;
+        margin-top: 12px;
+        background: var(--black);
+        color: var(--on-black);
+        font-weight: 800;
+        font-size: 0.8rem;
+        letter-spacing: 0.14em;
+        padding: 3px 14px 4px;
+      }
+      .slot .stand-img { display: block; width: 100%; height: auto; border: 2px solid var(--line); margin-top: 16px; }
+      .slot .moko-img { display: block; width: 150px; height: auto; margin: 2px auto 14px; }
+      .slot .moko-img.buruburu { animation: buruburu-mid 0.24s linear infinite; }
+      .slot .moko-unit:nth-child(1) .moko-img.buruburu { animation-duration: 0.24s; animation-delay: 0s; }
+      .slot .moko-unit:nth-child(2) .moko-img.buruburu { animation-duration: 0.29s; animation-delay: -0.11s; }
+      .slot .moko-unit:nth-child(3) .moko-img.buruburu { animation-duration: 0.21s; animation-delay: -0.06s; }
+      .slot .moko-unit:nth-child(4) .moko-img.buruburu { animation-duration: 0.27s; animation-delay: -0.17s; }
+      .slot .moko-row { display: flex; justify-content: center; align-items: flex-end; gap: 10px; margin: 2px 0 14px; }
+      .slot .moko-unit { width: 23%; max-width: 108px; }
+      .slot .moko-row .moko-img { width: 100%; margin: 0; }
+      .slot .moko-name {
+        display: block;
+        margin-top: 8px;
+        font-family: "Zen Maru Gothic", sans-serif;
+        font-weight: 900;
+        font-size: 0.8rem;
+        letter-spacing: 0.02em;
+        color: var(--ink);
+        line-height: 1.4;
+        white-space: nowrap;
+      }
+      .slot .pierce-list { display: grid; gap: 26px; margin-top: 16px; text-align: left; }
+      .slot .pierce-list figure { margin: 0; }
+      .slot .pierce-list .pierce-label {
+        font-family: "Zen Maru Gothic", sans-serif;
+        font-weight: 900;
+        font-size: 1.05rem;
+        color: var(--pink-deep);
+        margin: 0 0 8px;
+        letter-spacing: 0.06em;
+      }
+      .slot .pierce-list img { display: block; width: 100%; height: auto; border: 2px solid var(--line); }
+      .slot .pierce-list figcaption {
+        margin-top: 10px;
+        font-weight: 700;
+        font-size: 0.95rem;
+        color: var(--ink);
+        line-height: 1.75;
+      }
+      .slot .pierce-list .chest-line { margin: 0; font-size: 1.05rem; font-weight: 900; }
+      .slot .pierce-list .chest-block .pose-reveal { margin-top: 14px; }
+      .slot .scar-row { display: flex; flex-direction: column; gap: 14px; margin-top: 16px; text-align: left; }
+      .slot .scar-row figure { margin: 0; }
+      .slot .scar-row img { display: block; width: 100%; height: auto; }
+      .slot .scar-row figure.bordered img { border: 2px solid var(--line); }
+      .slot .scar-design { margin-top: 14px; text-align: center; }
+      .slot .scar-design figure { margin: 0; }
+      .slot .scar-design img { display: block; margin: 0 auto; width: auto; max-width: 100%; height: auto; max-height: 60vh; object-fit: contain; }
+      .slot .scar-text { margin: 14px 0 0; font-weight: 700; font-size: 0.95rem; color: var(--ink); line-height: 1.75; text-align: left; }
+      .slot .scar-ref-head {
+        font-family: "Zen Maru Gothic", sans-serif;
+        font-weight: 900;
+        font-size: 1.1rem;
+        margin: 22px 0 0;
+        letter-spacing: 0.06em;
+      }
+      .pose-reveal figcaption.chest-note { padding-top: 0; padding-bottom: 12px; }
+      @keyframes buruburu-mid {
+        0% { transform: translate(0, 0) rotate(0deg); }
+        20% { transform: translate(1.5px, -1.2px) rotate(2.8deg); }
+        40% { transform: translate(-1.7px, 1px) rotate(-3deg); }
+        60% { transform: translate(1.2px, 1.5px) rotate(2.2deg); }
+        80% { transform: translate(-1.2px, -1.5px) rotate(-2.5deg); }
+        100% { transform: translate(0, 0) rotate(0deg); }
+      }
+      .gallery-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+      .gallery-item {
+        background: var(--card);
+        border: 2.5px solid var(--line);
+        box-shadow: 7px 7px 0 var(--shadow);
+        padding: 16px 16px 18px;
+        margin: 0;
+      }
+      .gallery-item:nth-child(odd) { transform: rotate(-0.6deg); }
+      .gallery-item:nth-child(even) { transform: rotate(0.6deg); }
+      .gallery-item img { display: block; width: 100%; height: auto; }
+      .gallery-item figcaption {
+        font-family: "Zen Maru Gothic", sans-serif;
+        font-weight: 900;
+        font-size: 1rem;
+        text-align: center;
+        padding-top: 12px;
+        line-height: 1.45;
+      }
+      .gallery-item figcaption .handle {
+        display: block;
+        font-family: "M PLUS Rounded 1c", sans-serif;
+        font-weight: 700;
+        font-size: 0.84rem;
+        letter-spacing: 0.03em;
+        color: var(--ink-soft);
+        margin-top: 2px;
+      }
+      .gallery-slot {
+        border: 2.5px dashed var(--pink-deep);
+        background: var(--card-alt);
+        display: grid;
+        place-items: center;
+        text-align: center;
+        padding: 34px 16px;
+        min-height: 190px;
+      }
+      .gallery-slot p { margin: 0; font-weight: 800; color: var(--ink-soft); font-size: 0.95rem; }
+      .gallery-slot .slot-mark { color: var(--pink-deep); font-size: 1.4rem; display: block; margin-bottom: 8px; }
+      .back-row { margin-top: 34px; text-align: center; }
+      .back-btn {
+        display: inline-flex;
+        align-items: center;
+        min-height: 48px;
+        padding: 8px 26px;
+        background: var(--black);
+        color: var(--on-black);
+        border: 2px solid var(--black);
+        text-decoration: none;
+        font-weight: 900;
+        letter-spacing: 0.06em;
+        box-shadow: 5px 5px 0 var(--pink);
+      }
+      .back-btn:hover, .back-btn:focus-visible { background: var(--pink-deep); border-color: var(--pink-deep); color: #fff; }
+      /* ---------- settei page ---------- */
+      .settei-hero-card {
+        text-align: center;
+        padding: 36px 32px 32px;
+        margin-bottom: 26px;
+        background: var(--card-alt);
+      }
+      .settei-big {
+        font-family: "Zen Maru Gothic", sans-serif;
+        font-weight: 900;
+        font-size: clamp(2.2rem, 7.4vw, 3.6rem);
+        line-height: 1.35;
+        margin: 0 0 16px;
+        text-align: center;
+        animation: buruburu-mid 0.24s linear infinite;
+      }
+      .settei-big .toge-pink { color: #fff; }
+      .settei-big .rainbow {
+        background: linear-gradient(90deg, #ff5d5d, #ff9f43, #ffd93d, #6bcb77, #4d96ff, #9b5de5, #ff5d5d);
+        background-size: 200% 100%;
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+        -webkit-text-fill-color: transparent;
+        font-weight: 900;
+        animation: rainbow-flow 1s linear infinite;
+      }
+      .settei-lead {
+        font-size: clamp(0.8rem, 3.4vw, 1.1rem);
+        font-weight: 700;
+        margin: 0 auto;
+        max-width: none;
+        text-align: center;
+        line-height: 1.85;
+        color: var(--ink);
+        white-space: nowrap;
+      }
+      .settei-lead .hot { color: #ff3f8e; font-weight: 900; }
+      .reason-card h3 {
+        font-family: "Zen Maru Gothic", sans-serif;
+        font-weight: 900;
+        font-size: clamp(1.3rem, 4.6vw, 1.6rem);
+        margin: 0 0 12px;
+      }
+      .reason-card p { margin: 0; font-weight: 700; font-size: 1.05rem; line-height: 1.85; }
+      .reason-card p .hot { color: #ff3f8e; font-weight: 900; }
+      .reason-card p .rainbow {
+        background: linear-gradient(90deg, #ff5d5d, #ff9f43, #ffd93d, #6bcb77, #4d96ff, #9b5de5);
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+        -webkit-text-fill-color: transparent;
+        font-weight: 900;
+      }
+      .reason-card p .rainbow-anim {
+        background: linear-gradient(90deg, #ff5d5d, #ff9f43, #ffd93d, #6bcb77, #4d96ff, #9b5de5, #ff5d5d);
+        background-size: 200% 100%;
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+        -webkit-text-fill-color: transparent;
+        font-weight: 900;
+        animation: rainbow-flow 1s linear infinite;
+      }
+      .reason-card p .rainbow-anim.rainbow-big { font-size: 1.5em; }
+      .reason-card p .rainbow-anim.rainbow-huge {
+        font-size: clamp(1.05rem, calc((100vw - 46px) / 20), 1.9rem);
+        white-space: nowrap;
+      }
+      @keyframes rainbow-flow {
+        0% { background-position: 200% 50%; }
+        100% { background-position: 0% 50%; }
+      }
+
+      /* ---------- scroll fab (top page) ---------- */
+      .scroll-fab {
+        position: fixed;
+        right: max(18px, env(safe-area-inset-right));
+        bottom: calc(18px + env(safe-area-inset-bottom));
+        z-index: 45;
+        width: 58px;
+        height: 58px;
+        padding: 0;
+        border-radius: 50%;
+        display: grid;
+        place-items: center;
+        background: var(--black);
+        color: var(--pink-deep);
+        border: 2.5px solid var(--pink-deep);
+        box-shadow: 4px 4px 0 var(--shadow);
+        font-family: "Zen Maru Gothic", sans-serif;
+        font-weight: 900;
+        font-size: 1.2rem;
+        line-height: 1;
+        cursor: pointer;
+      }
+      .scroll-fab:hover, .scroll-fab:focus-visible { background: #ff3f8e; border-color: #ff3f8e; color: #fff; }
+      .scroll-fab.is-up { background: #ff3f8e; border-color: #ff3f8e; color: #fff; }
+      .scroll-fab.is-up:hover, .scroll-fab.is-up:focus-visible { background: var(--black); border-color: var(--pink-deep); color: var(--pink-deep); }
+      .scroll-fab-arrow { display: block; animation: fab-bob 1.6s ease-in-out infinite; }
+      @keyframes fab-bob {
+        0%, 100% { transform: translateY(-2px); }
+        50% { transform: translateY(2.5px); }
+      }
+
+      /* ---------- moko fall / launch fx (top page) ---------- */
+      .moko-fx-layer {
+        position: fixed;
+        inset: 0;
+        overflow: hidden;
+        pointer-events: none;
+        z-index: 44;
+      }
+      .moko-fx {
+        position: absolute;
+        top: 0;
+        left: 0;
+        height: auto;
+        will-change: transform, opacity;
+        user-select: none;
+        -webkit-user-drag: none;
+      }
+
+      /* ---------- himitsu gate ---------- */
+      body.himitsu-mode .page-nav, body.himitsu-mode footer { display: none; }
+      .himitsu-screen {
+        min-height: 100vh;
+        min-height: 100svh;
+        background: #FFBFD7;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        padding: 48px 20px;
+      }
+      .himitsu-attention {
+        font-family: "Zen Maru Gothic", sans-serif;
+        font-weight: 900;
+        font-size: clamp(1.9rem, 7.4vw, 3.1rem);
+        letter-spacing: 0.06em;
+        line-height: 1.3;
+        color: #ff3f8e;
+        margin: 0 0 20px;
+        animation: attention-blink 1s ease-in-out infinite;
+      }
+      @keyframes attention-blink {
+        0%, 100% { opacity: 1; }
+        50% { opacity: 0; }
+      }
+      .himitsu-text {
+        font-family: "Zen Maru Gothic", sans-serif;
+        font-weight: 900;
+        font-size: clamp(1.15rem, 4.8vw, 1.65rem);
+        line-height: 1.6;
+        color: #2a0f1e;
+        margin: 0 0 36px;
+      }
+      .himitsu-btns { display: flex; flex-wrap: wrap; gap: 18px; justify-content: center; }
+      .himitsu-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 132px;
+        min-height: 56px;
+        padding: 10px 36px;
+        font-family: "Zen Maru Gothic", sans-serif;
+        font-weight: 900;
+        font-size: 1.2rem;
+        letter-spacing: 0.16em;
+        color: #fff;
+        text-decoration: none;
+        cursor: pointer;
+      }
+      .himitsu-btn.yes { background: #ff3f8e; }
+      .himitsu-btn.no { background: #000; }
+      .himitsu-btn:hover, .himitsu-btn:focus-visible { filter: brightness(1.15); }
+      .himitsu-btn:focus-visible { outline: 3px solid #2a0f1e; outline-offset: 3px; }
+
+      /* ---------- himitsu page ---------- */
+      .secret-list { display: flex; flex-direction: column; gap: 26px; }
+      .secret-list figure { margin: 0; }
+      .secret-list img {
+        display: block;
+        width: 100%;
+        height: auto;
+        border: 2.5px solid var(--black);
+        box-shadow: 6px 6px 0 var(--pink);
+      }
+
+      /* ---------- loading screen ---------- */
+      .loading-screen {
+        position: fixed;
+        inset: 0;
+        z-index: 9999;
+        background: #FFBFD7;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 24px;
+        opacity: 1;
+        transition: opacity 0.45s ease;
+      }
+      .loading-screen.is-done {
+        opacity: 0;
+        pointer-events: none;
+      }
+      .loading-inner {
+        width: min(320px, 82vw);
+        text-align: center;
+      }
+      .loading-text {
+        font-family: "Zen Maru Gothic", sans-serif;
+        font-weight: 900;
+        font-size: clamp(1.5rem, 6vw, 2.1rem);
+        letter-spacing: 0.03em;
+        line-height: 1.4;
+        color: #ff3f8e;
+        margin: 0 0 22px;
+        white-space: nowrap;
+      }
+      .loading-text .wave-char {
+        display: inline-block;
+        animation: loading-wave 3s ease-in-out infinite;
+        animation-delay: calc(var(--i) * 0.09s);
+        will-change: transform;
+      }
+      @keyframes loading-wave {
+        0% { transform: translateY(0); }
+        20% { transform: translateY(-0.22em); }
+        40%, 100% { transform: translateY(0); }
+      }
+      .loading-bar {
+        width: 100%;
+        height: 16px;
+        background: #fff5f8;
+        border: 2.5px solid #ffffff;
+        border-radius: 999px;
+        overflow: hidden;
+        box-shadow: 0 3px 10px rgba(255, 63, 142, 0.25);
+      }
+      .loading-bar-fill {
+        display: block;
+        height: 100%;
+        width: 0%;
+        background: #ff3f8e;
+        border-radius: 999px;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .loading-screen { transition: none; }
+        .loading-text .wave-char { animation: none; transform: none; }
+      }
+
+      [hidden] { display: none !important; }
+
+      /* ---------- responsive ---------- */
+      @media (max-width: 760px) {
+        .hero { padding-top: 30px; }
+        .hero-inner { grid-template-columns: 1fr; gap: 26px; }
+        .hero-photo { max-width: 430px; margin: 0 auto; width: 100%; }
+        .hero-text { padding-bottom: 8px; }
+        .look-grid { grid-template-columns: 1fr; }
+        .look-card:nth-child(1), .look-card:nth-child(3) { transform: none; }
+        .profile-grid { grid-template-columns: 1fr; }
+        .more-grid { grid-template-columns: 1fr; }
+        .more-card:nth-child(1), .more-card:nth-child(2) { transform: none; }
+        .slot-grid { grid-template-columns: 1fr; }
+        .gallery-grid { grid-template-columns: 1fr; max-width: 430px; margin: 0 auto; }
+        .card { padding: 22px 20px; }
+      }
+    </style>
+  </head>
+  <body>
+    <!-- ================= LOADING ================= -->
+    <div class="loading-screen" id="loadingScreen" role="status" aria-label="読み込み中">
+      <div class="loading-inner">
+        <p class="loading-text" aria-label="Now Loading…♡"><span aria-hidden="true"><span class="wave-char" style="--i:0">N</span><span class="wave-char" style="--i:1">o</span><span class="wave-char" style="--i:2">w</span><span class="wave-char" style="--i:3">&nbsp;</span><span class="wave-char" style="--i:4">L</span><span class="wave-char" style="--i:5">o</span><span class="wave-char" style="--i:6">a</span><span class="wave-char" style="--i:7">d</span><span class="wave-char" style="--i:8">i</span><span class="wave-char" style="--i:9">n</span><span class="wave-char" style="--i:10">g</span><span class="wave-char" style="--i:11">…</span><span class="wave-char" style="--i:12">♡</span></span></p>
+        <div class="loading-bar" aria-hidden="true"><span class="loading-bar-fill" id="loadingBarFill"></span></div>
       </div>
     </div>
-    <div class="card sonota-item">
-      <div class="sonota-icon"><img src="assets/omai-moko.png" alt="ユカイなナカマのもこもこ"></div>
-      <div>
-        <h3>ユカイなナカマ</h3>
-        <p>おまいちゃんの細胞から分裂したいきもの。特に意味はない。</p>
+
+    <!-- ================= PAGE NAV ================= -->
+    <nav class="page-nav" aria-label="ページ切り替え">
+      <div class="wrap">
+        <a class="nav-brand" href="#top" aria-label="トップページへもどる">OMAI-CHAN</a>
+        <div class="nav-menu">
+          <button class="menu-btn" id="menuBtn" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="menuPanel">
+            <span class="burger" aria-hidden="true"><span></span><span></span><span></span></span>
+            <span class="menu-label">MENU</span>
+          </button>
+          <div class="menu-panel" id="menuPanel" hidden>
+            <a href="#top" data-route-link="top">トップ</a>
+            <a href="#shiryo" data-route-link="shiryo">資料</a>
+            <a href="#iroiro" data-route-link="iroiro">いろんなおまいちゃん</a>
+            <a href="#settei" data-route-link="settei">？？？</a>
+          </div>
+        </div>
+      </div>
+      <svg class="nav-spikes" viewBox="0 0 1200 22" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M0 0 L0 12 L25 0 L50 18 L75 0 L100 10 L125 0 L150 20 L175 0 L200 12 L225 0 L250 17 L275 0 L300 10 L325 0 L350 19 L375 0 L400 12 L425 0 L450 16 L475 0 L500 11 L525 0 L550 20 L575 0 L600 12 L625 0 L650 17 L675 0 L700 10 L725 0 L750 19 L775 0 L800 12 L825 0 L850 16 L875 0 L900 11 L925 0 L950 20 L975 0 L1000 12 L1025 0 L1050 17 L1075 0 L1100 10 L1125 0 L1150 18 L1175 0 L1200 10 L1200 0 Z" />
+      </svg>
+    </nav>
+
+    <!-- ================= HERO ================= -->
+    <header class="hero halftone top-view">
+      <div class="wrap hero-inner">
+        <div class="hero-photo">
+          <span class="tape">✦ MAIN VISUAL ✦</span>
+          <figure>
+            <img
+              src="assets/omai-gallery-08.jpg"
+              alt="おまいちゃんのイラスト。赤からピンクの髪に黒い前髪と襟足、メンダコのような耳、赤い目。白いシャツを着て、緑のネクタイを手で引っ張っている。背景はピンクの渦巻き模様に白いハート。"
+              width="1284"
+              height="1934"
+            />
+          </figure>
+        </div>
+        <div class="hero-text">
+          <p class="hero-name-en">ORIGINAL CHARACTER</p>
+          <h1>おまい<span class="toge">ちゃん</span><span class="h1-heart small" aria-hidden="true"><svg viewBox="0 0 34 30"><path d="M17 28C8 21 2 15.5 2 9.6 2 5 5.4 2 9.4 2c3 0 6 1.8 7.6 4.4C18.6 3.8 21.6 2 24.6 2 28.6 2 32 5 32 9.6 32 15.5 26 21 17 28Z" fill="currentColor"/></svg></span><span class="h1-heart" aria-hidden="true"><svg viewBox="0 0 34 30"><path d="M17 28C8 21 2 15.5 2 9.6 2 5 5.4 2 9.4 2c3 0 6 1.8 7.6 4.4C18.6 3.8 21.6 2 24.6 2 28.6 2 32 5 32 9.6 32 15.5 26 21 17 28Z" fill="currentColor"/></svg></span></h1>
+          <p class="hero-realname">本名：唯什まい</p>
+          <p class="hero-lead">
+            ちょっぴり<span class="hot">えっち</span>で<span class="hot">バイオレンス</span>な<span class="hot">ドマゾ</span>の女の子。<br />
+            頭の<span class="hot">メンダコ耳</span>はぷりぷりしていて新鮮。ぴこぴこ動く。<br />
+            <span class="hot">おっぱい</span>の大きさは<span class="rainbow">自由自在</span>。夢たっぷり。
+          </p>
+        </div>
+      </div>
+      <div class="heart-dots" aria-hidden="true">
+        <svg width="0" height="0" style="position: absolute"><defs><path id="hd-heart" d="M17 28C8 21 2 15.5 2 9.6 2 5 5.4 2 9.4 2c3 0 6 1.8 7.6 4.4C18.6 3.8 21.6 2 24.6 2 28.6 2 32 5 32 9.6 32 15.5 26 21 17 28Z" /></defs></svg>
+        <svg class="hd-a" viewBox="0 0 34 30"><use href="#hd-heart" fill="currentColor" stroke="rgba(247,188,214,0.55)" stroke-width="1.6" /></svg>
+        <svg class="hd-b" viewBox="0 0 34 30"><use href="#hd-heart" fill="currentColor" stroke="rgba(247,188,214,0.55)" stroke-width="1.6" /></svg>
+        <svg class="hd-a" viewBox="0 0 34 30"><use href="#hd-heart" fill="currentColor" stroke="rgba(247,188,214,0.55)" stroke-width="1.6" /></svg>
+        <svg class="hd-b" viewBox="0 0 34 30"><use href="#hd-heart" fill="currentColor" stroke="rgba(247,188,214,0.55)" stroke-width="1.6" /></svg>
+        <svg class="hd-a" viewBox="0 0 34 30"><use href="#hd-heart" fill="currentColor" stroke="rgba(247,188,214,0.55)" stroke-width="1.6" /></svg>
+        <svg class="hd-b" viewBox="0 0 34 30"><use href="#hd-heart" fill="currentColor" stroke="rgba(247,188,214,0.55)" stroke-width="1.6" /></svg>
+        <svg class="hd-a" viewBox="0 0 34 30"><use href="#hd-heart" fill="currentColor" stroke="rgba(247,188,214,0.55)" stroke-width="1.6" /></svg>
+        <svg class="hd-b" viewBox="0 0 34 30"><use href="#hd-heart" fill="currentColor" stroke="rgba(247,188,214,0.55)" stroke-width="1.6" /></svg>
+        <svg class="hd-a" viewBox="0 0 34 30"><use href="#hd-heart" fill="currentColor" stroke="rgba(247,188,214,0.55)" stroke-width="1.6" /></svg>
+        <svg class="hd-b" viewBox="0 0 34 30"><use href="#hd-heart" fill="currentColor" stroke="rgba(247,188,214,0.55)" stroke-width="1.6" /></svg>
+        <svg class="hd-a" viewBox="0 0 34 30"><use href="#hd-heart" fill="currentColor" stroke="rgba(247,188,214,0.55)" stroke-width="1.6" /></svg>
+        <svg class="hd-b" viewBox="0 0 34 30"><use href="#hd-heart" fill="currentColor" stroke="rgba(247,188,214,0.55)" stroke-width="1.6" /></svg>
+        <svg class="hd-a" viewBox="0 0 34 30"><use href="#hd-heart" fill="currentColor" stroke="rgba(247,188,214,0.55)" stroke-width="1.6" /></svg>
+        <svg class="hd-b" viewBox="0 0 34 30"><use href="#hd-heart" fill="currentColor" stroke="rgba(247,188,214,0.55)" stroke-width="1.6" /></svg>
+        <svg class="hd-a" viewBox="0 0 34 30"><use href="#hd-heart" fill="currentColor" stroke="rgba(247,188,214,0.55)" stroke-width="1.6" /></svg>
+        <svg class="hd-b" viewBox="0 0 34 30"><use href="#hd-heart" fill="currentColor" stroke="rgba(247,188,214,0.55)" stroke-width="1.6" /></svg>
+        <svg class="hd-a" viewBox="0 0 34 30"><use href="#hd-heart" fill="currentColor" stroke="rgba(247,188,214,0.55)" stroke-width="1.6" /></svg>
+        <svg class="hd-b" viewBox="0 0 34 30"><use href="#hd-heart" fill="currentColor" stroke="rgba(247,188,214,0.55)" stroke-width="1.6" /></svg>
+        <svg class="hd-a" viewBox="0 0 34 30"><use href="#hd-heart" fill="currentColor" stroke="rgba(247,188,214,0.55)" stroke-width="1.6" /></svg>
+        <svg class="hd-b" viewBox="0 0 34 30"><use href="#hd-heart" fill="currentColor" stroke="rgba(247,188,214,0.55)" stroke-width="1.6" /></svg>
+        <svg class="hd-a" viewBox="0 0 34 30"><use href="#hd-heart" fill="currentColor" stroke="rgba(247,188,214,0.55)" stroke-width="1.6" /></svg>
+        <svg class="hd-b" viewBox="0 0 34 30"><use href="#hd-heart" fill="currentColor" stroke="rgba(247,188,214,0.55)" stroke-width="1.6" /></svg>
+        <svg class="hd-a" viewBox="0 0 34 30"><use href="#hd-heart" fill="currentColor" stroke="rgba(247,188,214,0.55)" stroke-width="1.6" /></svg>
+        <svg class="hd-b" viewBox="0 0 34 30"><use href="#hd-heart" fill="currentColor" stroke="rgba(247,188,214,0.55)" stroke-width="1.6" /></svg>
+        <svg class="hd-a" viewBox="0 0 34 30"><use href="#hd-heart" fill="currentColor" stroke="rgba(247,188,214,0.55)" stroke-width="1.6" /></svg>
+        <svg class="hd-b" viewBox="0 0 34 30"><use href="#hd-heart" fill="currentColor" stroke="rgba(247,188,214,0.55)" stroke-width="1.6" /></svg>
+        <svg class="hd-a" viewBox="0 0 34 30"><use href="#hd-heart" fill="currentColor" stroke="rgba(247,188,214,0.55)" stroke-width="1.6" /></svg>
+        <svg class="hd-b" viewBox="0 0 34 30"><use href="#hd-heart" fill="currentColor" stroke="rgba(247,188,214,0.55)" stroke-width="1.6" /></svg>
+      </div>
+    </header>
+
+    <main class="wrap top-view">
+      <!-- ================= PROFILE ================= -->
+      <section id="profile">
+        <div class="sec-head">
+          <span class="no">01</span>
+          <h2>なまえ</h2>
+          <span class="en">NAME</span>
+        </div>
+        <div class="zig" aria-hidden="true"></div>
+        <div class="card">
+          <div class="profile-grid">
+            <div class="profile-item">
+              <p class="label">おなまえ</p>
+              <p class="value">おまいちゃん</p>
+            </div>
+            <div class="profile-item">
+              <p class="label">ほんとうのなまえ</p>
+              <p class="value">唯什まい</p>
+              <p class="sub">「いとお まい」と読みます。</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= LOOK ================= -->
+      <section id="look">
+        <div class="sec-head">
+          <span class="no">02</span>
+          <h2>みため</h2>
+          <span class="en">LOOK</span>
+        </div>
+        <div class="zig" aria-hidden="true"></div>
+        <div class="look-grid">
+          <article class="look-card">
+            <div class="stud-row" aria-hidden="true"></div>
+            <h3><span class="mark">✦</span>かみがた</h3>
+            <ul class="toge">
+              <li>クラゲカット、顔周りは姫カット</li>
+              <li>髪色は赤黒。前髪と襟足が黒、ボブ部分は赤に近いピンク</li>
+              <li>襟足はかなり長め</li>
+              <li>メンダコのような耳がある</li>
+            </ul>
+            <p class="note">髪型髪色の詳細は資料をご参照ください</p>
+          </article>
+
+          <article class="look-card">
+            <div class="stud-row" aria-hidden="true"></div>
+            <h3><span class="mark">✦</span>かお</h3>
+            <ul class="toge">
+              <li>赤い目</li>
+              <li>まろ眉</li>
+              <li>まつ毛バチバチ</li>
+              <li>口ピアス</li>
+              <li>スプリットタン</li>
+              <li>舌ピ</li>
+              <li>両耳にピアスあり</li>
+            </ul>
+            <p class="note">ピアスに関しては資料をご参照ください</p>
+          </article>
+
+          <article class="look-card">
+            <div class="stud-row" aria-hidden="true"></div>
+            <h3><span class="mark">✦</span>からだ</h3>
+            <ul class="toge">
+              <li>おっぱいがとても大きい</li>
+              <li>体つきはむちむちとしていて、やわらかい</li>
+              <li>右腕にスカリフィケーションがある</li>
+            </ul>
+            <p class="note">スカリフィケーションに関しては資料をご参照ください</p>
+          </article>
+        </div>
+      </section>
+
+      <!-- ================= OUTFIT ================= -->
+      <section id="outfit">
+        <div class="sec-head">
+          <span class="no">03</span>
+          <h2>ふくそう</h2>
+          <span class="en">OUTFIT</span>
+        </div>
+        <div class="zig" aria-hidden="true"></div>
+        <div class="card wide-card">
+          <p class="big-line">基本は<span class="hl">制服</span>ですが、どんな服を着せても<span class="hl">OK</span>！</p>
+          <ul class="toge outfit-list">
+            <li>基本は白シャツ、膝上スカート、緑のネクタイ、黒ニーハイ</li>
+            <li>着てても着てなくても脱ぎかけでも下着のみでも裸でもOK！</li>
+            <li>下着もどんなものでもOK！シンプル、派手、えっちなもの……なんでも可！</li>
+          </ul>
+          <p style="margin: 20px 0 8px; font-weight: 800;"><span class="nail-star" aria-hidden="true">✦︎</span>ネイルは長め。色は赤 or 黒。</p>
+          <div class="nail-chips">
+            <span class="nail"><span class="swatch red" aria-hidden="true"></span><span class="nail-red">赤</span>ネイル</span>
+            <span class="nail"><span class="swatch black" aria-hidden="true"></span>黒ネイル</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= OTHER ================= -->
+      <section id="other">
+        <div class="sec-head">
+          <span class="no">04</span>
+          <h2>そのた</h2>
+          <span class="en">AND MORE</span>
+        </div>
+        <div class="zig" aria-hidden="true"></div>
+        <div class="other-list">
+          <div class="other-item">
+            <span class="icon" aria-hidden="true">
+              <svg class="heart-mark" viewBox="0 0 34 30"><path d="M17 28C8 21 2 15.5 2 9.6 2 5 5.4 2 9.4 2c3 0 6 1.8 7.6 4.4C18.6 3.8 21.6 2 24.6 2 28.6 2 32 5 32 9.6 32 15.5 26 21 17 28Z" fill="currentColor"/></svg>
+            </span>
+            <p>
+              じつは、ふしぎな女の子…？
+              <span class="sub">あなた次第でおまいちゃんは<span class="hot">どんな姿</span>にもなります…♡<br /><span class="hot">ドマゾ</span>の<span class="hot">性質</span>を変えたり、<span class="hot">性別</span>を変えたり…♡</span>
+            </p>
+          </div>
+          <div class="other-item">
+            <span class="icon" aria-hidden="true">
+              <img class="moko-mark" src="assets/omai-moko.png" alt="" width="128" height="128" />
+            </span>
+            <p>
+              ユカイなナカマがいます。
+              <span class="sub">おまいちゃんの細胞から分裂したいきもの。特に意味はない。</span>
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= MORE PAGES ================= -->
+      <section id="more">
+        <div class="sec-head">
+          <span class="no">05</span>
+          <h2>ほかのページ</h2>
+          <span class="en">MORE</span>
+        </div>
+        <div class="zig" aria-hidden="true"></div>
+        <div class="more-grid">
+          <a class="more-card" href="#shiryo">
+            <p class="en">REFERENCE</p>
+            <p class="ttl">✦ 資料</p>
+            <p class="desc">髪型やピアスなど細かい資料をまとめたページです。</p>
+            <span class="go">ページを見る →</span>
+          </a>
+          <a class="more-card" href="#iroiro">
+            <p class="en">GALLERY</p>
+            <p class="ttl">✦ いろんなおまいちゃん</p>
+            <p class="desc">いろんな世界線のおまいちゃんが見られるページです。</p>
+            <span class="go">ページを見る →</span>
+          </a>
+        </div>
+        <div class="other-item" style="margin-top: 20px;">
+          <a class="icon" href="#himitsu" aria-label="ひみつのページへ">
+            <span class="hatena-mark" aria-hidden="true">？</span>
+          </a>
+          <p><span class="hot">おまいちゃん</span>のこと、まだまだ知らないですよね……？<br /><a class="settei-link go" href="#settei">ページを見る→</a></p>
+        </div>
+      </section>
+    </main>
+    <button type="button" class="scroll-fab" id="scrollFab" aria-label="ページの一番下へスクロール" hidden>
+      <span class="scroll-fab-arrow" id="scrollFabArrow" aria-hidden="true">▼</span>
+    </button>
+    <div class="moko-fx-layer" id="mokoFxLayer" aria-hidden="true"></div>
+
+    <!-- ================= PAGE: 資料 ================= -->
+    <div id="page-shiryo" hidden>
+      <header class="sub-hero halftone">
+        <div class="wrap">
+          <p class="en">REFERENCE</p>
+          <h1>資料</h1>
+          <p class="sub-lead">おまいちゃんのデザインに関するページです。<br>隅々まで見てくださいね♡</p>
+        </div>
+        <div class="heart-dots" aria-hidden="true">
+          <svg width="0" height="0" style="position: absolute"><defs><path id="hd-heart-r" d="M17 28C8 21 2 15.5 2 9.6 2 5 5.4 2 9.4 2c3 0 6 1.8 7.6 4.4C18.6 3.8 21.6 2 24.6 2 28.6 2 32 5 32 9.6 32 15.5 26 21 17 28Z" /></defs></svg>
+          <svg class="hd-a" viewBox="0 0 34 30"><use href="#hd-heart-r" fill="currentColor" stroke="rgba(247,188,214,0.55)" stroke-width="1.6" /></svg>
+          <svg class="hd-b" viewBox="0 0 34 30"><use href="#hd-heart-r" fill="currentColor" stroke="rgba(247,188,214,0.55)" stroke-width="1.6" /></svg>
+          <svg class="hd-a" viewBox="0 0 34 30"><use href="#hd-heart-r" fill="currentColor" stroke="rgba(247,188,214,0.55)" stroke-width="1.6" /></svg>
+          <svg class="hd-b" viewBox="0 0 34 30"><use href="#hd-heart-r" fill="currentColor" stroke="rgba(247,188,214,0.55)" stroke-width="1.6" /></svg>
+          <svg class="hd-a" viewBox="0 0 34 30"><use href="#hd-heart-r" fill="currentColor" stroke="rgba(247,188,214,0.55)" stroke-width="1.6" /></svg>
+          <svg class="hd-b" viewBox="0 0 34 30"><use href="#hd-heart-r" fill="currentColor" stroke="rgba(247,188,214,0.55)" stroke-width="1.6" /></svg>
+          <svg class="hd-a" viewBox="0 0 34 30"><use href="#hd-heart-r" fill="currentColor" stroke="rgba(247,188,214,0.55)" stroke-width="1.6" /></svg>
+          <svg class="hd-b" viewBox="0 0 34 30"><use href="#hd-heart-r" fill="currentColor" stroke="rgba(247,188,214,0.55)" stroke-width="1.6" /></svg>
+          <svg class="hd-a" viewBox="0 0 34 30"><use href="#hd-heart-r" fill="currentColor" stroke="rgba(247,188,214,0.55)" stroke-width="1.6" /></svg>
+          <svg class="hd-b" viewBox="0 0 34 30"><use href="#hd-heart-r" fill="currentColor" stroke="rgba(247,188,214,0.55)" stroke-width="1.6" /></svg>
+          <svg class="hd-a" viewBox="0 0 34 30"><use href="#hd-heart-r" fill="currentColor" stroke="rgba(247,188,214,0.55)" stroke-width="1.6" /></svg>
+          <svg class="hd-b" viewBox="0 0 34 30"><use href="#hd-heart-r" fill="currentColor" stroke="rgba(247,188,214,0.55)" stroke-width="1.6" /></svg>
+          <svg class="hd-a" viewBox="0 0 34 30"><use href="#hd-heart-r" fill="currentColor" stroke="rgba(247,188,214,0.55)" stroke-width="1.6" /></svg>
+          <svg class="hd-b" viewBox="0 0 34 30"><use href="#hd-heart-r" fill="currentColor" stroke="rgba(247,188,214,0.55)" stroke-width="1.6" /></svg>
+          <svg class="hd-a" viewBox="0 0 34 30"><use href="#hd-heart-r" fill="currentColor" stroke="rgba(247,188,214,0.55)" stroke-width="1.6" /></svg>
+          <svg class="hd-b" viewBox="0 0 34 30"><use href="#hd-heart-r" fill="currentColor" stroke="rgba(247,188,214,0.55)" stroke-width="1.6" /></svg>
+          <svg class="hd-a" viewBox="0 0 34 30"><use href="#hd-heart-r" fill="currentColor" stroke="rgba(247,188,214,0.55)" stroke-width="1.6" /></svg>
+          <svg class="hd-b" viewBox="0 0 34 30"><use href="#hd-heart-r" fill="currentColor" stroke="rgba(247,188,214,0.55)" stroke-width="1.6" /></svg>
+          <svg class="hd-a" viewBox="0 0 34 30"><use href="#hd-heart-r" fill="currentColor" stroke="rgba(247,188,214,0.55)" stroke-width="1.6" /></svg>
+          <svg class="hd-b" viewBox="0 0 34 30"><use href="#hd-heart-r" fill="currentColor" stroke="rgba(247,188,214,0.55)" stroke-width="1.6" /></svg>
+          <svg class="hd-a" viewBox="0 0 34 30"><use href="#hd-heart-r" fill="currentColor" stroke="rgba(247,188,214,0.55)" stroke-width="1.6" /></svg>
+          <svg class="hd-b" viewBox="0 0 34 30"><use href="#hd-heart-r" fill="currentColor" stroke="rgba(247,188,214,0.55)" stroke-width="1.6" /></svg>
+          <svg class="hd-a" viewBox="0 0 34 30"><use href="#hd-heart-r" fill="currentColor" stroke="rgba(247,188,214,0.55)" stroke-width="1.6" /></svg>
+          <svg class="hd-b" viewBox="0 0 34 30"><use href="#hd-heart-r" fill="currentColor" stroke="rgba(247,188,214,0.55)" stroke-width="1.6" /></svg>
+          <svg class="hd-a" viewBox="0 0 34 30"><use href="#hd-heart-r" fill="currentColor" stroke="rgba(247,188,214,0.55)" stroke-width="1.6" /></svg>
+          <svg class="hd-b" viewBox="0 0 34 30"><use href="#hd-heart-r" fill="currentColor" stroke="rgba(247,188,214,0.55)" stroke-width="1.6" /></svg>
+          <svg class="hd-a" viewBox="0 0 34 30"><use href="#hd-heart-r" fill="currentColor" stroke="rgba(247,188,214,0.55)" stroke-width="1.6" /></svg>
+          <svg class="hd-b" viewBox="0 0 34 30"><use href="#hd-heart-r" fill="currentColor" stroke="rgba(247,188,214,0.55)" stroke-width="1.6" /></svg>
+        </div>
+      </header>
+      <main class="wrap sub-main">
+        <div class="slot-grid">
+          <div class="slot">
+            <p class="slot-mark" aria-hidden="true">✦</p>
+            <h3>✦︎全身・立ち絵✦︎</h3>
+            <img
+              class="stand-img"
+              src="assets/omai-stand-new.jpg"
+              alt="おまいちゃんの全身立ち絵。赤ピンクと黒のクラゲカットにメンダコ耳、白シャツに緑のネクタイ、黒い膝上スカートと黒タイツの制服姿で、片腕を横に伸ばしている。背景はピンクで、白とピンクの影が付いている。"
+              width="1284"
+              height="1813"
+              loading="lazy"
+            />
+          </div>
+          <div class="slot">
+            <p class="slot-mark" aria-hidden="true">✦</p>
+            <h3>✦︎ピアス✦︎</h3>
+            <div class="pierce-list">
+              <figure>
+                <p class="pierce-label">右耳</p>
+                <img
+                  src="assets/omai-pierce-1.jpg"
+                  alt="おまいちゃんの右耳のピアス資料。耳の線画に赤い番号1と2が振られ、ダーマルパンチとロブの位置を示している。"
+                  width="1284"
+                  height="1284"
+                  loading="lazy"
+                />
+                <figcaption>1→ダーマルパンチ<br />2→ロブ（6個）<br />ダーマルパンチは軟骨をくり抜いて穴を開けていて、ダブルフレアというピアスをつけています。<br />ロブのピアスはサーキュラーバーベルというピアスをつけています。<br />立ち絵のように髪で隠してしまってもかまいません</figcaption>
+              </figure>
+              <figure>
+                <p class="pierce-label">左耳</p>
+                <img
+                  src="assets/omai-pierce-2.jpg"
+                  alt="おまいちゃんの左耳のピアス資料。耳の線画に赤い番号1から4が振られ、インダストリアル、ヴァーティカルインダス、拡張ピアス、トランスバースイヤーロブの位置を示している。"
+                  width="1284"
+                  height="1284"
+                  loading="lazy"
+                />
+                <figcaption>1→インダストリアル（縦×横）<br />2→ヴァーティカルインダス<br />3→拡張ピアス（30mm）<br />4→トランスバースイヤーロブ<br />拡張ピアスは描きやすい大きさにしていただいてかまいません<br />立ち絵のように髪で隠してしまってもかまいません</figcaption>
+              </figure>
+              <figure>
+                <p class="pierce-label">口元</p>
+                <img
+                  src="assets/omai-pierce-3.jpg"
+                  alt="おまいちゃんの口まわりのピアス資料のアップ。青い番号1から3が振られ、ダリアバイト、スネークバイト、ラブレットの位置を示している。"
+                  width="1284"
+                  height="1284"
+                  loading="lazy"
+                />
+                <figcaption>1→ダリアバイト<br />2→スネークバイト<br />3→ラブレット<br />スネークバイトのピアスは尖っています<br />1のダリアバイトは省略可能です。2~3は必ず描写してください。</figcaption>
+              </figure>
+              <figure>
+                <p class="pierce-label">スプリットタン・舌ピアス</p>
+                <img
+                  src="assets/omai-pierce-4.jpg"
+                  alt="おまいちゃんの開いた口とスプリットタンのアップ。舌の右側に舌ピアスがついている。"
+                  width="1284"
+                  height="1284"
+                  loading="lazy"
+                />
+                <figcaption>スプリットタンの右側に舌ピアスが開いています</figcaption>
+              </figure>
+              <div class="chest-block">
+                <p class="chest-line"><button type="button" class="pose-link" id="chestLink" aria-expanded="false" aria-controls="chestReveal">お胸には…♡</button></p>
+                <div class="pose-reveal" id="chestReveal" hidden>
+                  <figure>
+                    <figcaption class="chest-note">ニップルピアスが開いています♡</figcaption>
+                    <img
+                      id="chestImg"
+                      src="assets/omai-chest.jpg"
+                      alt="おまいちゃんのお胸のアップのイラスト。乳首にピアスがついていて、黒いレースのブラジャーを着けている。"
+                      width="1284"
+                      height="426"
+                      loading="lazy"
+                    />
+                  </figure>
+                  <div class="pose-close-row">
+                    <button type="button" class="pose-close" id="chestClose">✕ とじる</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="slot">
+            <p class="slot-mark" aria-hidden="true">✦</p>
+            <h3>✦︎髪型・メンダコ耳✦︎</h3>
+            <div class="pierce-list">
+              <figure>
+                <img
+                  src="assets/omai-hair-1.jpg"
+                  alt="おまいちゃんのイラスト。赤ピンクのボブと黒い前髪・襟足のクラゲカットに、頭の両側にメンダコ耳。両手でハートを作って笑っている。"
+                  width="1284"
+                  height="1609"
+                  loading="lazy"
+                />
+                <figcaption>クラゲカット。ボブの部分は赤ピンク。<br />襟足はボブの内側にあり、長め。<br />前髪と襟足は黒。<br />襟足は描きやすい長さにしていただいてかまいません。<br />また、髪色は赤ピンクですが、赤ピンクと認識できる範囲であればお好みの具合に調整していただいてかまいません。（いろんなおまいちゃん参照）</figcaption>
+              </figure>
+              <figure>
+                <img
+                  src="assets/omai-hair-2.jpg"
+                  alt="おまいちゃんが2人並んだイラスト。赤ピンクのクラゲカットに大きなメンダコ耳が目立ち、耳にはピアスも見える。"
+                  width="1284"
+                  height="644"
+                  loading="lazy"
+                />
+                <figcaption>チャームポイントのメンダコ耳。<br />おまいちゃんには必要不可欠の存在。<br />まるっこくてぷりぷりしていて新鮮。</figcaption>
+              </figure>
+              <figure>
+                <img
+                  src="assets/omai-hair-3.jpg"
+                  alt="おまいちゃんの顔のアップ。深いピンクのメンダコ耳に白いピアスがアレンジでついている。"
+                  width="1284"
+                  height="655"
+                  loading="lazy"
+                />
+                <figcaption>アレンジでピアスをつけてもかわいいです♡</figcaption>
+              </figure>
+            </div>
+          </div>
+          <div class="slot">
+            <p class="slot-mark" aria-hidden="true">✦</p>
+            <h3>✦︎スカリフィケーション✦︎</h3>
+            <div class="scar-row">
+              <figure class="bordered">
+                <img
+                  src="assets/omai-scar-1.jpg"
+                  alt="おまいちゃんの腕のスカリフィケーションのイラスト。ハートの模様から血が滴っている。"
+                  width="1284"
+                  height="1284"
+                  loading="lazy"
+                />
+              </figure>
+            </div>
+            <p class="scar-text">スカリフィケーション。<br />皮膚を切ったり剥いだりして模様を作っています。<br />傷なのでケロイドのようになって、ぷっくりしています。<br />スカリフィケーションを描く時はピンク〜薄ピンクでスカリフィケーションが目立つようにしてください。</p>
+            <p class="scar-ref-head">✦︎デザイン✦︎</p>
+            <div class="scar-design">
+              <figure class="cutout">
+                <img
+                  src="assets/omai-scar-cutout.png"
+                  alt="スカリフィケーションの模様の透過素材。ピンクと白のハート3つとキラキラのマークが縦に並んでいる。"
+                  width="1284"
+                  height="2778"
+                  loading="lazy"
+                />
+              </figure>
+            </div>
+            <p class="scar-ref-head">✦︎参考画像✦︎</p>
+            <div class="pierce-list">
+              <figure>
+                <img
+                  src="assets/omai-scar-2.jpg"
+                  alt="おまいちゃんの腕のアップ。ハートと星の形のスカリフィケーションが見える。"
+                  width="1284"
+                  height="1284"
+                  loading="lazy"
+                />
+              </figure>
+              <figure>
+                <img
+                  src="assets/omai-scar-3.jpg"
+                  alt="おまいちゃんの腕のアップ。ピンクのハートとダイヤの形のスカリフィケーションが並んでいる。"
+                  width="1284"
+                  height="1284"
+                  loading="lazy"
+                />
+              </figure>
+              <figure>
+                <img
+                  src="assets/omai-scar-4.jpg"
+                  alt="おまいちゃんの腕のアップ。ピンクのハートのスカリフィケーションがキラキラと光っている。"
+                  width="1284"
+                  height="1284"
+                  loading="lazy"
+                />
+              </figure>
+              <figure>
+                <img
+                  src="assets/omai-scar-5.jpg"
+                  alt="おまいちゃんの腕のアップ。ハートのスカリフィケーションとパールのチェーンが見える。"
+                  width="1284"
+                  height="1284"
+                  loading="lazy"
+                />
+              </figure>
+              <figure>
+                <img
+                  src="assets/omai-scar-6.jpg"
+                  alt="おまいちゃんの胸もとのアップ。腕にハートのスカリフィケーションが見える。"
+                  width="1284"
+                  height="1284"
+                  loading="lazy"
+                />
+              </figure>
+            </div>
+          </div>
+          <div class="slot">
+            <h3>ユカイなナカマ</h3>
+            <div class="moko-row">
+              <div class="moko-unit">
+                <img class="moko-img buruburu" src="assets/omai-nakama.png" alt="ユカイなナカマ「メンダコ」。グレーのもこもこしたキャラクター。" width="882" height="882" />
+                <span class="moko-name">メンダコ</span>
+              </div>
+              <div class="moko-unit">
+                <img class="moko-img buruburu" src="assets/omai-nakama-2.png" alt="ユカイなナカマ「うさぎ」。縦に長いグレーのもこもこしたキャラクター。" width="882" height="882" />
+                <span class="moko-name">うさぎ</span>
+              </div>
+              <div class="moko-unit">
+                <img class="moko-img buruburu" src="assets/omai-nakama-3.png" alt="ユカイなナカマ「たらんちゅら」。星のような形のグレーのもこもこしたキャラクター。" width="882" height="882" />
+                <span class="moko-name">たらんちゅら</span>
+              </div>
+              <div class="moko-unit">
+                <img class="moko-img buruburu" src="assets/omai-nakama-4.png" alt="ユカイなナカマ「ミミイカ」。横に広いグレーのもこもこしたキャラクター。" width="882" height="882" />
+                <span class="moko-name">ミミイカ</span>
+              </div>
+            </div>
+            <p>おまいちゃんの細胞から分裂したいきものたち。<br />特に意味はなく、ただそこにいる<br />変色可能。何色にでもなれる。</p>
+          </div>
+        </div>
+        <div class="back-row">
+          <a class="back-btn" href="#top">← トップにもどる</a>
+        </div>
+      </main>
+    </div>
+
+    <!-- ================= PAGE: いろんなおまいちゃん ================= -->
+    <div id="page-iroiro" hidden>
+      <header class="sub-hero halftone">
+        <div class="wrap">
+          <p class="en">GALLERY</p>
+          <h1>いろんな<span class="toge">おまいちゃん</span></h1>
+          <p class="sub-lead">いろんな世界線のおまいちゃんです。<br />おまいちゃんはさまざまな姿になれます。<br />素敵なおまいちゃんを見てくださいね♡</p>
+        </div>
+        <div class="heart-dots" aria-hidden="true">
+          <svg width="0" height="0" style="position: absolute"><defs><path id="hd-heart-g" d="M17 28C8 21 2 15.5 2 9.6 2 5 5.4 2 9.4 2c3 0 6 1.8 7.6 4.4C18.6 3.8 21.6 2 24.6 2 28.6 2 32 5 32 9.6 32 15.5 26 21 17 28Z" /></defs></svg>
+          <svg class="hd-a" viewBox="0 0 34 30"><use href="#hd-heart-g" fill="currentColor" stroke="rgba(247,188,214,0.55)" stroke-width="1.6" /></svg>
+          <svg class="hd-b" viewBox="0 0 34 30"><use href="#hd-heart-g" fill="currentColor" stroke="rgba(247,188,214,0.55)" stroke-width="1.6" /></svg>
+          <svg class="hd-a" viewBox="0 0 34 30"><use href="#hd-heart-g" fill="currentColor" stroke="rgba(247,188,214,0.55)" stroke-width="1.6" /></svg>
+          <svg class="hd-b" viewBox="0 0 34 30"><use href="#hd-heart-g" fill="currentColor" stroke="rgba(247,188,214,0.55)" stroke-width="1.6" /></svg>
+          <svg class="hd-a" viewBox="0 0 34 30"><use href="#hd-heart-g" fill="currentColor" stroke="rgba(247,188,214,0.55)" stroke-width="1.6" /></svg>
+          <svg class="hd-b" viewBox="0 0 34 30"><use href="#hd-heart-g" fill="currentColor" stroke="rgba(247,188,214,0.55)" stroke-width="1.6" /></svg>
+          <svg class="hd-a" viewBox="0 0 34 30"><use href="#hd-heart-g" fill="currentColor" stroke="rgba(247,188,214,0.55)" stroke-width="1.6" /></svg>
+          <svg class="hd-b" viewBox="0 0 34 30"><use href="#hd-heart-g" fill="currentColor" stroke="rgba(247,188,214,0.55)" stroke-width="1.6" /></svg>
+          <svg class="hd-a" viewBox="0 0 34 30"><use href="#hd-heart-g" fill="currentColor" stroke="rgba(247,188,214,0.55)" stroke-width="1.6" /></svg>
+          <svg class="hd-b" viewBox="0 0 34 30"><use href="#hd-heart-g" fill="currentColor" stroke="rgba(247,188,214,0.55)" stroke-width="1.6" /></svg>
+          <svg class="hd-a" viewBox="0 0 34 30"><use href="#hd-heart-g" fill="currentColor" stroke="rgba(247,188,214,0.55)" stroke-width="1.6" /></svg>
+          <svg class="hd-b" viewBox="0 0 34 30"><use href="#hd-heart-g" fill="currentColor" stroke="rgba(247,188,214,0.55)" stroke-width="1.6" /></svg>
+          <svg class="hd-a" viewBox="0 0 34 30"><use href="#hd-heart-g" fill="currentColor" stroke="rgba(247,188,214,0.55)" stroke-width="1.6" /></svg>
+          <svg class="hd-b" viewBox="0 0 34 30"><use href="#hd-heart-g" fill="currentColor" stroke="rgba(247,188,214,0.55)" stroke-width="1.6" /></svg>
+          <svg class="hd-a" viewBox="0 0 34 30"><use href="#hd-heart-g" fill="currentColor" stroke="rgba(247,188,214,0.55)" stroke-width="1.6" /></svg>
+          <svg class="hd-b" viewBox="0 0 34 30"><use href="#hd-heart-g" fill="currentColor" stroke="rgba(247,188,214,0.55)" stroke-width="1.6" /></svg>
+          <svg class="hd-a" viewBox="0 0 34 30"><use href="#hd-heart-g" fill="currentColor" stroke="rgba(247,188,214,0.55)" stroke-width="1.6" /></svg>
+          <svg class="hd-b" viewBox="0 0 34 30"><use href="#hd-heart-g" fill="currentColor" stroke="rgba(247,188,214,0.55)" stroke-width="1.6" /></svg>
+          <svg class="hd-a" viewBox="0 0 34 30"><use href="#hd-heart-g" fill="currentColor" stroke="rgba(247,188,214,0.55)" stroke-width="1.6" /></svg>
+          <svg class="hd-b" viewBox="0 0 34 30"><use href="#hd-heart-g" fill="currentColor" stroke="rgba(247,188,214,0.55)" stroke-width="1.6" /></svg>
+          <svg class="hd-a" viewBox="0 0 34 30"><use href="#hd-heart-g" fill="currentColor" stroke="rgba(247,188,214,0.55)" stroke-width="1.6" /></svg>
+          <svg class="hd-b" viewBox="0 0 34 30"><use href="#hd-heart-g" fill="currentColor" stroke="rgba(247,188,214,0.55)" stroke-width="1.6" /></svg>
+          <svg class="hd-a" viewBox="0 0 34 30"><use href="#hd-heart-g" fill="currentColor" stroke="rgba(247,188,214,0.55)" stroke-width="1.6" /></svg>
+          <svg class="hd-b" viewBox="0 0 34 30"><use href="#hd-heart-g" fill="currentColor" stroke="rgba(247,188,214,0.55)" stroke-width="1.6" /></svg>
+          <svg class="hd-a" viewBox="0 0 34 30"><use href="#hd-heart-g" fill="currentColor" stroke="rgba(247,188,214,0.55)" stroke-width="1.6" /></svg>
+          <svg class="hd-b" viewBox="0 0 34 30"><use href="#hd-heart-g" fill="currentColor" stroke="rgba(247,188,214,0.55)" stroke-width="1.6" /></svg>
+          <svg class="hd-a" viewBox="0 0 34 30"><use href="#hd-heart-g" fill="currentColor" stroke="rgba(247,188,214,0.55)" stroke-width="1.6" /></svg>
+          <svg class="hd-b" viewBox="0 0 34 30"><use href="#hd-heart-g" fill="currentColor" stroke="rgba(247,188,214,0.55)" stroke-width="1.6" /></svg>
+        </div>
+      </header>
+      <main class="wrap sub-main">
+        <div class="gallery-grid">
+          <figure class="gallery-item">
+            <img
+              src="assets/omai-gallery-01.jpg"
+              alt="おまいちゃんのイラスト。薄暗い部屋の椅子に座って、メイド帽をかぶったテディベアを抱きしめている。まわりにもテディベアが並んでいる。"
+              width="1205"
+              height="1700"
+              loading="lazy"
+            />
+            <figcaption>✦︎ぱらさん✦︎<span class="handle">@G_O_A_T_vault</span></figcaption>
+          </figure>
+          <figure class="gallery-item">
+            <img
+              src="assets/omai-gallery-02.jpg"
+              alt="おまいちゃんのアップのイラスト。手でハートを作って、舌を出している。まわりに赤いハートが浮かんでいる。"
+              width="1284"
+              height="1791"
+              loading="lazy"
+            />
+            <figcaption>✦︎介先生✦︎<span class="handle">@tiitiitiio</span></figcaption>
+          </figure>
+          <figure class="gallery-item">
+            <img
+              src="assets/omai-gallery-03.jpg"
+              alt="おまいちゃんが2人並んだイラスト。左はウインクしてピースしながらハートを差し出し、右はハートの穴が開いたピンクの包丁を持って座っている。"
+              width="1284"
+              height="1504"
+              loading="lazy"
+            />
+            <figcaption>✦︎ミナシラズさん✦︎<span class="handle">@minashirazu</span></figcaption>
+          </figure>
+          <figure class="gallery-item">
+            <img
+              src="assets/omai-gallery-04.jpg"
+              alt="おまいちゃんのイラスト。頭の上にピンクの大きな包丁を掲げて、舌を出して笑っている。紫色の背景にハートが浮かんでいる。"
+              width="1284"
+              height="1504"
+              loading="lazy"
+            />
+            <figcaption>✦︎ミナシラズさん✦︎<span class="handle">@minashirazu</span></figcaption>
+          </figure>
+          <figure class="gallery-item">
+            <img
+              src="assets/omai-gallery-06.jpg"
+              alt="おまいちゃんのイラスト。キラキラ光るピンクの背景で、黒い服を着て指を口元に当てている。"
+              width="1284"
+              height="1284"
+              loading="lazy"
+            />
+            <figcaption>✦︎きこみさん✦︎<span class="handle">@kicomichan</span></figcaption>
+          </figure>
+          <figure class="gallery-item">
+            <img
+              src="assets/omai-gallery-07.jpg"
+              alt="おまいちゃんのイラスト。真っ赤な背景で、汗をかきながらハート模様の包丁を握りしめている。"
+              width="1284"
+              height="1153"
+              loading="lazy"
+            />
+            <figcaption>✦︎ニワニさん✦︎<span class="handle">@happy_moth2</span></figcaption>
+          </figure>
+          <figure class="gallery-item">
+            <img
+              src="assets/omai-gallery-08.jpg"
+              alt="おまいちゃんのアップのイラスト。白いシャツの肩をずらして、緑のネクタイを指で引っ張り、舌を出している。背景はピンクの渦巻き模様。"
+              width="1284"
+              height="1934"
+              loading="lazy"
+            />
+            <figcaption>✦︎闘いさん✦︎<span class="handle">@aa_kabeuchi</span></figcaption>
+          </figure>
+          <figure class="gallery-item">
+            <img
+              src="assets/omai-gallery-09.jpg"
+              alt="おまいちゃんのイラスト。暗い背景で頭を傾け、両手で四角いフレームのポーズを作って笑っている。ハートのチョーカーをつけている。"
+              width="1284"
+              height="1025"
+              loading="lazy"
+            />
+            <figcaption>✦︎朝よしさん✦︎<span class="handle">@8asys</span></figcaption>
+          </figure>
+          <figure class="gallery-item">
+            <img
+              src="assets/omai-gallery-10.jpg"
+              alt="おまいちゃんの全身イラスト。白いメイド服とヘッドドレスを着て、ユカイなナカマが入ったかごを持っている。左右で色の違うタイツをはいている。"
+              width="1284"
+              height="1851"
+              loading="lazy"
+            />
+            <figcaption>✦︎536さん✦︎<span class="handle">@mirokunohu</span></figcaption>
+          </figure>
+          <figure class="gallery-item">
+            <img
+              src="assets/omai-gallery-11.jpg"
+              alt="おまいちゃんの横顔のイラスト。黒い背景で、赤とグレーの髪に大きなリボンとマカロンの飾りをつけ、ファー付きの黒いケープを着て、赤い実を口元に運んでいる。"
+              width="1284"
+              height="1816"
+              loading="lazy"
+            />
+            <figcaption>✦︎介先生✦︎<span class="handle">@tiitiitiio</span></figcaption>
+          </figure>
+          <figure class="gallery-item">
+            <img
+              src="assets/omai-gallery-12.jpg"
+              alt="おまいちゃんのイラスト。ピンクと黒の放射状の背景で武器を振り上げ、驚いた表情をしている。まわりに緑色のおばけのようなユカイなナカマが浮かんでいる。"
+              width="1284"
+              height="2140"
+              loading="lazy"
+            />
+            <figcaption>✦︎NANINOさん✦︎<span class="handle">@NANINOzz</span></figcaption>
+          </figure>
+          <figure class="gallery-item">
+            <img
+              src="assets/omai-gallery-13.jpg"
+              alt="おまいちゃんのイラスト。ダイナー風の制服を着て、大きなハンバーガーとポテトのトレイのそばに立っている。まわりにシャボン玉とピンクのユカイなナカマが浮かんでいる。"
+              width="1284"
+              height="1801"
+              loading="lazy"
+            />
+            <figcaption>✦︎PELICANさん✦︎<span class="handle">@ameamezou</span></figcaption>
+          </figure>
+          <figure class="gallery-item">
+            <img
+              src="assets/omai-gallery-14.jpg"
+              alt="おまいちゃんのイラスト。ピンクと黒の髪にリボンをつけ、白と黒のフリル衣装で包丁を持ち、もう一方の手でピンクのユカイなナカマをつかんでいる。"
+              width="1284"
+              height="1787"
+              loading="lazy"
+            />
+            <figcaption>✦︎ししゃもさん✦︎<span class="handle">@shishamosama</span></figcaption>
+          </figure>
+          <figure class="gallery-item">
+            <img
+              src="assets/omai-gallery-17.jpg"
+              alt="おまいちゃんのポスター風イラスト。鎖につながれたハート型のフリル衣装を着て、ジンジャーマンやハートの飾りに囲まれている。紫とピンクの背景。"
+              width="1284"
+              height="1816"
+              loading="lazy"
+            />
+            <figcaption>✦︎川野信彦さん✦︎<span class="handle">@GrandGuignol96</span></figcaption>
+          </figure>
+          <figure class="gallery-item">
+            <img
+              src="assets/omai-gallery-18.jpg"
+              alt="おまいちゃんのポスター風イラスト。ピンクのメイド風衣装に大きなリボンをつけ、口元のピアスから鎖を垂らしている。ピンクと黒の背景。"
+              width="1284"
+              height="1816"
+              loading="lazy"
+            />
+            <figcaption>✦︎川野信彦さん✦︎<span class="handle">@GrandGuignol96</span></figcaption>
+          </figure>
+          <figure class="gallery-item">
+            <img
+              src="assets/omai-gallery-20.jpg"
+              alt="おまいちゃんのポスター風イラスト。薔薇と十字架のハート型エプロンをつけたメイド風衣装で、ティーカップから飲み物を注いでいる。装飾的なピンクの額縁に囲まれている。"
+              width="1284"
+              height="1816"
+              loading="lazy"
+            />
+            <figcaption>✦︎川野信彦さん✦︎<span class="handle">@GrandGuignol96</span></figcaption>
+          </figure>
+          <div class="gallery-slot">
+            <p><span class="slot-mark" aria-hidden="true">✦</span>つぎの絵は<br />じゅんびちゅう</p>
+          </div>
+        </div>
+        <div class="back-row">
+          <a class="back-btn" href="#top">← トップにもどる</a>
+        </div>
+      </main>
+    </div>
+
+    <!-- ================= PAGE: 設定 ================= -->
+    <div id="page-settei" hidden>
+      <header class="sub-hero halftone">
+        <div class="wrap">
+          <h1>？？？</h1>
+          <p class="sub-lead">おまいちゃんのことをもっと知ることができるページです。</p>
+        </div>
+        <div class="heart-dots" aria-hidden="true">
+          <svg width="0" height="0" style="position: absolute"><defs><path id="hd-heart-s" d="M17 28C8 21 2 15.5 2 9.6 2 5 5.4 2 9.4 2c3 0 6 1.8 7.6 4.4C18.6 3.8 21.6 2 24.6 2 28.6 2 32 5 32 9.6 32 15.5 26 21 17 28Z" /></defs></svg>
+          <svg class="hd-a" viewBox="0 0 34 30"><use href="#hd-heart-s" fill="currentColor" stroke="rgba(247,188,214,0.55)" stroke-width="1.6" /></svg>
+          <svg class="hd-b" viewBox="0 0 34 30"><use href="#hd-heart-s" fill="currentColor" stroke="rgba(247,188,214,0.55)" stroke-width="1.6" /></svg>
+          <svg class="hd-a" viewBox="0 0 34 30"><use href="#hd-heart-s" fill="currentColor" stroke="rgba(247,188,214,0.55)" stroke-width="1.6" /></svg>
+          <svg class="hd-b" viewBox="0 0 34 30"><use href="#hd-heart-s" fill="currentColor" stroke="rgba(247,188,214,0.55)" stroke-width="1.6" /></svg>
+          <svg class="hd-a" viewBox="0 0 34 30"><use href="#hd-heart-s" fill="currentColor" stroke="rgba(247,188,214,0.55)" stroke-width="1.6" /></svg>
+          <svg class="hd-b" viewBox="0 0 34 30"><use href="#hd-heart-s" fill="currentColor" stroke="rgba(247,188,214,0.55)" stroke-width="1.6" /></svg>
+          <svg class="hd-a" viewBox="0 0 34 30"><use href="#hd-heart-s" fill="currentColor" stroke="rgba(247,188,214,0.55)" stroke-width="1.6" /></svg>
+          <svg class="hd-b" viewBox="0 0 34 30"><use href="#hd-heart-s" fill="currentColor" stroke="rgba(247,188,214,0.55)" stroke-width="1.6" /></svg>
+          <svg class="hd-a" viewBox="0 0 34 30"><use href="#hd-heart-s" fill="currentColor" stroke="rgba(247,188,214,0.55)" stroke-width="1.6" /></svg>
+          <svg class="hd-b" viewBox="0 0 34 30"><use href="#hd-heart-s" fill="currentColor" stroke="rgba(247,188,214,0.55)" stroke-width="1.6" /></svg>
+          <svg class="hd-a" viewBox="0 0 34 30"><use href="#hd-heart-s" fill="currentColor" stroke="rgba(247,188,214,0.55)" stroke-width="1.6" /></svg>
+          <svg class="hd-b" viewBox="0 0 34 30"><use href="#hd-heart-s" fill="currentColor" stroke="rgba(247,188,214,0.55)" stroke-width="1.6" /></svg>
+          <svg class="hd-a" viewBox="0 0 34 30"><use href="#hd-heart-s" fill="currentColor" stroke="rgba(247,188,214,0.55)" stroke-width="1.6" /></svg>
+          <svg class="hd-b" viewBox="0 0 34 30"><use href="#hd-heart-s" fill="currentColor" stroke="rgba(247,188,214,0.55)" stroke-width="1.6" /></svg>
+          <svg class="hd-a" viewBox="0 0 34 30"><use href="#hd-heart-s" fill="currentColor" stroke="rgba(247,188,214,0.55)" stroke-width="1.6" /></svg>
+          <svg class="hd-b" viewBox="0 0 34 30"><use href="#hd-heart-s" fill="currentColor" stroke="rgba(247,188,214,0.55)" stroke-width="1.6" /></svg>
+          <svg class="hd-a" viewBox="0 0 34 30"><use href="#hd-heart-s" fill="currentColor" stroke="rgba(247,188,214,0.55)" stroke-width="1.6" /></svg>
+          <svg class="hd-b" viewBox="0 0 34 30"><use href="#hd-heart-s" fill="currentColor" stroke="rgba(247,188,214,0.55)" stroke-width="1.6" /></svg>
+          <svg class="hd-a" viewBox="0 0 34 30"><use href="#hd-heart-s" fill="currentColor" stroke="rgba(247,188,214,0.55)" stroke-width="1.6" /></svg>
+          <svg class="hd-b" viewBox="0 0 34 30"><use href="#hd-heart-s" fill="currentColor" stroke="rgba(247,188,214,0.55)" stroke-width="1.6" /></svg>
+          <svg class="hd-a" viewBox="0 0 34 30"><use href="#hd-heart-s" fill="currentColor" stroke="rgba(247,188,214,0.55)" stroke-width="1.6" /></svg>
+          <svg class="hd-b" viewBox="0 0 34 30"><use href="#hd-heart-s" fill="currentColor" stroke="rgba(247,188,214,0.55)" stroke-width="1.6" /></svg>
+          <svg class="hd-a" viewBox="0 0 34 30"><use href="#hd-heart-s" fill="currentColor" stroke="rgba(247,188,214,0.55)" stroke-width="1.6" /></svg>
+          <svg class="hd-b" viewBox="0 0 34 30"><use href="#hd-heart-s" fill="currentColor" stroke="rgba(247,188,214,0.55)" stroke-width="1.6" /></svg>
+          <svg class="hd-a" viewBox="0 0 34 30"><use href="#hd-heart-s" fill="currentColor" stroke="rgba(247,188,214,0.55)" stroke-width="1.6" /></svg>
+          <svg class="hd-b" viewBox="0 0 34 30"><use href="#hd-heart-s" fill="currentColor" stroke="rgba(247,188,214,0.55)" stroke-width="1.6" /></svg>
+          <svg class="hd-a" viewBox="0 0 34 30"><use href="#hd-heart-s" fill="currentColor" stroke="rgba(247,188,214,0.55)" stroke-width="1.6" /></svg>
+          <svg class="hd-b" viewBox="0 0 34 30"><use href="#hd-heart-s" fill="currentColor" stroke="rgba(247,188,214,0.55)" stroke-width="1.6" /></svg>
+        </div>
+      </header>
+      <main class="wrap sub-main">
+        <div class="card settei-hero-card">
+          <h2 class="settei-big"><span class="rainbow">なんでもござれ！</span><br /><span class="rainbow">おまいちゃん！</span></h2>
+          <p class="settei-lead">おまいちゃんがさまざまな姿になれるのは<br />ご覧になりましたね。ここでは、<br />おまいちゃんが<span class="hot">なぜ</span>さまざまな姿に<br />なれるのかを説明します♡</p>
+        </div>
+        <div class="card reason-card">
+          <h3>✦︎理由その1✦︎</h3>
+          <p>じつは……おまいちゃんには、ちょっぴりえっちでバイオレンスなドマゾの女の子、<span class="hot">という以外の設定がないんです！</span><br />性格や過去、口調、身長、好きなもの、嫌いなもの……<span class="hot">一切設定されていません！</span><br />それ故に、どんな表情・姿のおまいちゃんでも解釈違いが起きず<span class="rainbow-anim">さまざまな姿</span>になれちゃいます♡</p>
+        </div>
+        <div class="card reason-card" style="margin-top: 26px;">
+          <h3>✦︎理由その2✦︎</h3>
+          <p>おまいちゃんをおまいちゃんたらしめているの は、<br />「<span class="hot">顔</span>」「<span class="hot">ピアス</span>」「<span class="hot">髪型</span>」「<span class="hot">メンダコ耳</span>」「<span class="hot">スカリフィケーション</span>」です。<br />端的に言えば、<span class="hot">頭部</span>と<span class="hot">スカリフィケーション</span>が一致していればそれはおまいちゃんです。<span class="hot">ちっぱい</span>でもおまいちゃんです。<br /><span class="hot">あなただけのおまいちゃんを見せてください！！</span></p>
+        </div>
+        <div class="card reason-card" style="margin-top: 26px;">
+          <h3>✦︎理由その3✦︎</h3>
+          <p><span class="rainbow-anim rainbow-huge">作者がいろんなおまいちゃんを見たいから！</span></p>
+        </div>
+        <div class="card reason-card" style="margin-top: 26px;">
+          <h3>✦︎でも…？✦︎</h3>
+          <p>ちょっぴりえっちでバイオレンスな<span class="hot">ドマゾ</span>の女の子なおまいちゃん。<br />でもじつは……<span class="hot">ドマゾじゃなくなることも可能</span>なんです！</p>
+        </div>
+        <div class="card reason-card" style="margin-top: 26px;">
+          <h3>✦︎例えば…✦︎</h3>
+          <p>おまいちゃんは<span class="hot">ドマゾ</span>ですが、その<span class="hot">性質</span>を変えることで<span class="hot">攻めおまいちゃん</span>にしたり……<br />はたまた、<span class="hot">攻めおまいちゃん×ドマゾおまいちゃん</span>で<span class="hot">同一カプ</span>を組んでみたり…♡<br /><span class="rainbow-anim rainbow-big">おまいちゃんの可能性は宇宙よりも広いです。</span></p>
+        </div>
+        <div class="back-row">
+          <a class="back-btn" href="#top">← トップにもどる</a>
+        </div>
+      </main>
+    </div>
+
+    <!-- ================= PAGE: ひみつ（警告画面） ================= -->
+    <div id="page-himitsu" hidden>
+      <div class="himitsu-screen">
+        <p class="himitsu-attention">！ATTENTION！</p>
+        <p class="himitsu-text">この先には夢絵があります。</p>
+        <div class="himitsu-btns">
+          <a class="himitsu-btn yes" href="#himitsu-page">YES</a>
+          <a class="himitsu-btn no" href="#top">NO</a>
+        </div>
       </div>
     </div>
-  </section>
 
-  <section class="block" id="sec-other">
-    <div class="section-head"><span class="badge">05</span><h2>ほかのページ</h2></div>
-    <a class="other-card" href="#shiryou">
-      <h3>資料</h3>
-      <p>髪型やピアスなど細かい資料をまとめたページです。</p>
-    </a>
-    <a class="other-card" href="#gallery">
-      <h3>いろんなおまいちゃん</h3>
-      <p>いろんな世界線のおまいちゃんが見られるページです。</p>
-    </a>
-    <div class="settei-link">
-      <a class="qmark" href="#himitsu" aria-label="ひみつのページへ">？</a>
-      <p><span class="hot">おまいちゃん</span>のこと、まだまだ知らないですよね……？<br><a class="go" href="#settei">ページを見る→</a></p>
+    <!-- ================= PAGE: ひみつのページ ================= -->
+    <div id="page-himitsu-page" hidden>
+      <header class="sub-hero halftone">
+        <div class="wrap">
+          <h1>ひみつのページ</h1>
+        </div>
+        <div class="heart-dots" aria-hidden="true">
+          <svg width="0" height="0" style="position: absolute"><defs><path id="hd-heart-h" d="M17 28C8 21 2 15.5 2 9.6 2 5 5.4 2 9.4 2c3 0 6 1.8 7.6 4.4C18.6 3.8 21.6 2 24.6 2 28.6 2 32 5 32 9.6 32 15.5 26 21 17 28Z" /></defs></svg>
+          <svg class="hd-a" viewBox="0 0 34 30"><use href="#hd-heart-h" fill="currentColor" stroke="rgba(247,188,214,0.55)" stroke-width="1.6" /></svg>
+          <svg class="hd-b" viewBox="0 0 34 30"><use href="#hd-heart-h" fill="currentColor" stroke="rgba(247,188,214,0.55)" stroke-width="1.6" /></svg>
+          <svg class="hd-a" viewBox="0 0 34 30"><use href="#hd-heart-h" fill="currentColor" stroke="rgba(247,188,214,0.55)" stroke-width="1.6" /></svg>
+          <svg class="hd-b" viewBox="0 0 34 30"><use href="#hd-heart-h" fill="currentColor" stroke="rgba(247,188,214,0.55)" stroke-width="1.6" /></svg>
+          <svg class="hd-a" viewBox="0 0 34 30"><use href="#hd-heart-h" fill="currentColor" stroke="rgba(247,188,214,0.55)" stroke-width="1.6" /></svg>
+          <svg class="hd-b" viewBox="0 0 34 30"><use href="#hd-heart-h" fill="currentColor" stroke="rgba(247,188,214,0.55)" stroke-width="1.6" /></svg>
+          <svg class="hd-a" viewBox="0 0 34 30"><use href="#hd-heart-h" fill="currentColor" stroke="rgba(247,188,214,0.55)" stroke-width="1.6" /></svg>
+          <svg class="hd-b" viewBox="0 0 34 30"><use href="#hd-heart-h" fill="currentColor" stroke="rgba(247,188,214,0.55)" stroke-width="1.6" /></svg>
+          <svg class="hd-a" viewBox="0 0 34 30"><use href="#hd-heart-h" fill="currentColor" stroke="rgba(247,188,214,0.55)" stroke-width="1.6" /></svg>
+          <svg class="hd-b" viewBox="0 0 34 30"><use href="#hd-heart-h" fill="currentColor" stroke="rgba(247,188,214,0.55)" stroke-width="1.6" /></svg>
+          <svg class="hd-a" viewBox="0 0 34 30"><use href="#hd-heart-h" fill="currentColor" stroke="rgba(247,188,214,0.55)" stroke-width="1.6" /></svg>
+          <svg class="hd-b" viewBox="0 0 34 30"><use href="#hd-heart-h" fill="currentColor" stroke="rgba(247,188,214,0.55)" stroke-width="1.6" /></svg>
+          <svg class="hd-a" viewBox="0 0 34 30"><use href="#hd-heart-h" fill="currentColor" stroke="rgba(247,188,214,0.55)" stroke-width="1.6" /></svg>
+          <svg class="hd-b" viewBox="0 0 34 30"><use href="#hd-heart-h" fill="currentColor" stroke="rgba(247,188,214,0.55)" stroke-width="1.6" /></svg>
+          <svg class="hd-a" viewBox="0 0 34 30"><use href="#hd-heart-h" fill="currentColor" stroke="rgba(247,188,214,0.55)" stroke-width="1.6" /></svg>
+          <svg class="hd-b" viewBox="0 0 34 30"><use href="#hd-heart-h" fill="currentColor" stroke="rgba(247,188,214,0.55)" stroke-width="1.6" /></svg>
+          <svg class="hd-a" viewBox="0 0 34 30"><use href="#hd-heart-h" fill="currentColor" stroke="rgba(247,188,214,0.55)" stroke-width="1.6" /></svg>
+          <svg class="hd-b" viewBox="0 0 34 30"><use href="#hd-heart-h" fill="currentColor" stroke="rgba(247,188,214,0.55)" stroke-width="1.6" /></svg>
+          <svg class="hd-a" viewBox="0 0 34 30"><use href="#hd-heart-h" fill="currentColor" stroke="rgba(247,188,214,0.55)" stroke-width="1.6" /></svg>
+          <svg class="hd-b" viewBox="0 0 34 30"><use href="#hd-heart-h" fill="currentColor" stroke="rgba(247,188,214,0.55)" stroke-width="1.6" /></svg>
+          <svg class="hd-a" viewBox="0 0 34 30"><use href="#hd-heart-h" fill="currentColor" stroke="rgba(247,188,214,0.55)" stroke-width="1.6" /></svg>
+          <svg class="hd-b" viewBox="0 0 34 30"><use href="#hd-heart-h" fill="currentColor" stroke="rgba(247,188,214,0.55)" stroke-width="1.6" /></svg>
+          <svg class="hd-a" viewBox="0 0 34 30"><use href="#hd-heart-h" fill="currentColor" stroke="rgba(247,188,214,0.55)" stroke-width="1.6" /></svg>
+          <svg class="hd-b" viewBox="0 0 34 30"><use href="#hd-heart-h" fill="currentColor" stroke="rgba(247,188,214,0.55)" stroke-width="1.6" /></svg>
+          <svg class="hd-a" viewBox="0 0 34 30"><use href="#hd-heart-h" fill="currentColor" stroke="rgba(247,188,214,0.55)" stroke-width="1.6" /></svg>
+          <svg class="hd-b" viewBox="0 0 34 30"><use href="#hd-heart-h" fill="currentColor" stroke="rgba(247,188,214,0.55)" stroke-width="1.6" /></svg>
+          <svg class="hd-a" viewBox="0 0 34 30"><use href="#hd-heart-h" fill="currentColor" stroke="rgba(247,188,214,0.55)" stroke-width="1.6" /></svg>
+          <svg class="hd-b" viewBox="0 0 34 30"><use href="#hd-heart-h" fill="currentColor" stroke="rgba(247,188,214,0.55)" stroke-width="1.6" /></svg>
+        </div>
+      </header>
+      <main class="wrap sub-main">
+        <div class="secret-list">
+          <figure>
+            <img src="assets/omai-secret-1.jpg" alt="黒髪長髪の男性が赤髪の女の子を抱えたイラスト" width="1284" height="1886" loading="lazy" />
+          </figure>
+          <figure>
+            <img src="assets/omai-secret-2.jpg" alt="黒髪の男性が赤髪の女の子にキスするイラスト。赤い背景。" width="1284" height="1752" loading="lazy" />
+          </figure>
+          <figure>
+            <img src="assets/omai-secret-3.jpg" alt="白髪の男性と白いワンピースの赤髪の女の子のイラスト" width="1284" height="1794" loading="lazy" />
+          </figure>
+          <figure>
+            <img src="assets/omai-secret-4.jpg" alt="黒髪の男性と赤髪の女の子が向き合うイラスト。青緑の背景。" width="1284" height="1605" loading="lazy" />
+          </figure>
+          <figure>
+            <img src="assets/omai-secret-5.jpg" alt="3人の男性に囲まれた赤髪の女の子のイラスト。ピンクの背景。" width="1284" height="1508" loading="lazy" />
+          </figure>
+          <figure>
+            <img src="assets/omai-secret-6.jpg" alt="青髪メガネの男性が黒い服の赤髪の女の子を抱えたイラスト。赤い背景。" width="1284" height="1816" loading="lazy" />
+          </figure>
+        </div>
+        <div class="back-row">
+          <a class="back-btn" href="#top">← トップにもどる</a>
+        </div>
+      </main>
     </div>
-  </section>
-</section>
 
-<!-- ============ 資料 ============ -->
-<section class="page" id="page-shiryou" hidden>
-  <p class="eyebrow">Reference</p>
-  <h1 class="page-title">資料</h1>
-  <div class="heart-band" aria-hidden="true"></div>
-  <p class="page-lead">おまいちゃんのデザインに関するページです。<br>隅々まで見てくださいね♡</p>
+    <!-- ================= FOOTER ================= -->
+    <footer>
+      <svg class="foot-spikes" viewBox="0 0 1200 22" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M0 22 L0 10 L25 22 L50 4 L75 22 L100 12 L125 22 L150 2 L175 22 L200 10 L225 22 L250 5 L275 22 L300 12 L325 22 L350 3 L375 22 L400 10 L425 22 L450 6 L475 22 L500 11 L525 22 L550 2 L575 22 L600 10 L625 22 L650 5 L675 22 L700 12 L725 22 L750 3 L775 22 L800 10 L825 22 L850 6 L875 22 L900 11 L925 22 L950 2 L975 22 L1000 10 L1025 22 L1050 5 L1075 22 L1100 12 L1125 22 L1150 4 L1175 22 L1200 10 L1200 22 Z" />
+      </svg>
+      <div class="foot-band halftone">
+        <p class="name">✦ おまいちゃん ✦</p>
+        <p class="en">OMAI-CHAN — <a class="foot-link" href="nopandora/" aria-label="箱庭のパンドラへ">ITOO MAI</a></p>
+      </div>
+    </footer>
 
-  <h2 class="subhead"><span class="mark">✦︎</span>全身・立ち絵<span class="mark">✦︎</span></h2>
-  <img class="doc-img" src="assets/omai-stand-new.jpg" alt="おまいちゃんの全身立ち絵（ピンク背景）" loading="lazy">
+    <script>
+      (function () {
+        var loadingScreen = document.getElementById("loadingScreen");
+        var loadingFill = document.getElementById("loadingBarFill");
+        if (!loadingScreen || !loadingFill) return;
+        var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        var duration = reduceMotion ? 120 : 6000;
+        var finished = false;
+        function finishLoading() {
+          if (finished) return;
+          finished = true;
+          loadingFill.style.width = "100%";
+          window.setTimeout(function () {
+            loadingScreen.classList.add("is-done");
+            window.setTimeout(function () {
+              if (loadingScreen.parentNode) loadingScreen.parentNode.removeChild(loadingScreen);
+            }, reduceMotion ? 30 : 480);
+          }, reduceMotion ? 30 : 120);
+        }
+        if (reduceMotion) {
+          loadingFill.style.width = "100%";
+          window.setTimeout(finishLoading, duration);
+          return;
+        }
+        var startTime = null;
+        function step(now) {
+          if (finished) return;
+          if (startTime === null) startTime = now;
+          var elapsed = now - startTime;
+          var p = elapsed / duration;
+          if (p >= 1) {
+            finishLoading();
+            return;
+          }
+          // ease-out so the bar starts briskly and settles into 100%
+          var eased = 1 - Math.pow(1 - p, 1.6);
+          loadingFill.style.width = (eased * 100).toFixed(2) + "%";
+          window.requestAnimationFrame(step);
+        }
+        window.requestAnimationFrame(step);
+        // safety fallback: never trap the page behind the loader
+        window.setTimeout(finishLoading, duration + 1200);
+      })();
+    </script>
+    <script>
+      (function () {
+        var topViews = document.querySelectorAll(".top-view");
+        var pageShiryo = document.getElementById("page-shiryo");
+        var pageIroiro = document.getElementById("page-iroiro");
+        var pageSettei = document.getElementById("page-settei");
+        var pageHimitsu = document.getElementById("page-himitsu");
+        var pageHimitsuPage = document.getElementById("page-himitsu-page");
+        var links = document.querySelectorAll("[data-route-link]");
 
-  <h2 class="subhead"><span class="mark">✦︎</span>ピアス<span class="mark">✦︎</span></h2>
-  <p class="pierce-label">右耳</p>
-  <img class="doc-img" src="assets/omai-pierce-1.jpg" alt="右耳のピアス資料" loading="lazy">
-  <p class="caption">1→ダーマルパンチ<br>2→ロブ（6個）<br>ダーマルパンチは軟骨をくり抜いて穴を開けていて、ダブルフレアというピアスをつけています。<br>ロブのピアスはサーキュラーバーベルというピアスをつけています。<br>立ち絵のように髪で隠してしまってもかまいません</p>
-  <p class="pierce-label">左耳</p>
-  <img class="doc-img" src="assets/omai-pierce-2.jpg" alt="左耳のピアス資料" loading="lazy">
-  <p class="caption">1→インダストリアル（縦×横）<br>2→ヴァーティカルインダス<br>3→拡張ピアス（30mm）<br>4→トランスバースイヤーロブ<br>拡張ピアスは描きやすい大きさにしていただいてかまいません<br>立ち絵のように髪で隠してしまってもかまいません</p>
-  <p class="pierce-label">口元</p>
-  <img class="doc-img" src="assets/omai-pierce-3.jpg" alt="口元のピアス資料" loading="lazy">
-  <p class="caption">1→ダリアバイト<br>2→スネークバイト<br>3→ラブレット<br>スネークバイトのピアスは尖っています<br>1のダリアバイトは省略可能です。2~3は必ず描写してください。</p>
-  <p class="pierce-label">スプリットタン・舌ピアス</p>
-  <img class="doc-img" src="assets/omai-pierce-4.jpg" alt="スプリットタンと舌ピアスの資料" loading="lazy">
-  <p class="caption">スプリットタンの右側に舌ピアスが開いています</p>
-  <p><span class="reveal-link" id="chestLink" role="button" tabindex="0">お胸には…♡</span></p>
-  <div class="chest-reveal" id="chestReveal" hidden>
-    <p class="caption">ニップルピアスが開いています♡</p>
-    <img class="doc-img" src="assets/omai-chest.jpg" alt="胸のニップルピアス" loading="lazy">
-  </div>
+        function currentRoute() {
+          var h = window.location.hash;
+          if (h === "#shiryo") return "shiryo";
+          if (h === "#iroiro") return "iroiro";
+          if (h === "#settei") return "settei";
+          if (h === "#himitsu") return "himitsu";
+          if (h === "#himitsu-page") return "himitsu-page";
+          return "top";
+        }
 
-  <h2 class="subhead"><span class="mark">✦︎</span>髪型・メンダコ耳<span class="mark">✦︎</span></h2>
-  <img class="doc-img" src="assets/omai-hair-1.jpg" alt="クラゲカットの資料" loading="lazy">
-  <p class="caption">クラゲカット。ボブの部分は赤ピンク。<br>襟足はボブの内側にあり、長め。<br>前髪と襟足は黒。<br>襟足は描きやすい長さにしていただいてかまいません。<br>また、髪色は赤ピンクですが、赤ピンクと認識できる範囲であればお好みの具合に調整していただいてかまいません。（いろんなおまいちゃん参照）</p>
-  <img class="doc-img" src="assets/omai-hair-2.jpg" alt="メンダコ耳の資料" loading="lazy">
-  <p class="caption">チャームポイントのメンダコ耳。<br>おまいちゃんには必要不可欠の存在。<br>まるっこくてぷりぷりしていて新鮮。</p>
-  <img class="doc-img" src="assets/omai-hair-3.jpg" alt="メンダコ耳のアレンジ資料" loading="lazy">
-  <p class="caption">アレンジでピアスをつけてもかわいいです♡</p>
+        function render() {
+          var route = currentRoute();
+          var i;
+          for (i = 0; i < topViews.length; i++) {
+            topViews[i].hidden = route !== "top";
+          }
+          pageShiryo.hidden = route !== "shiryo";
+          pageIroiro.hidden = route !== "iroiro";
+          pageSettei.hidden = route !== "settei";
+          pageHimitsu.hidden = route !== "himitsu";
+          pageHimitsuPage.hidden = route !== "himitsu-page";
+          document.body.classList.toggle("himitsu-mode", route === "himitsu");
+          if (scrollFab) scrollFab.hidden = route !== "top";
+          if (route !== "top" && mokoFxLayer) mokoFxLayer.innerHTML = "";
+          for (i = 0; i < links.length; i++) {
+            if (links[i].getAttribute("data-route-link") === route) {
+              links[i].setAttribute("aria-current", "page");
+            } else {
+              links[i].removeAttribute("aria-current");
+            }
+          }
+          document.title =
+            route === "shiryo"
+              ? "資料 | おまいちゃんの個人サイト"
+              : route === "iroiro"
+                ? "いろんなおまいちゃん | おまいちゃんの個人サイト"
+                : route === "settei"
+                  ? "設定 | おまいちゃんの個人サイト"
+                  : route === "himitsu"
+                    ? "！ATTENTION！ | おまいちゃんの個人サイト"
+                    : route === "himitsu-page"
+                      ? "ひみつのページ | おまいちゃんの個人サイト"
+                      : "おまいちゃんの個人サイト";
+          var h = window.location.hash;
+          if (route !== "top" || h === "#top" || h === "") {
+            window.scrollTo(0, 0);
+          }
+        }
 
-  <h2 class="subhead"><span class="mark">✦︎</span>スカリフィケーション<span class="mark">✦︎</span></h2>
-  <img class="doc-img" src="assets/omai-scar-1.jpg" alt="スカリフィケーションのイメージ（ナイフと腕）" loading="lazy">
-  <p>スカリフィケーション。<br>皮膚を切ったり剥いだりして模様を作っています。<br>傷なのでケロイドのようになって、ぷっくりしています。<br>スカリフィケーションを描く時はピンク〜薄ピンクでスカリフィケーションが目立つようにしてください。</p>
-  <h3 class="subhead"><span class="mark">✦︎</span>デザイン<span class="mark">✦︎</span></h3>
-  <img class="cutout" src="assets/omai-scar-cutout.png" alt="スカリフィケーションのデザイン（ハート3つとキラキラの縦並び）" loading="lazy">
-  <h3 class="subhead"><span class="mark">✦︎</span>参考画像<span class="mark">✦︎</span></h3>
-  <img class="doc-img" src="assets/omai-scar-2.jpg" alt="スカリフィケーション参考画像1" loading="lazy">
-  <img class="doc-img" src="assets/omai-scar-3.jpg" alt="スカリフィケーション参考画像2" loading="lazy">
-  <img class="doc-img" src="assets/omai-scar-4.jpg" alt="スカリフィケーション参考画像3" loading="lazy">
-  <img class="doc-img" src="assets/omai-scar-5.jpg" alt="スカリフィケーション参考画像4" loading="lazy">
-  <img class="doc-img" src="assets/omai-scar-6.jpg" alt="スカリフィケーション参考画像5" loading="lazy">
+        var menuBtn = document.getElementById("menuBtn");
+        var menuPanel = document.getElementById("menuPanel");
+        function closeMenu() {
+          if (!menuPanel.hidden) {
+            menuPanel.hidden = true;
+            menuBtn.setAttribute("aria-expanded", "false");
+          }
+        }
+        function toggleMenu() {
+          var willOpen = menuPanel.hidden;
+          menuPanel.hidden = !willOpen;
+          menuBtn.setAttribute("aria-expanded", willOpen ? "true" : "false");
+        }
+        menuBtn.addEventListener("click", function (e) {
+          e.stopPropagation();
+          toggleMenu();
+        });
+        menuPanel.addEventListener("click", function (e) {
+          if (e.target.closest("a")) closeMenu();
+        });
+        document.addEventListener("click", function (e) {
+          if (!menuPanel.hidden && !e.target.closest(".nav-menu")) closeMenu();
+        });
+        document.addEventListener("keydown", function (e) {
+          if (e.key === "Escape") { closeMenu(); menuBtn.focus(); }
+        });
 
-  <h2 class="subhead">ユカイなナカマ</h2>
-  <div class="nakama-row">
-    <div class="nakama-cell"><img class="buruburu-mid" style="animation-duration:.24s;animation-delay:0s" src="assets/omai-nakama.png" alt="メンダコ"><div class="nm">メンダコ</div></div>
-    <div class="nakama-cell"><img class="buruburu-mid" style="animation-duration:.29s;animation-delay:-.11s" src="assets/omai-nakama-2.png" alt="うさぎ"><div class="nm">うさぎ</div></div>
-    <div class="nakama-cell"><img class="buruburu-mid" style="animation-duration:.21s;animation-delay:-.06s" src="assets/omai-nakama-3.png" alt="たらんちゅら"><div class="nm">たらんちゅら</div></div>
-    <div class="nakama-cell"><img class="buruburu-mid" style="animation-duration:.27s;animation-delay:-.17s" src="assets/omai-nakama-4.png" alt="ミミイカ"><div class="nm">ミミイカ</div></div>
-  </div>
-  <p class="center">おまいちゃんの細胞から分裂したいきものたち。<br>特に意味はなく、ただそこにいる<br>変色可能。何色にでもなれる。</p>
+        var chestLink = document.getElementById("chestLink");
+        var chestReveal = document.getElementById("chestReveal");
+        var chestClose = document.getElementById("chestClose");
+        function closeChest() {
+          chestReveal.hidden = true;
+          chestLink.setAttribute("aria-expanded", "false");
+        }
+        chestLink.addEventListener("click", function () {
+          var willOpen = chestReveal.hidden;
+          chestReveal.hidden = !willOpen;
+          chestLink.setAttribute("aria-expanded", willOpen ? "true" : "false");
+        });
+        chestClose.addEventListener("click", function () {
+          closeChest();
+          chestLink.focus();
+        });
 
-  <p class="center"><a class="back-btn" href="#top">← トップにもどる</a></p>
-</section>
+        var scrollFab = document.getElementById("scrollFab");
+        var scrollFabArrow = document.getElementById("scrollFabArrow");
+        var mokoFxLayer = document.getElementById("mokoFxLayer");
+        var mokoFxSrcs = [
+          "assets/omai-fall-1.png",
+          "assets/omai-fall-2.png",
+          "assets/omai-fall-3.png",
+          "assets/omai-fall-4.png"
+        ];
+        var preI;
+        for (preI = 0; preI < mokoFxSrcs.length; preI++) {
+          var preImg = new Image();
+          preImg.src = mokoFxSrcs[preI];
+        }
+        function spawnMokoFx(mode) {
+          var reduceFx = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+          if (reduceFx || !mokoFxLayer) return;
+          var W = window.innerWidth;
+          var H = window.innerHeight;
+          var i;
+          for (i = 0; i < mokoFxSrcs.length; i++) {
+            (function (idx) {
+              var img = document.createElement("img");
+              img.className = "moko-fx";
+              img.src = mokoFxSrcs[idx];
+              img.alt = "";
+              var size = 74 + Math.random() * 62;
+              img.style.width = size + "px";
+              var slot = (idx + 0.5) / mokoFxSrcs.length;
+              var x = slot * W + (Math.random() * 90 - 45) - size / 2;
+              if (x < 4) x = 4;
+              if (x > W - size - 4) x = W - size - 4;
+              img.style.left = x + "px";
+              var spin = Math.round(Math.random() * 170 - 85);
+              var drift = Math.round(Math.random() * 70 - 35);
+              var frames, opts;
+              if (mode === "fall") {
+                var sway = Math.round(14 + Math.random() * 22);
+                frames = [
+                  { transform: "translate(0px, " + Math.round(-size - 30) + "px) rotate(0deg)", opacity: 1 },
+                  { transform: "translate(" + sway + "px, " + Math.round(H * 0.3) + "px) rotate(" + Math.round(spin * 0.4) + "deg)", opacity: 1, offset: 0.32 },
+                  { transform: "translate(" + (-sway) + "px, " + Math.round(H * 0.62) + "px) rotate(" + Math.round(-spin * 0.5) + "deg)", opacity: 1, offset: 0.64 },
+                  { transform: "translate(" + drift + "px, " + Math.round(H + size + 40) + "px) rotate(" + spin + "deg)", opacity: 1 }
+                ];
+                opts = { duration: 2300 + Math.random() * 1100, delay: idx * 170 + Math.random() * 260, easing: "cubic-bezier(.35,.55,.55,1)", fill: "backwards" };
+              } else {
+                frames = [
+                  { transform: "translate(0px, " + Math.round(H + 30) + "px) rotate(0deg)", opacity: 1 },
+                  { transform: "translate(" + Math.round(drift * 0.5) + "px, " + Math.round(H * 0.34) + "px) rotate(" + Math.round(spin * 0.6) + "deg)", opacity: 1, offset: 0.55 },
+                  { transform: "translate(" + drift + "px, " + Math.round(-size - 60) + "px) rotate(" + spin + "deg)", opacity: 1 }
+                ];
+                opts = { duration: 1750 + Math.random() * 750, delay: idx * 110 + Math.random() * 200, easing: "cubic-bezier(.16,.7,.3,1)", fill: "backwards" };
+              }
+              mokoFxLayer.appendChild(img);
+              var done = function () {
+                if (img.parentNode) img.parentNode.removeChild(img);
+              };
+              if (img.animate) {
+                var anim = img.animate(frames, opts);
+                if (anim.finished && anim.finished.then) {
+                  anim.finished.then(done, done);
+                } else {
+                  anim.onfinish = done;
+                }
+              } else {
+                window.setTimeout(done, (opts.duration || 2000) + (opts.delay || 0) + 300);
+              }
+            })(i);
+          }
+        }
+        var fabAtBottom = false;
+        function updateFab() {
+          var max = document.documentElement.scrollHeight - window.innerHeight;
+          var atBottom = max <= 0 || window.scrollY >= max - 24;
+          if (atBottom === fabAtBottom) return;
+          fabAtBottom = atBottom;
+          scrollFabArrow.textContent = atBottom ? "▲" : "▼";
+          scrollFab.classList.toggle("is-up", atBottom);
+          scrollFab.setAttribute("aria-label", atBottom ? "ページの一番上へスクロール" : "ページの一番下へスクロール");
+        }
+        var fabTicking = false;
+        window.addEventListener("scroll", function () {
+          if (fabTicking) return;
+          fabTicking = true;
+          window.requestAnimationFrame(function () {
+            fabTicking = false;
+            updateFab();
+          });
+        }, { passive: true });
+        window.addEventListener("resize", updateFab);
+        scrollFab.addEventListener("click", function () {
+          var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+          var behavior = reduce ? "auto" : "smooth";
+          if (fabAtBottom) {
+            spawnMokoFx("launch");
+            window.scrollTo({ top: 0, behavior: behavior });
+          } else {
+            spawnMokoFx("fall");
+            window.scrollTo({ top: document.documentElement.scrollHeight, behavior: behavior });
+          }
+        });
+        updateFab();
 
-<!-- ============ ギャラリー ============ -->
-<section class="page" id="page-gallery" hidden>
-  <p class="eyebrow">Gallery</p>
-  <h1 class="page-title">いろんな<span class="hot">おまいちゃん</span></h1>
-  <div class="heart-band" aria-hidden="true"></div>
-  <p class="page-lead">いろんな世界線のおまいちゃんです。<br>おまいちゃんはさまざまな姿になれます。<br>素敵なおまいちゃんを見てくださいね♡</p>
-
-  <div class="gallery-grid">
-    <figure><img src="assets/omai-gallery-01.jpg" alt="いろんなおまいちゃん 1枚目" loading="lazy"><figcaption><span class="nm">✦︎ぱらさん✦︎</span><br>@G_O_A_T_vault</figcaption></figure>
-    <figure><img src="assets/omai-gallery-02.jpg" alt="いろんなおまいちゃん 2枚目" loading="lazy"><figcaption><span class="nm">✦︎介先生✦︎</span><br>@tiitiitiio</figcaption></figure>
-    <figure><img src="assets/omai-gallery-03.jpg" alt="いろんなおまいちゃん 3枚目" loading="lazy"><figcaption><span class="nm">✦︎ミナシラズさん✦︎</span><br>@minashirazu</figcaption></figure>
-    <figure><img src="assets/omai-gallery-04.jpg" alt="いろんなおまいちゃん 4枚目" loading="lazy"><figcaption><span class="nm">✦︎ミナシラズさん✦︎</span><br>@minashirazu</figcaption></figure>
-    <figure><img src="assets/omai-gallery-06.jpg" alt="いろんなおまいちゃん 6枚目" loading="lazy"><figcaption><span class="nm">✦︎きこみさん✦︎</span><br>@kicomichan</figcaption></figure>
-    <figure><img src="assets/omai-gallery-07.jpg" alt="いろんなおまいちゃん 7枚目" loading="lazy"><figcaption><span class="nm">✦︎ニワニさん✦︎</span><br>@happy_moth2</figcaption></figure>
-    <figure><img src="assets/omai-gallery-08.jpg" alt="いろんなおまいちゃん 8枚目" loading="lazy"><figcaption><span class="nm">✦︎闘いさん✦︎</span><br>@aa_kabeuchi</figcaption></figure>
-    <figure><img src="assets/omai-gallery-09.jpg" alt="いろんなおまいちゃん 9枚目" loading="lazy"><figcaption><span class="nm">✦︎朝よしさん✦︎</span><br>@8asys</figcaption></figure>
-    <figure><img src="assets/omai-gallery-10.jpg" alt="いろんなおまいちゃん 10枚目" loading="lazy"><figcaption><span class="nm">✦︎536さん✦︎</span><br>@mirokunohu</figcaption></figure>
-    <figure><img src="assets/omai-gallery-11.jpg" alt="いろんなおまいちゃん 11枚目" loading="lazy"><figcaption><span class="nm">✦︎介先生✦︎</span><br>@tiitiitiio</figcaption></figure>
-    <figure><img src="assets/omai-gallery-12.jpg" alt="いろんなおまいちゃん 12枚目" loading="lazy"><figcaption><span class="nm">✦︎NANINOさん✦︎</span><br>@NANINOzz</figcaption></figure>
-    <figure><img src="assets/omai-gallery-13.jpg" alt="いろんなおまいちゃん 13枚目" loading="lazy"><figcaption><span class="nm">✦︎PELICANさん✦︎</span><br>@ameamezou</figcaption></figure>
-    <figure><img src="assets/omai-gallery-14.jpg" alt="いろんなおまいちゃん 14枚目" loading="lazy"><figcaption><span class="nm">✦︎ししゃもさん✦︎</span><br>@shishamosama</figcaption></figure>
-    <figure><img src="assets/omai-gallery-17.jpg" alt="いろんなおまいちゃん 17枚目" loading="lazy"><figcaption><span class="nm">✦︎川野信彦さん✦︎</span><br>@GrandGuignol96</figcaption></figure>
-    <figure><img src="assets/omai-gallery-18.jpg" alt="いろんなおまいちゃん 18枚目" loading="lazy"><figcaption><span class="nm">✦︎川野信彦さん✦︎</span><br>@GrandGuignol96</figcaption></figure>
-    <figure><img src="assets/omai-gallery-20.jpg" alt="いろんなおまいちゃん 20枚目" loading="lazy"><figcaption><span class="nm">✦︎川野信彦さん✦︎</span><br>@GrandGuignol96</figcaption></figure>
-    <div class="empty-slot">つぎの絵は<br>じゅんびちゅう</div>
-  </div>
-
-  <p class="center"><a class="back-btn" href="#top">← トップにもどる</a></p>
-</section>
-
-<!-- ============ 設定 ============ -->
-<section class="page" id="page-settei" hidden>
-  <h1 class="page-title">？？？</h1>
-  <p class="page-lead">おまいちゃんのことをもっと知ることができるページです。</p>
-  <div class="heart-band" aria-hidden="true"></div>
-
-  <div class="card settei-hero-card">
-    <div class="settei-hero-title"><span class="rainbow buruburu-mid">なんでもござれ！<br>おまいちゃん！</span></div>
-    <p class="settei-hero-body">おまいちゃんがさまざまな姿になれるのは<br>ご覧になりましたね。ここでは、<br>おまいちゃんが<span class="hot">なぜ</span>さまざまな姿に<br>なれるのかを説明します♡</p>
-  </div>
-
-  <div class="card reason-card">
-    <h3 class="center">✦︎理由その1✦︎</h3>
-    <p>じつは……おまいちゃんには、ちょっぴりえっちでバイオレンスなドマゾの女の子、<span class="hot">という以外の設定がないんです！</span></p>
-    <p>性格や過去、口調、身長、好きなもの、嫌いなもの……<span class="hot">一切設定されていません！</span></p>
-    <p>それ故に、どんな表情・姿のおまいちゃんでも解釈違いが起きず<span class="rainbow">さまざまな姿</span>になれちゃいます♡</p>
-  </div>
-
-  <div class="card reason-card">
-    <h3 class="center">✦︎理由その2✦︎</h3>
-    <p>おまいちゃんをおまいちゃんたらしめているの は、</p>
-    <p>「<span class="hot">顔</span>」「<span class="hot">ピアス</span>」「<span class="hot">髪型</span>」「<span class="hot">メンダコ耳</span>」「<span class="hot">スカリフィケーション</span>」です。</p>
-    <p>端的に言えば、<span class="hot">頭部</span>と<span class="hot">スカリフィケーション</span>が一致していればそれはおまいちゃんです。<span class="hot">ちっぱい</span>でもおまいちゃんです。</p>
-    <p><span class="hot">あなただけのおまいちゃんを見せてください！！</span></p>
-  </div>
-
-  <div class="card reason-card">
-    <h3 class="center">✦︎理由その3✦︎</h3>
-    <p><span class="rainbow rainbow-huge">作者がいろんなおまいちゃんを見たいから！</span></p>
-  </div>
-
-  <div class="card reason-card">
-    <h3 class="center">✦︎でも…？✦︎</h3>
-    <p>ちょっぴりえっちでバイオレンスな<span class="hot">ドマゾ</span>の女の子なおまいちゃん。<br>でもじつは……<span class="hot">ドマゾじゃなくなることも可能</span>なんです！</p>
-  </div>
-
-  <div class="card reason-card">
-    <h3 class="center">✦︎例えば…✦︎</h3>
-    <p>おまいちゃんは<span class="hot">ドマゾ</span>ですが、その<span class="hot">性質</span>を変えることで<span class="hot">攻めおまいちゃん</span>にしたり……</p>
-    <p>はたまた、<span class="hot">攻めおまいちゃん×ドマゾおまいちゃん</span>で<span class="hot">同一カプ</span>を組んでみたり…♡</p>
-    <p><span class="rainbow rainbow-big">おまいちゃんの可能性は宇宙よりも広いです。</span></p>
-  </div>
-
-  <p class="center"><a class="back-btn" href="#top">← トップにもどる</a></p>
-</section>
-
-<!-- ============ 警告画面 ============ -->
-<section class="page" id="page-himitsu" hidden>
-  <div class="attention">！ATTENTION！</div>
-  <p class="himitsu-text">この先には夢絵があります。</p>
-  <div class="himitsu-btns">
-    <a class="btn-yes" href="#himitsu-page">YES</a>
-    <a class="btn-no" href="#top">NO</a>
-  </div>
-</section>
-
-<!-- ============ ひみつのページ ============ -->
-<section class="page" id="page-himitsu-page" hidden>
-  <h1 class="page-title">ひみつのページ</h1>
-  <div class="heart-band" aria-hidden="true"></div>
-  <div class="secret-imgs">
-    <img src="assets/omai-secret-1.jpg" alt="ひみつのイラスト1" loading="lazy">
-    <img src="assets/omai-secret-2.jpg" alt="ひみつのイラスト2" loading="lazy">
-    <img src="assets/omai-secret-3.jpg" alt="ひみつのイラスト3" loading="lazy">
-    <img src="assets/omai-secret-4.jpg" alt="ひみつのイラスト4" loading="lazy">
-    <img src="assets/omai-secret-5.jpg" alt="ひみつのイラスト5" loading="lazy">
-    <img src="assets/omai-secret-6.jpg" alt="ひみつのイラスト6" loading="lazy">
-  </div>
-  <p class="center"><a class="back-btn" href="#top">← トップにもどる</a></p>
-</section>
-</main>
-
-<div class="spikes-up" aria-hidden="true"></div>
-<footer>OMAI-CHAN — <a class="foot-link" href="nopandora/">ITOO MAI</a></footer>
-
-<button id="scrollBtn" aria-label="スクロール"><span class="arrow">▼</span></button>
-
-<script>
-(function(){
-  "use strict";
-  var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-
-  /* heart bands: 28 hearts, alternating pink/black swap */
-  document.querySelectorAll(".heart-band").forEach(function(band){
-    for(var i=0;i<28;i++){
-      var s=document.createElement("span");
-      s.textContent="♥";
-      if(i%2===1){ s.style.animationDelay="-.9s"; }
-      band.appendChild(s);
-    }
-  });
-
-  /* loading screen: wave text + 6s progress bar, initial open only */
-  var loading=document.getElementById("loading");
-  var loadingText=document.getElementById("loadingText");
-  var fill=document.getElementById("loadingFill");
-  var word="Now Loading…♡";
-  word.split("").forEach(function(ch,i){
-    var sp=document.createElement("span");
-    sp.className="wave-char";
-    sp.style.setProperty("--i",i);
-    sp.innerHTML=(ch===" ") ? "&nbsp;" : ch;
-    loadingText.appendChild(sp);
-  });
-  function finishLoading(){
-    if(reduceMotion){ loading.remove(); return; }
-    loading.classList.add("done");
-    setTimeout(function(){ loading.remove(); },700);
-  }
-  if(reduceMotion){
-    setTimeout(finishLoading,120);
-  }else{
-    requestAnimationFrame(function(){
-      fill.style.transition="width 6s linear";
-      fill.style.width="100%";
-    });
-    setTimeout(finishLoading,6000);
-  }
-
-  /* hash router */
-  var pages={
-    "top":"page-top","shiryou":"page-shiryou","gallery":"page-gallery",
-    "settei":"page-settei","himitsu":"page-himitsu","himitsu-page":"page-himitsu-page"
-  };
-  var titles={
-    "top":"✦︎おまいちゃんについて✦︎",
-    "shiryou":"資料 | ✦︎おまいちゃんについて✦︎",
-    "gallery":"いろんなおまいちゃん | ✦︎おまいちゃんについて✦︎",
-    "settei":"？？？ | ✦︎おまいちゃんについて✦︎",
-    "himitsu":"✦︎おまいちゃんについて✦︎",
-    "himitsu-page":"ひみつのページ | ✦︎おまいちゃんについて✦︎"
-  };
-  var scrollBtn=document.getElementById("scrollBtn");
-  function currentPage(){
-    var h=(location.hash||"").replace(/^#/,"");
-    return pages[h] ? h : "top";
-  }
-  function route(){
-    var p=currentPage();
-    Object.keys(pages).forEach(function(k){
-      document.getElementById(pages[k]).hidden = (k!==p);
-    });
-    document.body.classList.toggle("himitsu-mode", p==="himitsu");
-    document.title=titles[p];
-    document.querySelectorAll("#menuDrop a").forEach(function(a){
-      a.classList.toggle("active", a.getAttribute("data-page")===p);
-    });
-    updateScrollBtn();
-    if(p!=="top" || !route._first){ window.scrollTo(0,0); }
-    route._first=false;
-  }
-  route._first=true;
-  window.addEventListener("hashchange",route);
-  route();
-
-  /* MENU dropdown */
-  var menuBtn=document.getElementById("menuBtn");
-  var menuDrop=document.getElementById("menuDrop");
-  function closeMenu(){
-    menuDrop.classList.remove("open");
-    menuBtn.setAttribute("aria-expanded","false");
-  }
-  menuBtn.addEventListener("click",function(e){
-    e.stopPropagation();
-    var open=menuDrop.classList.toggle("open");
-    menuBtn.setAttribute("aria-expanded",open?"true":"false");
-  });
-  menuDrop.addEventListener("click",function(e){ if(e.target.tagName==="A"){ closeMenu(); } });
-  document.addEventListener("click",function(e){
-    if(!menuDrop.contains(e.target) && e.target!==menuBtn){ closeMenu(); }
-  });
-  document.addEventListener("keydown",function(e){ if(e.key==="Escape"){ closeMenu(); } });
-
-  /* chest reveal (資料ページ) */
-  var chestLink=document.getElementById("chestLink");
-  var chestReveal=document.getElementById("chestReveal");
-  function toggleChest(){ chestReveal.hidden=!chestReveal.hidden; }
-  chestLink.addEventListener("click",toggleChest);
-  chestLink.addEventListener("keydown",function(e){
-    if(e.key==="Enter"||e.key===" "){ e.preventDefault(); toggleChest(); }
-  });
-
-  /* scroll button (top page only) + moko fall/launch */
-  var mokoImgs=["assets/omai-fall-1.png","assets/omai-fall-2.png","assets/omai-fall-3.png","assets/omai-fall-4.png"];
-  function updateScrollBtn(){
-    var isTop=currentPage()==="top";
-    var atBottom=(window.scrollY+window.innerHeight) >= (document.documentElement.scrollHeight-12);
-    scrollBtn.classList.toggle("show",isTop);
-    scrollBtn.classList.toggle("top-mode",atBottom);
-    scrollBtn.querySelector(".arrow").textContent=atBottom?"▲":"▼";
-  }
-  window.addEventListener("scroll",updateScrollBtn,{passive:true});
-  window.addEventListener("resize",updateScrollBtn);
-  function spawnMoko(kind){
-    if(reduceMotion){ return; }
-    mokoImgs.forEach(function(src,i){
-      var img=document.createElement("img");
-      img.src=src; img.alt=""; img.className="moko-fly "+kind;
-      img.style.left=(5+Math.random()*80)+"%";
-      var dur = kind==="fall" ? (2300+Math.random()*1100) : (1750+Math.random()*750);
-      img.style.animationDuration=dur+"ms";
-      img.style.animationDelay=(i*120+Math.random()*250)+"ms";
-      document.body.appendChild(img);
-      img.addEventListener("animationend",function(){ img.remove(); });
-      setTimeout(function(){ if(img.parentNode){ img.remove(); } },dur+1500);
-    });
-  }
-  scrollBtn.addEventListener("click",function(){
-    var atBottom=(window.scrollY+window.innerHeight) >= (document.documentElement.scrollHeight-12);
-    if(atBottom){
-      spawnMoko("launch");
-      window.scrollTo({top:0,behavior:reduceMotion?"auto":"smooth"});
-    }else{
-      spawnMoko("fall");
-      window.scrollTo({top:document.documentElement.scrollHeight,behavior:reduceMotion?"auto":"smooth"});
-    }
-  });
-})();
-</script>
-</body>
+        window.addEventListener("hashchange", function () { closeMenu(); render(); window.setTimeout(updateFab, 0); });
+        render();
+      })();
+    </script>
+  </body>
 </html>
