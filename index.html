@@ -706,14 +706,25 @@
         cursor: pointer;
         touch-action: manipulation;
         -webkit-tap-highlight-color: transparent;
-        /* Show (and make tappable) only the part of the moko that peeks out
-           from behind the card: the sliver in the grid gap (x 62–82) plus the
-           strip hanging below the card (y 119–150). The rest of the image
-           stays hidden behind the neighbouring cards, as before. */
+        /* The link itself keeps its full 150x150 box as the tap target: the
+           visible moko is only a thin sliver in the grid gap plus a strip
+           below the card, far too narrow for a fingertip (in landscape the
+           2-column layout leaves just that ~20px sliver, and taps a few px
+           off it land on the neighbouring cards). Only the image is clipped
+           to the peeking shape, so the look is unchanged while the whole
+           box stays tappable. The box overlaps only images and padding of
+           the neighbouring cards — nothing interactive sits under it. */
+      }
+      .moko-peek img {
+        display: block;
+        width: 100%;
+        height: auto;
+        /* Show only the part of the moko that peeks out from behind the
+           card: the sliver in the grid gap (x 62–82) plus the strip hanging
+           below the card (y 119–150). The rest stays hidden, as before. */
         -webkit-clip-path: polygon(62px 0, 82px 0, 82px 119px, 150px 119px, 150px 150px, 0 150px, 0 119px, 62px 119px);
         clip-path: polygon(62px 0, 82px 0, 82px 119px, 150px 119px, 150px 150px, 0 150px, 0 119px, 62px 119px);
       }
-      .moko-peek img { display: block; width: 100%; height: auto; }
       .moko-peek:focus-visible { outline: 2px solid var(--pink-deep); outline-offset: 2px; }
       .slot.has-berry { position: relative; }
       .ichigo-peek {
@@ -1137,8 +1148,8 @@
         .more-grid { grid-template-columns: 1fr; }
         .more-card:nth-child(1), .more-card:nth-child(2) { transform: none; }
         .slot-grid { grid-template-columns: 1fr; }
-        .moko-peek {
-          left: -40px;
+        .moko-peek { left: -40px; }
+        .moko-peek img {
           -webkit-clip-path: polygon(20px 0, 40px 0, 40px 119px, 150px 119px, 150px 150px, 0 150px, 0 119px, 20px 119px);
           clip-path: polygon(20px 0, 40px 0, 40px 119px, 150px 119px, 150px 150px, 0 150px, 0 119px, 20px 119px);
         }
