@@ -270,6 +270,14 @@
         color: var(--pink-deep);
         margin: 0 0 4px;
       }
+      .profile-item .label .stealth-link {
+        color: inherit;
+        text-decoration: none;
+      }
+      .profile-item .label .stealth-link:hover, .profile-item .label .stealth-link:focus-visible {
+        color: inherit;
+        text-decoration: none;
+      }
       .profile-item .value {
         font-family: "Zen Maru Gothic", sans-serif;
         font-weight: 900;
@@ -1189,7 +1197,7 @@
               <p class="value">おまいちゃん</p>
             </div>
             <div class="profile-item">
-              <p class="label">ほんとうのなまえ</p>
+              <p class="label"><a class="stealth-link" href="hontou/" aria-label="ほんとうのことへ">ほんとう</a>のなまえ</p>
               <p class="value">唯什まい</p>
               <p class="sub">「いとお まい」と読みます。</p>
             </div>

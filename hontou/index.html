@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light" />
+    <link rel="icon" href="data:," />
+    <title>ほんとうのこと</title>
+    <style>
+      * { box-sizing: border-box; }
+      html, body { margin: 0; padding: 0; }
+      body {
+        background: #ffffff;
+        color: #000000;
+        font-family: "Hiragino Mincho ProN", "Hiragino Mincho Pro", "Yu Mincho", "YuMincho", "MS PMincho", "MS Mincho", serif;
+        -webkit-text-size-adjust: 100%;
+      }
+      main {
+        max-width: 640px;
+        margin: 0 auto;
+        padding: 48px 20px 96px;
+      }
+      h1 {
+        font-size: 28px;
+        font-weight: normal;
+        letter-spacing: 0.08em;
+        text-align: center;
+        margin: 0 0 40px;
+      }
+      .page { display: none; }
+      .page.active { display: block; }
+      .img-wrap {
+        position: relative;
+        margin: 0 0 40px;
+      }
+      .img-wrap img {
+        display: block;
+        width: 100%;
+        height: auto;
+      }
+      .hotspot {
+        position: absolute;
+        background: transparent;
+        border: none;
+        padding: 0;
+        margin: 0;
+        cursor: pointer;
+        -webkit-tap-highlight-color: transparent;
+        appearance: none;
+      }
+      .hotspot:focus { outline: none; }
+      .text {
+        font-size: 16px;
+        line-height: 2;
+        letter-spacing: 0.02em;
+      }
+      .text p {
+        margin: 0 0 2em;
+      }
+      .text p:last-child { margin-bottom: 0; }
+      .text .line { display: block; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <section class="page" id="page1">
+        <h1>ほんとうのこと</h1>
+        <div class="img-wrap">
+          <img src="assets/h1.jpg" alt="ボンネットの女の子がくまちゃんを抱えた絵" />
+          <button type="button" class="hotspot" id="to-page2" aria-label="" style="left:37%; top:42%; width:24%; height:32%;"></button>
+        </div>
+        <div class="text">
+          <p><span class="line">やわらかいクッション。</span><span class="line">ぬいぐるみ。</span><span class="line">ふわふわのお洋服。</span><span class="line">ボンネット。</span><span class="line">いつもいっしょのお友達。</span></p>
+          <p><span class="line">毎日同じ時間に起きて、同じことをする。</span><span class="line">まいはそれになんの疑問も感じていなかった。</span><span class="line">それがここでの普通であり、日常であったから。</span><span class="line">何も考えなくても、動かなくても、世話をしてくれるメイドが居たから。</span></p>
+          <p><span class="line">顔を洗って、髪を梳かして、ネグリジェから着替える。</span><span class="line">毎朝のケアは、人形のメンテナンスのようなものだった。</span></p>
+          <p><span class="line">ご飯を食べて、勉強をする。</span><span class="line">学校に通わないまいは、同年代の子供たちが学ぶようなことを教えられることはなかった。</span><span class="line">マナー。ルール。立ち振る舞い。</span><span class="line">まいがいかに綺麗でいられるかの勉強だった。</span></p>
+          <p><span class="line">同年代の子供たちが学校で勉学に励み、友達と遊んでいる頃、まいはナイフやフォークの扱い方を習っていた。</span></p>
+          <p><span class="line">ご飯を綺麗に食べられても、国語や算数を教わることは無かった。</span><span class="line">まいにとっての友達は、くまのぬいぐるみだけだった。</span></p>
+        </div>
+      </section>
+
+      <section class="page" id="page2">
+        <h1>ほんとうのこと</h1>
+        <div class="img-wrap">
+          <img src="assets/h2.jpg" alt="夜の庭で薔薇に触れる女の子" />
+          <button type="button" class="hotspot" id="to-page3" aria-label="" style="left:63%; top:19%; width:17%; height:15%;"></button>
+        </div>
+        <div class="text">
+          <p><span class="line">まいは、屋敷のみんなが寝静まった頃、音を立てないように庭へ出た。ひとりでは心細いから、お友達といっしょに。</span></p>
+          <p><span class="line">靴の場所はわからないから裸足で。床に着くほど長いネグリジェの裾が汚れることも構わずに、ランプの灯りだけを頼りに駆け寄る。</span></p>
+          <p><span class="line">暗くとも、丁寧に手入れされた薔薇はとても綺麗だった。まいを釘付けにしてしまうほどに。</span></p>
+        </div>
+      </section>
+
+      <section class="page" id="page3">
+        <h1>ほんとうのこと</h1>
+        <div class="img-wrap">
+          <img src="assets/h3.jpg" alt="ドールを抱えた女の子の写真" />
+          <button type="button" class="hotspot" id="to-top" aria-label="" style="left:79%; top:42%; width:13%; height:20%;"></button>
+        </div>
+        <div class="text">
+          <p><span class="line">いつもよりふわふわでフリフリのお洋服。</span><span class="line">今日はクリノリンで、ちくちくしない。</span><span class="line">相変わらずボンネットは重い。</span></p>
+          <p><span class="line">今日は特別な写真を撮るのだと、両親は張り切っている。</span></p>
+          <p><span class="line">いつもいっしょのお友達を抱いていたら、今日は別のお友達を連れてきたからね。と一体のドールを手渡されたのだ。</span></p>
+          <p><span class="line">自分と同じ顔、髪色、格好をしているそれにまいは変だと思った。</span></p>
+          <p><span class="line">いつもいっしょのお友達を隣の椅子へ座らせて、ドールを抱くと両親はとても喜んだ。</span></p>
+          <p><span class="line">『そう、そうよ、まい。あなたはこの子みたいに美しく生きるの。わかる？ママとパパは、あなたのためにこの子を用意したの。もう悪い子にならないように、この子をお手本にして毎日過ごすのよ。』</span></p>
+          <p><span class="line">まいは、また変だと思った。人形をお手本にどう過ごせばいいか理解が出来なかった。</span></p>
+          <p><span class="line">そして、自分と同じ姿形をしているこれとどう友達になればいいのかも。</span></p>
+          <p><span class="line">テーブルの上に置かれた自分のものであろう靴。人形もまた、靴を履いていなかった。</span></p>
+          <p><span class="line">パシャリ、音が鳴ってその瞬間が閉じ込められる。</span><span class="line">人形だけがカメラを見つめている。感情のない微笑みを向けながら、わたしの顔をして。</span></p>
+        </div>
+      </section>
+    </main>
+
+    <script>
+      (function () {
+        var TOP_URL = "../";
+        var pages = { "#page2": "page2", "#page3": "page3" };
+
+        function currentPageId() {
+          return pages[window.location.hash] || "page1";
+        }
+
+        function show() {
+          var id = currentPageId();
+          var sections = document.querySelectorAll(".page");
+          for (var i = 0; i < sections.length; i++) {
+            sections[i].classList.toggle("active", sections[i].id === id);
+          }
+          window.scrollTo(0, 0);
+        }
+
+        function go(hash) {
+          if (window.location.hash === hash) {
+            show();
+          } else {
+            history.pushState(null, "", hash);
+            show();
+          }
+        }
+
+        document.getElementById("to-page2").addEventListener("click", function () { go("#page2"); });
+        document.getElementById("to-page3").addEventListener("click", function () { go("#page3"); });
+        document.getElementById("to-top").addEventListener("click", function () {
+          window.open(TOP_URL, "_blank", "noopener");
+        });
+
+        window.addEventListener("popstate", show);
+        window.addEventListener("hashchange", show);
+        show();
+      })();
+    </script>
+  </body>
+</html>
