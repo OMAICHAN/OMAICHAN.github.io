@@ -777,6 +777,19 @@
       .gallery-item:nth-child(odd) { transform: rotate(-0.6deg); }
       .gallery-item:nth-child(even) { transform: rotate(0.6deg); }
       .gallery-item img { display: block; width: 100%; height: auto; }
+      .gallery-img-wrap { position: relative; }
+      .gallery-bear-link {
+        position: absolute;
+        left: 37%;
+        top: 35%;
+        width: 32%;
+        height: 34%;
+        display: block;
+        background: transparent;
+        text-decoration: none;
+        -webkit-tap-highlight-color: transparent;
+      }
+      .gallery-bear-link:hover, .gallery-bear-link:focus-visible { background: transparent; text-decoration: none; }
       .gallery-item figcaption {
         font-family: "Zen Maru Gothic", sans-serif;
         font-weight: 900;
@@ -1130,7 +1143,7 @@
           <span class="tape">✦ MAIN VISUAL ✦</span>
           <figure>
             <img
-              src="assets/omai-gallery-08.jpg"
+              src="assets/omai-first.jpg"
               alt="おまいちゃんのイラスト。赤からピンクの髪に黒い前髪と襟足、メンダコのような耳、赤い目。白いシャツを着て、緑のネクタイを手で引っ張っている。背景はピンクの渦巻き模様に白いハート。"
               width="1284"
               height="1934"
@@ -1649,13 +1662,16 @@
       <main class="wrap sub-main">
         <div class="gallery-grid">
           <figure class="gallery-item">
-            <img
-              src="assets/omai-gallery-01.jpg"
-              alt="おまいちゃんのイラスト。薄暗い部屋の椅子に座って、メイド帽をかぶったテディベアを抱きしめている。まわりにもテディベアが並んでいる。"
-              width="1205"
-              height="1700"
-              loading="lazy"
-            />
+            <div class="gallery-img-wrap">
+              <img
+                src="assets/omai-gallery-01.jpg"
+                alt="おまいちゃんのイラスト。薄暗い部屋の椅子に座って、メイド帽をかぶったテディベアを抱きしめている。まわりにもテディベアが並んでいる。"
+                width="1205"
+                height="1700"
+                loading="lazy"
+              />
+              <a class="gallery-bear-link" href="arigatou/" aria-label="ありがとうへ"></a>
+            </div>
             <figcaption>✦︎ぱらさん✦︎<span class="handle">@G_O_A_T_vault</span></figcaption>
           </figure>
           <figure class="gallery-item">
