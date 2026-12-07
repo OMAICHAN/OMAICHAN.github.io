@@ -54,14 +54,71 @@
         cursor: pointer;
       }
       .back-button:active { background: #f2f2f2; }
+      [hidden] { display: none !important; }
+      body.gate-mode { background: #000000; }
+      .gate {
+        min-height: 100vh;
+        min-height: 100dvh;
+        background: #000000;
+        color: #ffffff;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        padding: 48px 24px;
+      }
+      .gate-text {
+        font-size: 1rem;
+        line-height: 2;
+        margin: 0;
+      }
+      .gate-question {
+        font-size: 1rem;
+        line-height: 1.95;
+        margin: 40px 0 0;
+      }
+      .gate-buttons {
+        display: flex;
+        justify-content: center;
+        gap: 16px;
+        margin-top: 24px;
+        flex-wrap: wrap;
+      }
+      .gate-button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 44px;
+        min-width: 104px;
+        padding: 10px 28px;
+        background: #ffffff;
+        color: #000000;
+        border: 1px solid #000000;
+        font-family: inherit;
+        font-size: 1rem;
+        line-height: 1.4;
+        text-decoration: none;
+        cursor: pointer;
+      }
+      .gate-button:active { background: #f2f2f2; }
       @media (max-width: 480px) {
         main { padding: 36px 20px 56px; }
         h1 { font-size: 1.35rem; margin-bottom: 32px; }
+        .gate { padding: 36px 20px; }
       }
     </style>
   </head>
-  <body>
-    <main>
+  <body class="gate-mode">
+    <div class="gate" id="gate">
+      <p class="gate-text">この先は<br>「404 Not Found（存在しません）」<br>「箱庭のパンドラ」<br>「ほんとうのこと」<br>を読んだ方のみお進み下さい。</p>
+      <p class="gate-question">読みましたか？</p>
+      <div class="gate-buttons">
+        <a class="gate-button" href="#read">YES</a>
+        <a class="gate-button" href="../">NO</a>
+      </div>
+    </div>
+    <main id="content" hidden>
       <h1>唯什まいを見つけてくれてありがとう</h1>
       <div class="body-text">
         <p>この唯什まいの物語は、ぱらさん（ @G_O_A_T_vault ）との共同作品です。</p>
@@ -76,5 +133,20 @@
         <a class="back-button" href="../">トップページへ戻る</a>
       </div>
     </main>
+    <script>
+      (function () {
+        var gate = document.getElementById('gate');
+        var content = document.getElementById('content');
+        function update() {
+          var read = window.location.hash === '#read';
+          gate.hidden = read;
+          content.hidden = !read;
+          document.body.classList.toggle('gate-mode', !read);
+          window.scrollTo(0, 0);
+        }
+        window.addEventListener('hashchange', update);
+        update();
+      })();
+    </script>
   </body>
 </html>
