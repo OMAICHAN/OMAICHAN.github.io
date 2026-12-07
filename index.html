@@ -706,24 +706,35 @@
         cursor: pointer;
         touch-action: manipulation;
         -webkit-tap-highlight-color: transparent;
-        /* The link itself keeps its full 150x150 box as the tap target: the
-           visible moko is only a thin sliver in the grid gap plus a strip
-           below the card, far too narrow for a fingertip (in landscape the
-           2-column layout leaves just that ~20px sliver, and taps a few px
-           off it land on the neighbouring cards). Only the image is clipped
-           to the peeking shape, so the look is unchanged while the whole
-           box stays tappable. The box overlaps only images and padding of
-           the neighbouring cards — nothing interactive sits under it. */
+        /* The link itself keeps its full 150x150 box as the tap target:
+           the visible moko sits in the grid gap plus the area below the
+           card, too narrow for a fingertip on its own (in landscape the
+           2-column layout leaves just that ~20px gap, and taps a few px
+           off it land on the neighbouring cards). Only the image is
+           clipped to the peeking shape, so the whole box stays tappable.
+           The box overlaps only images and padding of the neighbouring
+           cards — nothing interactive sits under it. */
       }
       .moko-peek img {
-        display: block;
-        width: 100%;
+        position: absolute;
+        left: 20px;
+        top: 20px;
+        width: 170px;
+        max-width: none;
         height: auto;
-        /* Show only the part of the moko that peeks out from behind the
-           card: the sliver in the grid gap (x 62–82) plus the strip hanging
-           below the card (y 119–150). The rest stays hidden, as before. */
-        -webkit-clip-path: polygon(62px 0, 82px 0, 82px 119px, 150px 119px, 150px 150px, 0 150px, 0 119px, 62px 119px);
-        clip-path: polygon(62px 0, 82px 0, 82px 119px, 150px 119px, 150px 150px, 0 150px, 0 119px, 62px 119px);
+        display: block;
+        /* The moko peeks out from behind the card's bottom-left corner.
+           The image is placed so the moko's lower body crosses that
+           corner: its left bump and cheek show in the grid gap (img
+           x 42–62, above y 99) and its wavy bottom edge shows below the
+           card (img x 42–170, y 99–130), ending in its natural scalloped
+           outline. Everything else stays hidden behind the cards.
+           (Before this fix, the 150px-wide image's plain middle ran
+           through the gap — just a thin grey bar — and the artwork never
+           reached the area below the card, so the moko's shape was
+           almost entirely cut off.) */
+        -webkit-clip-path: polygon(42px 0, 62px 0, 62px 99px, 170px 99px, 170px 130px, 42px 130px);
+        clip-path: polygon(42px 0, 62px 0, 62px 99px, 170px 99px, 170px 130px, 42px 130px);
       }
       .moko-peek:focus-visible { outline: 2px solid var(--pink-deep); outline-offset: 2px; }
       .slot.has-berry { position: relative; }
@@ -1148,11 +1159,15 @@
         .more-grid { grid-template-columns: 1fr; }
         .more-card:nth-child(1), .more-card:nth-child(2) { transform: none; }
         .slot-grid { grid-template-columns: 1fr; }
-        .moko-peek { left: -40px; }
-        .moko-peek img {
-          -webkit-clip-path: polygon(20px 0, 40px 0, 40px 119px, 150px 119px, 150px 150px, 0 150px, 0 119px, 20px 119px);
-          clip-path: polygon(20px 0, 40px 0, 40px 119px, 150px 119px, 150px 150px, 0 150px, 0 119px, 20px 119px);
-        }
+        .moko-peek { left: -40px; overflow: hidden; }
+        /* Single column: the card's bottom-left corner sits 42px further
+           right inside the link box, so the image shifts 42px further
+           left to keep the same part of the moko on the corner. The clip
+           polygon is the same as on desktop (it is drawn in image
+           coordinates), and here the whole image fits inside the link
+           box, so overflow:hidden can guard against scrollable overflow
+           without changing the look. */
+        .moko-peek img { left: -22px; }
         .ichigo-peek { display: none; }
         .gallery-grid { grid-template-columns: 1fr; max-width: 430px; margin: 0 auto; }
         .card { padding: 22px 20px; }
