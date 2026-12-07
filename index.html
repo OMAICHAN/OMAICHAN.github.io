@@ -718,23 +718,23 @@
       .moko-peek img {
         position: absolute;
         left: 20px;
-        top: 20px;
+        top: 10px;
         width: 170px;
         max-width: none;
         height: auto;
         display: block;
         /* The moko peeks out from behind the card's bottom-left corner.
-           The image is placed so the moko's lower body crosses that
-           corner: its left bump and cheek show in the grid gap (img
-           x 42–62, above y 99) and its wavy bottom edge shows below the
-           card (img x 42–170, y 99–130), ending in its natural scalloped
-           outline. Everything else stays hidden behind the cards.
-           (Before this fix, the 150px-wide image's plain middle ran
-           through the gap — just a thin grey bar — and the artwork never
-           reached the area below the card, so the moko's shape was
-           almost entirely cut off.) */
-        -webkit-clip-path: polygon(42px 0, 62px 0, 62px 99px, 170px 99px, 170px 130px, 42px 130px);
-        clip-path: polygon(42px 0, 62px 0, 62px 99px, 170px 99px, 170px 130px, 42px 130px);
+           Its left bump and cheek show in the grid gap (img x 42–62,
+           above y 109 — the card's bottom edge in image coordinates).
+           Below the card only a small tip shows: the image sits 10px
+           higher than before, so the artwork's natural wavy bottom
+           edge (img y ≈127) ends just 18px below the card, and the
+           clip keeps that strip narrow (img x 42–110) so it reads as
+           a slight, modest peek rather than the moko's whole lower
+           half spilling out. Everything else stays hidden behind the
+           cards. */
+        -webkit-clip-path: polygon(42px 0, 62px 0, 62px 109px, 110px 109px, 110px 130px, 42px 130px);
+        clip-path: polygon(42px 0, 62px 0, 62px 109px, 110px 109px, 110px 130px, 42px 130px);
       }
       .moko-peek:focus-visible { outline: 2px solid var(--pink-deep); outline-offset: 2px; }
       .slot.has-berry { position: relative; }
@@ -1159,15 +1159,12 @@
         .more-grid { grid-template-columns: 1fr; }
         .more-card:nth-child(1), .more-card:nth-child(2) { transform: none; }
         .slot-grid { grid-template-columns: 1fr; }
-        .moko-peek { left: -40px; overflow: hidden; }
-        /* Single column: the card's bottom-left corner sits 42px further
-           right inside the link box, so the image shifts 42px further
-           left to keep the same part of the moko on the corner. The clip
-           polygon is the same as on desktop (it is drawn in image
-           coordinates), and here the whole image fits inside the link
-           box, so overflow:hidden can guard against scrollable overflow
-           without changing the look. */
-        .moko-peek img { left: -22px; }
+        /* Single column (portrait phones): the peeking moko is hidden
+           entirely — it only appears in the two-column layout, where
+           the grid gap beside the card gives it somewhere to peek
+           from. In one column it just spilled below the card and
+           overlapped the next block. */
+        .moko-peek { display: none; }
         .ichigo-peek { display: none; }
         .gallery-grid { grid-template-columns: 1fr; max-width: 430px; margin: 0 auto; }
         .card { padding: 22px 20px; }
