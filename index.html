@@ -695,8 +695,8 @@
       .slot.has-peek { position: relative; }
       .moko-peek {
         position: absolute;
-        left: -82px;
-        bottom: -31px;
+        left: -80px;
+        bottom: 0;
         width: 150px;
         height: 150px;
         z-index: 5;
@@ -707,34 +707,34 @@
         touch-action: manipulation;
         -webkit-tap-highlight-color: transparent;
         /* The link itself keeps its full 150x150 box as the tap target:
-           the visible moko sits in the grid gap plus the area below the
-           card, too narrow for a fingertip on its own (in landscape the
-           2-column layout leaves just that ~20px gap, and taps a few px
-           off it land on the neighbouring cards). Only the image is
-           clipped to the peeking shape, so the whole box stays tappable.
-           The box overlaps only images and padding of the neighbouring
-           cards — nothing interactive sits under it. */
+           the visible moko is only the half that pokes out from behind
+           the card's bottom-left corner, too narrow for a fingertip on
+           its own. Only the image is clipped to the peeking shape, so
+           the whole box stays tappable. The box overlaps only images
+           and padding of the neighbouring cards — nothing interactive
+           sits under it. */
       }
       .moko-peek img {
         position: absolute;
-        left: 20px;
-        top: 10px;
-        width: 170px;
+        left: -9px;
+        top: 13px;
+        width: 180px;
         max-width: none;
         height: auto;
         display: block;
-        /* The moko peeks out from behind the card's bottom-left corner.
-           Its left bump and cheek show in the grid gap (img x 42–62,
-           above y 109 — the card's bottom edge in image coordinates).
-           Below the card only a small tip shows: the image sits 10px
-           higher than before, so the artwork's natural wavy bottom
-           edge (img y ≈127) ends just 18px below the card, and the
-           clip keeps that strip narrow (img x 42–110) so it reads as
-           a slight, modest peek rather than the moko's whole lower
-           half spilling out. Everything else stays hidden behind the
-           cards. */
-        -webkit-clip-path: polygon(42px 0, 62px 0, 62px 109px, 110px 109px, 110px 130px, 42px 130px);
-        clip-path: polygon(42px 0, 62px 0, 62px 109px, 110px 109px, 110px 130px, 42px 130px);
+        /* Half of the moko peeks out from behind the card's bottom-left
+           corner. At this 180px display width the artwork spans
+           img x 11–168, y 34–137: its horizontal middle is x 89 and
+           its wavy bottom edge is y 137. The image is placed so that
+           middle lands exactly on the card's left edge and the wavy
+           bottom lands exactly on the card's bottom edge, and the clip
+           keeps only what lies left of / above those two lines. So the
+           moko's left half shows in full, tucked into the corner as if
+           hiding behind the card — and nothing of it, wavy bottom
+           included, ever crosses below the card's dashed bottom
+           border. */
+        -webkit-clip-path: inset(0 91px 43px 0);
+        clip-path: inset(0 91px 43px 0);
       }
       .moko-peek:focus-visible { outline: 2px solid var(--pink-deep); outline-offset: 2px; }
       .slot.has-berry { position: relative; }
