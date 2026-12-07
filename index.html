@@ -692,6 +692,33 @@
         margin: 0 0 6px;
       }
       .slot p { margin: 0; font-weight: 700; font-size: 0.92rem; color: var(--ink-soft); }
+      .slot.has-peek { position: relative; }
+      .moko-peek {
+        position: absolute;
+        left: -82px;
+        bottom: -31px;
+        width: 150px;
+        z-index: -1;
+        display: block;
+        line-height: 0;
+        text-decoration: none;
+        -webkit-tap-highlight-color: transparent;
+      }
+      .moko-peek img { display: block; width: 100%; height: auto; }
+      .moko-peek:focus-visible { outline: 2px solid var(--pink-deep); outline-offset: 2px; }
+      .slot.has-berry { position: relative; }
+      .ichigo-peek {
+        position: absolute;
+        left: calc(-50% - 145px);
+        top: calc(64% - 125px);
+        width: 250px;
+        display: block;
+        line-height: 0;
+        text-decoration: none;
+        -webkit-tap-highlight-color: transparent;
+      }
+      .ichigo-peek img { display: block; width: 100%; height: auto; }
+      .ichigo-peek:focus-visible { outline: 2px solid var(--pink-deep); outline-offset: 2px; }
       .slot .soon {
         display: inline-block;
         margin-top: 12px;
@@ -1101,6 +1128,8 @@
         .more-grid { grid-template-columns: 1fr; }
         .more-card:nth-child(1), .more-card:nth-child(2) { transform: none; }
         .slot-grid { grid-template-columns: 1fr; }
+        .moko-peek { display: none; }
+        .ichigo-peek { display: none; }
         .gallery-grid { grid-template-columns: 1fr; max-width: 430px; margin: 0 auto; }
         .card { padding: 22px 20px; }
       }
@@ -1410,7 +1439,8 @@
               loading="lazy"
             />
           </div>
-          <div class="slot">
+          <div class="slot has-berry">
+            <a class="ichigo-peek" href="#"><img src="assets/omai-ichigo.png" alt="真っピンクのイチゴにキラキラが付いた絵" width="2000" height="2000" loading="lazy" /></a>
             <p class="slot-mark" aria-hidden="true">✦</p>
             <h3>✦︎ピアス✦︎</h3>
             <div class="pierce-list">
@@ -1515,7 +1545,8 @@
               </figure>
             </div>
           </div>
-          <div class="slot">
+          <div class="slot has-peek">
+            <a class="moko-peek" href="#"><img src="assets/omai-moko-peek.png" alt="グレーのもこもこしたキャラクター" width="882" height="882" loading="lazy" /></a>
             <p class="slot-mark" aria-hidden="true">✦</p>
             <h3>✦︎スカリフィケーション✦︎</h3>
             <div class="scar-row">
