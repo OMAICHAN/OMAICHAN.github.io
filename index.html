@@ -698,11 +698,20 @@
         left: -82px;
         bottom: -31px;
         width: 150px;
-        z-index: -1;
+        height: 150px;
+        z-index: 5;
         display: block;
         line-height: 0;
         text-decoration: none;
+        cursor: pointer;
+        touch-action: manipulation;
         -webkit-tap-highlight-color: transparent;
+        /* Show (and make tappable) only the part of the moko that peeks out
+           from behind the card: the sliver in the grid gap (x 62–82) plus the
+           strip hanging below the card (y 119–150). The rest of the image
+           stays hidden behind the neighbouring cards, as before. */
+        -webkit-clip-path: polygon(62px 0, 82px 0, 82px 119px, 150px 119px, 150px 150px, 0 150px, 0 119px, 62px 119px);
+        clip-path: polygon(62px 0, 82px 0, 82px 119px, 150px 119px, 150px 150px, 0 150px, 0 119px, 62px 119px);
       }
       .moko-peek img { display: block; width: 100%; height: auto; }
       .moko-peek:focus-visible { outline: 2px solid var(--pink-deep); outline-offset: 2px; }
@@ -1128,7 +1137,11 @@
         .more-grid { grid-template-columns: 1fr; }
         .more-card:nth-child(1), .more-card:nth-child(2) { transform: none; }
         .slot-grid { grid-template-columns: 1fr; }
-        .moko-peek { display: none; }
+        .moko-peek {
+          left: -40px;
+          -webkit-clip-path: polygon(20px 0, 40px 0, 40px 119px, 150px 119px, 150px 150px, 0 150px, 0 119px, 20px 119px);
+          clip-path: polygon(20px 0, 40px 0, 40px 119px, 150px 119px, 150px 150px, 0 150px, 0 119px, 20px 119px);
+        }
         .ichigo-peek { display: none; }
         .gallery-grid { grid-template-columns: 1fr; max-width: 430px; margin: 0 auto; }
         .card { padding: 22px 20px; }
