@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>存在しません</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { height: 100%; }
+  body {
+    background: #ffffff;
+    color: #000000;
+    font-family: Georgia, "Times New Roman", "Hiragino Mincho ProN", "Yu Mincho", serif;
+    -webkit-text-size-adjust: 100%;
+  }
+  .view { display: none; min-height: 100vh; min-height: 100svh; }
+  .view.active { display: flex; align-items: center; justify-content: center; }
+
+  /* 404 screen: "404 Not Found" only, black text on white */
+  #view-404 { text-align: center; }
+  .notfound {
+    font-size: clamp(1.5rem, 6vw, 2.5rem);
+    letter-spacing: 0.02em;
+    line-height: 1.4;
+    padding: 0 1em;
+  }
+  .notfound a {
+    color: inherit;
+    text-decoration: none;
+    cursor: pointer;
+  }
+  .notfound a:focus { outline: none; }
+
+  /* image screens: small, centered, no frame / shadow / text */
+  .img-wrap {
+    position: relative;
+    width: min(62vw, 62svh, 460px);
+    line-height: 0;
+  }
+  .img-wrap img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  .hotspot {
+    position: absolute;
+    display: block;
+    background: transparent;
+    border: 0;
+    padding: 0;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .hotspot:focus { outline: none; }
+  /* image 1: bear face */
+  .hotspot-bear1 { left: 44%; top: 8%; width: 50%; height: 55%; }
+  /* image 2: bear (re-placed 2026-12-07) */
+  .hotspot-bear2 { left: 53%; top: 25%; width: 28%; height: 36%; }
+  /* image 3: doll face ONLY (x 88-100% / y 0-12.5%) */
+  .hotspot-doll { left: 88%; top: 0%; width: 12%; height: 12.5%; }
+</style>
+</head>
+<body>
+
+<!-- 404 screen -->
+<section class="view active" id="view-404" aria-label="404 Not Found">
+  <p class="notfound"><a href="#image" id="link-404">404</a> Not Found</p>
+</section>
+
+<!-- image 1 -->
+<section class="view" id="view-image" aria-label="画像1">
+  <div class="img-wrap">
+    <img src="assets/img1.jpg" alt="くまちゃんの顔のアップの油絵風イラスト">
+    <a class="hotspot hotspot-bear1" href="#image2" aria-label="くまちゃんの顔"></a>
+  </div>
+</section>
+
+<!-- image 2 -->
+<section class="view" id="view-image2" aria-label="画像2">
+  <div class="img-wrap">
+    <img src="assets/img2.jpg" alt="白いドレスの女の子がくまちゃんを抱えた油絵風イラスト">
+    <a class="hotspot hotspot-bear2" href="#image3" aria-label="くまちゃん"></a>
+  </div>
+</section>
+
+<!-- image 3 -->
+<section class="view" id="view-image3" aria-label="画像3">
+  <div class="img-wrap">
+    <img src="assets/img3.jpg" alt="くまちゃんのアップで右上に人形の顔がある油絵風イラスト">
+    <a class="hotspot hotspot-doll" id="link-doll" href="../pandora/" aria-label="人形の顔"></a>
+  </div>
+</section>
+
+<script>
+(function () {
+  'use strict';
+
+  var LOOP_KEY = 'omai-went-pandora';
+  var LOOP_MS = 3000;      // about 3 seconds on the 404 screen, 2nd loop only
+  var CHECK_MS = 250;      // deadline check interval
+
+  var loopTimer = null;
+  var loopDeadline = 0;
+  var loopArmed = false;
+
+  function clearLoopTimer() {
+    if (loopTimer !== null) { clearInterval(loopTimer); loopTimer = null; }
+    loopArmed = false;
+  }
+
+  // If the memo left when departing for Pandora exists, consume it at once
+  // and start the ~3s timer that returns to the main site top.
+  function armLoopTimer() {
+    var memo = null;
+    try { memo = localStorage.getItem(LOOP_KEY); } catch (e) { return; }
+    if (memo !== '1') return;
+    try { localStorage.removeItem(LOOP_KEY); } catch (e) {}
+    if (loopArmed) return;
+    loopArmed = true;
+    loopDeadline = Date.now() + LOOP_MS;
+    loopTimer = setInterval(function () {
+      if (Date.now() >= loopDeadline) {
+        clearLoopTimer();
+        location.replace('../');
+      }
+    }, CHECK_MS);
+  }
+
+  var views = {
+    '404': document.getElementById('view-404'),
+    'image': document.getElementById('view-image'),
+    'image2': document.getElementById('view-image2'),
+    'image3': document.getElementById('view-image3')
+  };
+
+  function currentRoute() {
+    var h = (location.hash || '').replace(/^#/, '');
+    if (h === 'image' || h === 'image2' || h === 'image3') return h;
+    return '404'; // '' and '#loop' (return from Pandora) both show the 404 screen
+  }
+
+  function render() {
+    var route = currentRoute();
+    Object.keys(views).forEach(function (key) {
+      views[key].classList.toggle('active', key === route);
+    });
+    if (route === '404') {
+      armLoopTimer();
+    } else {
+      // Leaving the 404 screen cancels the auto-return timer.
+      clearLoopTimer();
+    }
+    window.scrollTo(0, 0);
+  }
+
+  function go(hash) {
+    // hash routing with pushState; back button handled via popstate.
+    if (location.hash === '#' + hash) { render(); return; }
+    history.pushState(null, '', '#' + hash);
+    render();
+  }
+
+  // In-page navigation (404 -> image1 -> image2 -> image3).
+  document.getElementById('link-404').addEventListener('click', function (e) {
+    e.preventDefault();
+    go('image');
+  });
+  document.querySelector('.hotspot-bear1').addEventListener('click', function (e) {
+    e.preventDefault();
+    go('image2');
+  });
+  document.querySelector('.hotspot-bear2').addEventListener('click', function (e) {
+    e.preventDefault();
+    go('image3');
+  });
+
+  // Doll face: leave the memo, then go to the Pandora site (relative link).
+  document.getElementById('link-doll').addEventListener('click', function () {
+    try { localStorage.setItem(LOOP_KEY, '1'); } catch (e) {}
+    // default navigation to ../pandora/ follows
+  });
+
+  window.addEventListener('popstate', render);
+  window.addEventListener('hashchange', render);
+  // Re-check on pageshow (bfcache restore): the timer is deadline-based,
+  // so a restored 404 screen re-arms / fires on schedule.
+  window.addEventListener('pageshow', function () {
+    if (currentRoute() === '404') armLoopTimer();
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>

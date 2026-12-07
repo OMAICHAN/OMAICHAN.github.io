@@ -1,0 +1,751 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>✦︎おまいちゃんについて✦︎</title>
+<style>
+:root{
+  --pink:#FFBFD7;
+  --pink-deep:#ff3f8e;
+  --pink-card:#ff8fbf;
+  --red:#e60012;
+  --bg:#150a0f;
+  --surface:#210f18;
+  --surface2:#2b1420;
+  --text:#ffe9f2;
+  --muted:#d3a2b8;
+  --line:#57283d;
+  --ink:#160a10;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0;
+  background:var(--bg);
+  color:var(--text);
+  font-family:"Hiragino Maru Gothic ProN","Hiragino Sans","Noto Sans JP",sans-serif;
+  line-height:1.75;
+  -webkit-text-size-adjust:100%;
+}
+img{max-width:100%;height:auto;display:block}
+a{color:var(--pink-card)}
+.hot{color:var(--pink-deep);font-weight:900}
+.rainbow{
+  background-image:linear-gradient(90deg,#ff004c,#ff8c00,#ffee00,#00c853,#00b0ff,#7b1fa2,#ff004c);
+  background-size:200% 100%;
+  -webkit-background-clip:text;background-clip:text;
+  color:transparent;
+  animation:rainbowFlow 1s linear infinite;
+}
+@keyframes rainbowFlow{from{background-position:0% 0}to{background-position:200% 0}}
+.rainbow-huge{
+  display:block;text-align:center;white-space:nowrap;
+  font-size:clamp(1.05rem,calc((100vw - 46px) / 20),1.9rem);
+  font-weight:900;
+}
+.rainbow-big{display:block;text-align:center;font-size:1.5em;font-weight:900;margin-top:.4em}
+@keyframes buruburu{
+  0%{transform:translate(0,0) rotate(0deg)}
+  25%{transform:translate(1.6px,-1px) rotate(2.8deg)}
+  50%{transform:translate(-1.6px,1px) rotate(-2.8deg)}
+  75%{transform:translate(1px,1px) rotate(1.5deg)}
+  100%{transform:translate(0,0) rotate(0deg)}
+}
+.buruburu-mid{animation:buruburu .24s linear infinite}
+@keyframes floaty{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+@keyframes heartSwap{0%,100%{color:var(--pink-deep)}50%{color:#000}}
+.heart-band{
+  display:flex;justify-content:space-between;align-items:center;
+  font-size:.85rem;line-height:1;margin:1.1em 0;overflow:hidden;
+}
+.heart-band span{animation:heartSwap 1.8s ease-in-out infinite}
+.heart-band span:nth-child(even){animation-delay:-.9s}
+/* ---- loading ---- */
+#loading{
+  position:fixed;inset:0;z-index:1000;
+  background:var(--pink);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;
+  transition:opacity .6s ease;
+}
+#loading.done{opacity:0;pointer-events:none}
+.loading-text{
+  color:var(--pink-deep);
+  font-size:clamp(1.5rem,6vw,2.2rem);
+  font-weight:900;letter-spacing:.04em;
+  display:flex;flex-wrap:wrap;justify-content:center;
+}
+.loading-text .wave-char{display:inline-block;animation:loadingWave 3s ease-in-out infinite;animation-delay:calc(var(--i) * .09s)}
+@keyframes loadingWave{0%{transform:translateY(0)}20%{transform:translateY(-.22em)}40%{transform:translateY(0)}100%{transform:translateY(0)}}
+.loading-bar{width:min(72vw,320px);height:14px;background:#fff5f8;border-radius:999px;overflow:hidden}
+.loading-bar-fill{height:100%;width:0%;background:var(--pink-deep);border-radius:999px}
+/* ---- header ---- */
+.page-nav{
+  position:fixed;top:0;left:0;right:0;z-index:500;
+  background:var(--bg);
+  border-bottom:2px solid var(--pink-card);
+}
+.nav-bar{
+  position:relative;height:52px;
+  display:flex;align-items:center;justify-content:center;
+}
+.nav-brand{
+  color:var(--text);text-decoration:none;
+  font-weight:900;letter-spacing:.18em;font-size:1.05rem;
+}
+.nav-brand:hover,.nav-brand:focus{color:var(--text);text-decoration:none}
+.menu-wrap{position:absolute;right:10px;top:50%;transform:translateY(-50%)}
+#menuBtn{
+  background:transparent;color:var(--text);
+  border:1.5px solid var(--pink-card);border-radius:999px;
+  padding:.3em 1em;font:inherit;font-weight:700;cursor:pointer;
+}
+#menuDrop{
+  display:none;position:absolute;right:0;top:calc(100% + 8px);
+  min-width:190px;background:var(--surface2);
+  border:1.5px solid var(--pink-card);border-radius:12px;
+  padding:.4em;box-shadow:0 8px 24px rgba(0,0,0,.5);
+}
+#menuDrop.open{display:block}
+#menuDrop a{
+  display:block;padding:.55em .8em;border-radius:8px;
+  color:var(--text);text-decoration:none;font-weight:700;
+}
+#menuDrop a.active{background:var(--pink-deep);color:#fff}
+.spikes-down{
+  height:12px;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='12' viewBox='0 0 18 12'%3E%3Cpolygon points='0,0 18,0 9,12' fill='%23ff8fbf'/%3E%3C/svg%3E");
+  background-repeat:repeat-x;background-size:18px 12px;
+}
+.spikes-up{
+  height:12px;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='12' viewBox='0 0 18 12'%3E%3Cpolygon points='0,12 18,12 9,0' fill='%23000'/%3E%3C/svg%3E");
+  background-repeat:repeat-x;background-size:18px 12px;
+}
+body.himitsu-mode .page-nav,body.himitsu-mode .spikes-up,body.himitsu-mode footer,body.himitsu-mode #scrollBtn{display:none}
+main{padding-top:66px}
+.page{max-width:720px;margin:0 auto;padding:0 18px 3em}
+.page[hidden]{display:none}
+/* ---- hero ---- */
+.hero{text-align:center;padding-top:1.2em}
+.main-label{
+  display:inline-block;background:var(--pink-card);color:#fff;
+  font-weight:900;letter-spacing:.14em;
+  padding:.25em 1.1em;border-radius:999px;margin-bottom:.8em;
+}
+.hero img.main-visual{width:min(100%,480px);margin:0 auto;border-radius:14px}
+.hero h1{
+  font-size:clamp(2.2rem,9vw,3.2rem);
+  margin:.35em 0 .1em;white-space:nowrap;
+  display:flex;align-items:center;justify-content:center;gap:.35em;
+}
+.hero-heart{color:var(--pink-deep);animation:floaty 2.6s ease-in-out infinite;line-height:1}
+.hero-heart.small{font-size:1.1rem}
+.hero-heart.big{font-size:1.9rem;animation-duration:3.1s;animation-delay:-.8s}
+.hero-lead{margin:.6em 0 0;font-size:1.02rem}
+.hero-realname{margin:.5em 0 0;color:var(--muted)}
+/* ---- sections ---- */
+section.block{margin-top:2.6em}
+.section-head{display:flex;align-items:baseline;gap:.6em;border-bottom:2px solid var(--line);padding-bottom:.3em;margin-bottom:1em}
+.badge{
+  background:var(--pink-deep);color:#fff;font-weight:900;
+  font-size:.85rem;padding:.1em .6em;border-radius:999px;flex:none;
+}
+.section-head h2{margin:0;font-size:1.45rem}
+.card{
+  background:var(--surface);border:1.5px solid var(--line);
+  border-radius:14px;padding:1em 1.1em;margin-bottom:1em;
+}
+.card h3{margin:.1em 0 .6em;color:var(--pink-deep);font-size:1.15rem}
+.card h3 .mark{color:var(--pink-deep)}
+.card p{margin:.45em 0}
+.card ul{margin:.4em 0;padding-left:1.2em}
+.card li{margin:.25em 0}
+.lbl{
+  display:inline-block;background:var(--pink-deep);color:#fff;
+  font-size:.8rem;font-weight:900;border-radius:999px;
+  padding:.1em .7em;margin-right:.5em;vertical-align:middle;
+}
+.note{color:var(--muted);font-size:.92rem}
+.dotted{border-top:1px dashed var(--pink-card);padding-top:.55em}
+.chip{
+  display:inline-block;width:1.1em;height:1.1em;border-radius:4px;
+  background:var(--red);vertical-align:-0.15em;margin-left:.2em;
+  border:1px solid rgba(255,255,255,.5);
+}
+/* ---- sonota ---- */
+.sonota-item{display:flex;gap:1em;align-items:flex-start}
+.sonota-icon{flex:none;width:64px;height:64px;display:flex;align-items:center;justify-content:center}
+.sonota-icon .static-heart{
+  width:56px;height:56px;background:#111;border-radius:10px;
+  display:flex;align-items:center;justify-content:center;
+  color:var(--pink);font-size:1.7rem;
+}
+.sonota-icon img{width:60px;height:60px;object-fit:contain}
+.sonota-item h3{margin:.1em 0 .4em}
+.sonota-item p{margin:.3em 0}
+/* ---- other pages ---- */
+.other-card{
+  display:block;text-decoration:none;color:var(--text);
+  background:var(--surface);border:1.5px solid var(--line);
+  border-radius:14px;padding:1em 1.1em;margin-bottom:1em;
+}
+.other-card h3{margin:0 0 .3em;color:var(--pink-card)}
+.other-card p{margin:0;color:var(--muted)}
+.settei-link{display:flex;gap:.9em;align-items:flex-start;margin-top:1.4em}
+.qmark{
+  flex:none;width:52px;height:52px;border-radius:50%;
+  background:var(--surface2);border:1.5px solid var(--pink-card);
+  color:var(--pink-card);text-decoration:none;
+  display:flex;align-items:center;justify-content:center;
+  font-size:1.7rem;font-weight:900;
+  animation:qsway 2.6s ease-in-out infinite;
+}
+@keyframes qsway{0%,100%{transform:rotate(-9deg)}50%{transform:rotate(9deg)}}
+.settei-link p{margin:.2em 0}
+.go{color:var(--pink-card);font-weight:900;text-decoration:none}
+/* ---- sub pages ---- */
+.eyebrow{
+  text-align:center;color:var(--muted);
+  letter-spacing:.35em;font-size:.8rem;margin:1.6em 0 0;text-transform:uppercase;
+}
+.page-title{text-align:center;margin:.15em 0 .1em;font-size:clamp(1.8rem,7vw,2.4rem)}
+.page-lead{text-align:center;color:var(--muted);margin:.4em 0 1.2em}
+.subhead{
+  color:var(--pink-deep);text-align:center;
+  font-size:1.25rem;margin:1.6em 0 .6em;font-weight:900;
+}
+.subhead .mark{color:var(--pink-deep)}
+.doc-img{width:min(100%,480px);margin:0 auto 1em;border-radius:12px}
+.doc-img.tall{width:min(100%,420px)}
+.cutout{max-height:60vh;width:auto;max-width:100%;margin:0 auto 1em}
+.pierce-label{color:var(--pink-deep);font-weight:900;margin:1.2em 0 .4em}
+.caption{color:var(--muted);font-size:.95rem;margin:.5em 0 1.2em}
+.reveal-link{
+  color:var(--pink-deep);font-weight:900;
+  border-bottom:2px dotted var(--pink-deep);cursor:pointer;
+}
+.chest-reveal{margin-top:.8em}
+.chest-reveal[hidden]{display:none}
+.nakama-row{display:flex;justify-content:center;gap:1em;margin:1em 0 .4em}
+.nakama-cell{text-align:center}
+.nakama-cell img{width:64px;height:64px;object-fit:contain;margin:0 auto}
+.nakama-cell .nm{font-size:.8rem;white-space:nowrap;margin-top:.2em}
+.back-btn{
+  display:inline-block;margin-top:2em;padding:.55em 1.4em;
+  border:1.5px solid var(--pink-card);border-radius:999px;
+  color:var(--text);text-decoration:none;font-weight:700;
+}
+/* ---- gallery ---- */
+.gallery-grid{
+  display:grid;grid-template-columns:repeat(2,1fr);gap:1em;
+}
+.gallery-grid figure{margin:0}
+.gallery-grid img{border-radius:12px;width:100%}
+.gallery-grid figcaption{text-align:center;margin-top:.4em;font-size:.92rem}
+.gallery-grid figcaption .nm{color:var(--pink-deep);font-weight:900}
+.empty-slot{
+  border:2px dashed var(--line);border-radius:12px;
+  display:flex;align-items:center;justify-content:center;
+  min-height:160px;color:var(--muted);text-align:center;padding:1em;
+}
+/* ---- settei ---- */
+.settei-hero-card{text-align:center}
+.settei-hero-title{
+  font-size:clamp(2.2rem,7.4vw,3.6rem);
+  font-weight:900;line-height:1.35;margin:.2em 0 .4em;
+}
+.settei-hero-body{margin:.4em 0}
+.reason-card p{margin:.5em 0}
+.center{text-align:center}
+/* ---- himitsu ---- */
+#page-himitsu{
+  min-height:100vh;background:var(--pink);color:var(--ink);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  text-align:center;gap:1.2em;max-width:none;margin:0;padding:2em 18px;
+}
+#page-himitsu[hidden]{display:none}
+.attention{
+  color:var(--pink-deep);font-weight:900;
+  font-size:clamp(1.8rem,8vw,2.6rem);letter-spacing:.06em;
+  animation:attentionBlink 1s ease-in-out infinite;
+}
+@keyframes attentionBlink{0%,100%{opacity:1}50%{opacity:0}}
+.himitsu-text{font-size:1.15rem;margin:0}
+.himitsu-btns{display:flex;gap:1em}
+.btn-yes,.btn-no{
+  display:inline-block;padding:.6em 2.2em;border-radius:999px;
+  font:inherit;font-weight:900;text-decoration:none;cursor:pointer;border:none;
+}
+.btn-yes{background:var(--pink-deep);color:#fff}
+.btn-no{background:#111;color:#fff}
+.secret-imgs img{width:min(100%,480px);margin:0 auto 1.4em;border-radius:12px}
+/* ---- footer / scroll btn ---- */
+footer{
+  text-align:center;padding:1.4em 1em 2em;
+  color:var(--muted);letter-spacing:.1em;
+}
+.foot-link{color:inherit;text-decoration:none}
+.foot-link:hover,.foot-link:focus{color:inherit;text-decoration:none}
+#scrollBtn{
+  position:fixed;right:16px;bottom:18px;z-index:400;
+  width:56px;height:56px;border-radius:50%;border:none;cursor:pointer;
+  background:#111;color:var(--pink-card);
+  font-size:1.4rem;line-height:1;
+  display:none;align-items:center;justify-content:center;
+  box-shadow:0 4px 16px rgba(0,0,0,.5);
+}
+#scrollBtn.show{display:flex}
+#scrollBtn.top-mode{background:var(--pink-deep);color:#fff}
+#scrollBtn .arrow{display:inline-block;animation:arrowBob 1.4s ease-in-out infinite}
+@keyframes arrowBob{0%,100%{transform:translateY(-2px)}50%{transform:translateY(3px)}}
+.moko-fly{position:fixed;z-index:390;width:64px;height:64px;pointer-events:none}
+.moko-fly.fall{top:-80px;animation:mokoFall linear forwards}
+.moko-fly.launch{bottom:-80px;animation:mokoLaunch linear forwards}
+@keyframes mokoFall{from{transform:translateY(-10vh) rotate(0deg)}to{transform:translateY(115vh) rotate(340deg)}}
+@keyframes mokoLaunch{from{transform:translateY(10vh) rotate(0deg)}to{transform:translateY(-115vh) rotate(-340deg)}}
+body.himitsu-mode main{padding-top:0}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  .loading-text .wave-char,.rainbow,.buruburu-mid,.hero-heart,
+  .heart-band span,.attention,.qmark,#scrollBtn .arrow{animation:none !important}
+}
+</style>
+</head>
+<body>
+<div id="loading" role="status" aria-label="読み込み中">
+  <div class="loading-text" id="loadingText" aria-label="Now Loading…♡"></div>
+  <div class="loading-bar"><div class="loading-bar-fill" id="loadingFill"></div></div>
+</div>
+
+<header class="page-nav">
+  <div class="nav-bar">
+    <a class="nav-brand" href="#top">OMAI-CHAN</a>
+    <div class="menu-wrap">
+      <button id="menuBtn" aria-haspopup="true" aria-expanded="false">MENU</button>
+      <nav id="menuDrop" aria-label="メニュー">
+        <a href="#top" data-page="top">トップ</a>
+        <a href="#shiryou" data-page="shiryou">資料</a>
+        <a href="#gallery" data-page="gallery">いろんなおまいちゃん</a>
+        <a href="#settei" data-page="settei">？？？</a>
+      </nav>
+    </div>
+  </div>
+  <div class="spikes-down" aria-hidden="true"></div>
+</header>
+
+<main>
+<!-- ============ TOP ============ -->
+<section class="page" id="page-top">
+  <div class="hero">
+    <div><span class="main-label">✦ MAIN VISUAL ✦</span></div>
+    <img class="main-visual" src="assets/omai-first.jpg" alt="おまいちゃんのメインイラスト（赤ピンクの髪・メンダコ耳・ネクタイを引っ張る）">
+    <h1><span class="hero-heart small" aria-hidden="true">♥</span>おまい<span class="hot">ちゃん</span><span class="hero-heart big" aria-hidden="true">♥</span></h1>
+    <p class="hero-realname">本名：唯什まい</p>
+    <p class="hero-lead">ちょっぴり<span class="hot">えっち</span>で<span class="hot">バイオレンス</span>な<span class="hot">ドマゾ</span>の女の子。<br>頭の<span class="hot">メンダコ耳</span>はぷりぷりしていて新鮮。ぴこぴこ動く。<br><span class="hot">おっぱい</span>の大きさは<span class="rainbow">自由自在</span>。夢たっぷり。</p>
+    <div class="heart-band" aria-hidden="true"></div>
+  </div>
+
+  <section class="block" id="sec-namae">
+    <div class="section-head"><span class="badge">01</span><h2>なまえ</h2></div>
+    <div class="card">
+      <p><span class="lbl">おなまえ</span>おまいちゃん</p>
+      <p><span class="lbl">ほんとうのなまえ</span>唯什まい</p>
+      <p>「いとお まい」と読みます。</p>
+    </div>
+  </section>
+
+  <section class="block" id="sec-mitame">
+    <div class="section-head"><span class="badge">02</span><h2>みため</h2></div>
+    <div class="card">
+      <h3><span class="mark">✦︎</span>かみがた<span class="mark">✦︎</span></h3>
+      <ul>
+        <li>クラゲカット。</li>
+        <li>顔周りは姫カット。</li>
+        <li>髪色は赤黒で、前髪と襟足は黒、ボブ部分は赤に近いピンク。</li>
+        <li>襟足はボブの内側にあり、長め。</li>
+      </ul>
+      <p class="note">髪型髪色の詳細は資料をご参照ください</p>
+    </div>
+    <div class="card">
+      <h3><span class="mark">✦︎</span>かお<span class="mark">✦︎</span></h3>
+      <ul>
+        <li>赤い目</li>
+        <li>まろ眉</li>
+        <li>まつ毛バチバチ</li>
+        <li>口ピアス</li>
+        <li>スプリットタン</li>
+        <li>舌ピ</li>
+        <li>両耳にピアスあり</li>
+      </ul>
+      <p class="note">ピアスに関しては資料をご参照ください</p>
+    </div>
+    <div class="card">
+      <h3><span class="mark">✦︎</span>からだ<span class="mark">✦︎</span></h3>
+      <ul>
+        <li>胸がとても大きい</li>
+        <li>むちむちでやわらかい</li>
+        <li>右腕にスカリフィケーション</li>
+      </ul>
+      <p class="note">スカリフィケーションに関しては資料をご参照ください</p>
+    </div>
+  </section>
+
+  <section class="block" id="sec-fukusou">
+    <div class="section-head"><span class="badge">03</span><h2>ふくそう</h2></div>
+    <div class="card">
+      <p>基本は制服ですが、どんな服を着せてもOK！</p>
+      <p class="dotted">✦︎基本は白シャツ、膝上スカート、緑のネクタイ、黒ニーハイ</p>
+      <p class="dotted">✦︎着てても着てなくても脱ぎかけでも下着のみでも裸でもOK！</p>
+      <p>✦︎下着もどんなものでもOK！シンプル、派手、えっちなもの……なんでも可！</p>
+      <p>✦︎ネイルは長めで赤 or 黒<span class="chip" aria-label="赤の色見本"></span></p>
+    </div>
+  </section>
+
+  <section class="block" id="sec-sonota">
+    <div class="section-head"><span class="badge">04</span><h2>そのた</h2></div>
+    <div class="card sonota-item">
+      <div class="sonota-icon"><span class="static-heart" aria-hidden="true">♥</span></div>
+      <div>
+        <h3>じつは、ふしぎな女の子…？</h3>
+        <p>あなた次第でおまいちゃんは<span class="hot">どんな姿</span>にもなります…♡<br><span class="hot">ドマゾ</span>の<span class="hot">性質</span>を変えたり、<span class="hot">性別</span>を変えたり…♡</p>
+      </div>
+    </div>
+    <div class="card sonota-item">
+      <div class="sonota-icon"><img src="assets/omai-moko.png" alt="ユカイなナカマのもこもこ"></div>
+      <div>
+        <h3>ユカイなナカマ</h3>
+        <p>おまいちゃんの細胞から分裂したいきもの。特に意味はない。</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="block" id="sec-other">
+    <div class="section-head"><span class="badge">05</span><h2>ほかのページ</h2></div>
+    <a class="other-card" href="#shiryou">
+      <h3>資料</h3>
+      <p>髪型やピアスなど細かい資料をまとめたページです。</p>
+    </a>
+    <a class="other-card" href="#gallery">
+      <h3>いろんなおまいちゃん</h3>
+      <p>いろんな世界線のおまいちゃんが見られるページです。</p>
+    </a>
+    <div class="settei-link">
+      <a class="qmark" href="#himitsu" aria-label="ひみつのページへ">？</a>
+      <p><span class="hot">おまいちゃん</span>のこと、まだまだ知らないですよね……？<br><a class="go" href="#settei">ページを見る→</a></p>
+    </div>
+  </section>
+</section>
+
+<!-- ============ 資料 ============ -->
+<section class="page" id="page-shiryou" hidden>
+  <p class="eyebrow">Reference</p>
+  <h1 class="page-title">資料</h1>
+  <div class="heart-band" aria-hidden="true"></div>
+  <p class="page-lead">おまいちゃんのデザインに関するページです。<br>隅々まで見てくださいね♡</p>
+
+  <h2 class="subhead"><span class="mark">✦︎</span>全身・立ち絵<span class="mark">✦︎</span></h2>
+  <img class="doc-img" src="assets/omai-stand-new.jpg" alt="おまいちゃんの全身立ち絵（ピンク背景）" loading="lazy">
+
+  <h2 class="subhead"><span class="mark">✦︎</span>ピアス<span class="mark">✦︎</span></h2>
+  <p class="pierce-label">右耳</p>
+  <img class="doc-img" src="assets/omai-pierce-1.jpg" alt="右耳のピアス資料" loading="lazy">
+  <p class="caption">1→ダーマルパンチ<br>2→ロブ（6個）<br>ダーマルパンチは軟骨をくり抜いて穴を開けていて、ダブルフレアというピアスをつけています。<br>ロブのピアスはサーキュラーバーベルというピアスをつけています。<br>立ち絵のように髪で隠してしまってもかまいません</p>
+  <p class="pierce-label">左耳</p>
+  <img class="doc-img" src="assets/omai-pierce-2.jpg" alt="左耳のピアス資料" loading="lazy">
+  <p class="caption">1→インダストリアル（縦×横）<br>2→ヴァーティカルインダス<br>3→拡張ピアス（30mm）<br>4→トランスバースイヤーロブ<br>拡張ピアスは描きやすい大きさにしていただいてかまいません<br>立ち絵のように髪で隠してしまってもかまいません</p>
+  <p class="pierce-label">口元</p>
+  <img class="doc-img" src="assets/omai-pierce-3.jpg" alt="口元のピアス資料" loading="lazy">
+  <p class="caption">1→ダリアバイト<br>2→スネークバイト<br>3→ラブレット<br>スネークバイトのピアスは尖っています<br>1のダリアバイトは省略可能です。2~3は必ず描写してください。</p>
+  <p class="pierce-label">スプリットタン・舌ピアス</p>
+  <img class="doc-img" src="assets/omai-pierce-4.jpg" alt="スプリットタンと舌ピアスの資料" loading="lazy">
+  <p class="caption">スプリットタンの右側に舌ピアスが開いています</p>
+  <p><span class="reveal-link" id="chestLink" role="button" tabindex="0">お胸には…♡</span></p>
+  <div class="chest-reveal" id="chestReveal" hidden>
+    <p class="caption">ニップルピアスが開いています♡</p>
+    <img class="doc-img" src="assets/omai-chest.jpg" alt="胸のニップルピアス" loading="lazy">
+  </div>
+
+  <h2 class="subhead"><span class="mark">✦︎</span>髪型・メンダコ耳<span class="mark">✦︎</span></h2>
+  <img class="doc-img" src="assets/omai-hair-1.jpg" alt="クラゲカットの資料" loading="lazy">
+  <p class="caption">クラゲカット。ボブの部分は赤ピンク。<br>襟足はボブの内側にあり、長め。<br>前髪と襟足は黒。<br>襟足は描きやすい長さにしていただいてかまいません。<br>また、髪色は赤ピンクですが、赤ピンクと認識できる範囲であればお好みの具合に調整していただいてかまいません。（いろんなおまいちゃん参照）</p>
+  <img class="doc-img" src="assets/omai-hair-2.jpg" alt="メンダコ耳の資料" loading="lazy">
+  <p class="caption">チャームポイントのメンダコ耳。<br>おまいちゃんには必要不可欠の存在。<br>まるっこくてぷりぷりしていて新鮮。</p>
+  <img class="doc-img" src="assets/omai-hair-3.jpg" alt="メンダコ耳のアレンジ資料" loading="lazy">
+  <p class="caption">アレンジでピアスをつけてもかわいいです♡</p>
+
+  <h2 class="subhead"><span class="mark">✦︎</span>スカリフィケーション<span class="mark">✦︎</span></h2>
+  <img class="doc-img" src="assets/omai-scar-1.jpg" alt="スカリフィケーションのイメージ（ナイフと腕）" loading="lazy">
+  <p>スカリフィケーション。<br>皮膚を切ったり剥いだりして模様を作っています。<br>傷なのでケロイドのようになって、ぷっくりしています。<br>スカリフィケーションを描く時はピンク〜薄ピンクでスカリフィケーションが目立つようにしてください。</p>
+  <h3 class="subhead"><span class="mark">✦︎</span>デザイン<span class="mark">✦︎</span></h3>
+  <img class="cutout" src="assets/omai-scar-cutout.png" alt="スカリフィケーションのデザイン（ハート3つとキラキラの縦並び）" loading="lazy">
+  <h3 class="subhead"><span class="mark">✦︎</span>参考画像<span class="mark">✦︎</span></h3>
+  <img class="doc-img" src="assets/omai-scar-2.jpg" alt="スカリフィケーション参考画像1" loading="lazy">
+  <img class="doc-img" src="assets/omai-scar-3.jpg" alt="スカリフィケーション参考画像2" loading="lazy">
+  <img class="doc-img" src="assets/omai-scar-4.jpg" alt="スカリフィケーション参考画像3" loading="lazy">
+  <img class="doc-img" src="assets/omai-scar-5.jpg" alt="スカリフィケーション参考画像4" loading="lazy">
+  <img class="doc-img" src="assets/omai-scar-6.jpg" alt="スカリフィケーション参考画像5" loading="lazy">
+
+  <h2 class="subhead">ユカイなナカマ</h2>
+  <div class="nakama-row">
+    <div class="nakama-cell"><img class="buruburu-mid" style="animation-duration:.24s;animation-delay:0s" src="assets/omai-nakama.png" alt="メンダコ"><div class="nm">メンダコ</div></div>
+    <div class="nakama-cell"><img class="buruburu-mid" style="animation-duration:.29s;animation-delay:-.11s" src="assets/omai-nakama-2.png" alt="うさぎ"><div class="nm">うさぎ</div></div>
+    <div class="nakama-cell"><img class="buruburu-mid" style="animation-duration:.21s;animation-delay:-.06s" src="assets/omai-nakama-3.png" alt="たらんちゅら"><div class="nm">たらんちゅら</div></div>
+    <div class="nakama-cell"><img class="buruburu-mid" style="animation-duration:.27s;animation-delay:-.17s" src="assets/omai-nakama-4.png" alt="ミミイカ"><div class="nm">ミミイカ</div></div>
+  </div>
+  <p class="center">おまいちゃんの細胞から分裂したいきものたち。<br>特に意味はなく、ただそこにいる<br>変色可能。何色にでもなれる。</p>
+
+  <p class="center"><a class="back-btn" href="#top">← トップにもどる</a></p>
+</section>
+
+<!-- ============ ギャラリー ============ -->
+<section class="page" id="page-gallery" hidden>
+  <p class="eyebrow">Gallery</p>
+  <h1 class="page-title">いろんな<span class="hot">おまいちゃん</span></h1>
+  <div class="heart-band" aria-hidden="true"></div>
+  <p class="page-lead">いろんな世界線のおまいちゃんです。<br>おまいちゃんはさまざまな姿になれます。<br>素敵なおまいちゃんを見てくださいね♡</p>
+
+  <div class="gallery-grid">
+    <figure><img src="assets/omai-gallery-01.jpg" alt="いろんなおまいちゃん 1枚目" loading="lazy"><figcaption><span class="nm">✦︎ぱらさん✦︎</span><br>@G_O_A_T_vault</figcaption></figure>
+    <figure><img src="assets/omai-gallery-02.jpg" alt="いろんなおまいちゃん 2枚目" loading="lazy"><figcaption><span class="nm">✦︎介先生✦︎</span><br>@tiitiitiio</figcaption></figure>
+    <figure><img src="assets/omai-gallery-03.jpg" alt="いろんなおまいちゃん 3枚目" loading="lazy"><figcaption><span class="nm">✦︎ミナシラズさん✦︎</span><br>@minashirazu</figcaption></figure>
+    <figure><img src="assets/omai-gallery-04.jpg" alt="いろんなおまいちゃん 4枚目" loading="lazy"><figcaption><span class="nm">✦︎ミナシラズさん✦︎</span><br>@minashirazu</figcaption></figure>
+    <figure><img src="assets/omai-gallery-06.jpg" alt="いろんなおまいちゃん 6枚目" loading="lazy"><figcaption><span class="nm">✦︎きこみさん✦︎</span><br>@kicomichan</figcaption></figure>
+    <figure><img src="assets/omai-gallery-07.jpg" alt="いろんなおまいちゃん 7枚目" loading="lazy"><figcaption><span class="nm">✦︎ニワニさん✦︎</span><br>@happy_moth2</figcaption></figure>
+    <figure><img src="assets/omai-gallery-08.jpg" alt="いろんなおまいちゃん 8枚目" loading="lazy"><figcaption><span class="nm">✦︎闘いさん✦︎</span><br>@aa_kabeuchi</figcaption></figure>
+    <figure><img src="assets/omai-gallery-09.jpg" alt="いろんなおまいちゃん 9枚目" loading="lazy"><figcaption><span class="nm">✦︎朝よしさん✦︎</span><br>@8asys</figcaption></figure>
+    <figure><img src="assets/omai-gallery-10.jpg" alt="いろんなおまいちゃん 10枚目" loading="lazy"><figcaption><span class="nm">✦︎536さん✦︎</span><br>@mirokunohu</figcaption></figure>
+    <figure><img src="assets/omai-gallery-11.jpg" alt="いろんなおまいちゃん 11枚目" loading="lazy"><figcaption><span class="nm">✦︎介先生✦︎</span><br>@tiitiitiio</figcaption></figure>
+    <figure><img src="assets/omai-gallery-12.jpg" alt="いろんなおまいちゃん 12枚目" loading="lazy"><figcaption><span class="nm">✦︎NANINOさん✦︎</span><br>@NANINOzz</figcaption></figure>
+    <figure><img src="assets/omai-gallery-13.jpg" alt="いろんなおまいちゃん 13枚目" loading="lazy"><figcaption><span class="nm">✦︎PELICANさん✦︎</span><br>@ameamezou</figcaption></figure>
+    <figure><img src="assets/omai-gallery-14.jpg" alt="いろんなおまいちゃん 14枚目" loading="lazy"><figcaption><span class="nm">✦︎ししゃもさん✦︎</span><br>@shishamosama</figcaption></figure>
+    <figure><img src="assets/omai-gallery-17.jpg" alt="いろんなおまいちゃん 17枚目" loading="lazy"><figcaption><span class="nm">✦︎川野信彦さん✦︎</span><br>@GrandGuignol96</figcaption></figure>
+    <figure><img src="assets/omai-gallery-18.jpg" alt="いろんなおまいちゃん 18枚目" loading="lazy"><figcaption><span class="nm">✦︎川野信彦さん✦︎</span><br>@GrandGuignol96</figcaption></figure>
+    <figure><img src="assets/omai-gallery-20.jpg" alt="いろんなおまいちゃん 20枚目" loading="lazy"><figcaption><span class="nm">✦︎川野信彦さん✦︎</span><br>@GrandGuignol96</figcaption></figure>
+    <div class="empty-slot">つぎの絵は<br>じゅんびちゅう</div>
+  </div>
+
+  <p class="center"><a class="back-btn" href="#top">← トップにもどる</a></p>
+</section>
+
+<!-- ============ 設定 ============ -->
+<section class="page" id="page-settei" hidden>
+  <h1 class="page-title">？？？</h1>
+  <p class="page-lead">おまいちゃんのことをもっと知ることができるページです。</p>
+  <div class="heart-band" aria-hidden="true"></div>
+
+  <div class="card settei-hero-card">
+    <div class="settei-hero-title"><span class="rainbow buruburu-mid">なんでもござれ！<br>おまいちゃん！</span></div>
+    <p class="settei-hero-body">おまいちゃんがさまざまな姿になれるのは<br>ご覧になりましたね。ここでは、<br>おまいちゃんが<span class="hot">なぜ</span>さまざまな姿に<br>なれるのかを説明します♡</p>
+  </div>
+
+  <div class="card reason-card">
+    <h3 class="center">✦︎理由その1✦︎</h3>
+    <p>じつは……おまいちゃんには、ちょっぴりえっちでバイオレンスなドマゾの女の子、<span class="hot">という以外の設定がないんです！</span></p>
+    <p>性格や過去、口調、身長、好きなもの、嫌いなもの……<span class="hot">一切設定されていません！</span></p>
+    <p>それ故に、どんな表情・姿のおまいちゃんでも解釈違いが起きず<span class="rainbow">さまざまな姿</span>になれちゃいます♡</p>
+  </div>
+
+  <div class="card reason-card">
+    <h3 class="center">✦︎理由その2✦︎</h3>
+    <p>おまいちゃんをおまいちゃんたらしめているの は、</p>
+    <p>「<span class="hot">顔</span>」「<span class="hot">ピアス</span>」「<span class="hot">髪型</span>」「<span class="hot">メンダコ耳</span>」「<span class="hot">スカリフィケーション</span>」です。</p>
+    <p>端的に言えば、<span class="hot">頭部</span>と<span class="hot">スカリフィケーション</span>が一致していればそれはおまいちゃんです。<span class="hot">ちっぱい</span>でもおまいちゃんです。</p>
+    <p><span class="hot">あなただけのおまいちゃんを見せてください！！</span></p>
+  </div>
+
+  <div class="card reason-card">
+    <h3 class="center">✦︎理由その3✦︎</h3>
+    <p><span class="rainbow rainbow-huge">作者がいろんなおまいちゃんを見たいから！</span></p>
+  </div>
+
+  <div class="card reason-card">
+    <h3 class="center">✦︎でも…？✦︎</h3>
+    <p>ちょっぴりえっちでバイオレンスな<span class="hot">ドマゾ</span>の女の子なおまいちゃん。<br>でもじつは……<span class="hot">ドマゾじゃなくなることも可能</span>なんです！</p>
+  </div>
+
+  <div class="card reason-card">
+    <h3 class="center">✦︎例えば…✦︎</h3>
+    <p>おまいちゃんは<span class="hot">ドマゾ</span>ですが、その<span class="hot">性質</span>を変えることで<span class="hot">攻めおまいちゃん</span>にしたり……</p>
+    <p>はたまた、<span class="hot">攻めおまいちゃん×ドマゾおまいちゃん</span>で<span class="hot">同一カプ</span>を組んでみたり…♡</p>
+    <p><span class="rainbow rainbow-big">おまいちゃんの可能性は宇宙よりも広いです。</span></p>
+  </div>
+
+  <p class="center"><a class="back-btn" href="#top">← トップにもどる</a></p>
+</section>
+
+<!-- ============ 警告画面 ============ -->
+<section class="page" id="page-himitsu" hidden>
+  <div class="attention">！ATTENTION！</div>
+  <p class="himitsu-text">この先には夢絵があります。</p>
+  <div class="himitsu-btns">
+    <a class="btn-yes" href="#himitsu-page">YES</a>
+    <a class="btn-no" href="#top">NO</a>
+  </div>
+</section>
+
+<!-- ============ ひみつのページ ============ -->
+<section class="page" id="page-himitsu-page" hidden>
+  <h1 class="page-title">ひみつのページ</h1>
+  <div class="heart-band" aria-hidden="true"></div>
+  <div class="secret-imgs">
+    <img src="assets/omai-secret-1.jpg" alt="ひみつのイラスト1" loading="lazy">
+    <img src="assets/omai-secret-2.jpg" alt="ひみつのイラスト2" loading="lazy">
+    <img src="assets/omai-secret-3.jpg" alt="ひみつのイラスト3" loading="lazy">
+    <img src="assets/omai-secret-4.jpg" alt="ひみつのイラスト4" loading="lazy">
+    <img src="assets/omai-secret-5.jpg" alt="ひみつのイラスト5" loading="lazy">
+    <img src="assets/omai-secret-6.jpg" alt="ひみつのイラスト6" loading="lazy">
+  </div>
+  <p class="center"><a class="back-btn" href="#top">← トップにもどる</a></p>
+</section>
+</main>
+
+<div class="spikes-up" aria-hidden="true"></div>
+<footer>OMAI-CHAN — <a class="foot-link" href="nopandora/">ITOO MAI</a></footer>
+
+<button id="scrollBtn" aria-label="スクロール"><span class="arrow">▼</span></button>
+
+<script>
+(function(){
+  "use strict";
+  var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  /* heart bands: 28 hearts, alternating pink/black swap */
+  document.querySelectorAll(".heart-band").forEach(function(band){
+    for(var i=0;i<28;i++){
+      var s=document.createElement("span");
+      s.textContent="♥";
+      if(i%2===1){ s.style.animationDelay="-.9s"; }
+      band.appendChild(s);
+    }
+  });
+
+  /* loading screen: wave text + 6s progress bar, initial open only */
+  var loading=document.getElementById("loading");
+  var loadingText=document.getElementById("loadingText");
+  var fill=document.getElementById("loadingFill");
+  var word="Now Loading…♡";
+  word.split("").forEach(function(ch,i){
+    var sp=document.createElement("span");
+    sp.className="wave-char";
+    sp.style.setProperty("--i",i);
+    sp.innerHTML=(ch===" ") ? "&nbsp;" : ch;
+    loadingText.appendChild(sp);
+  });
+  function finishLoading(){
+    if(reduceMotion){ loading.remove(); return; }
+    loading.classList.add("done");
+    setTimeout(function(){ loading.remove(); },700);
+  }
+  if(reduceMotion){
+    setTimeout(finishLoading,120);
+  }else{
+    requestAnimationFrame(function(){
+      fill.style.transition="width 6s linear";
+      fill.style.width="100%";
+    });
+    setTimeout(finishLoading,6000);
+  }
+
+  /* hash router */
+  var pages={
+    "top":"page-top","shiryou":"page-shiryou","gallery":"page-gallery",
+    "settei":"page-settei","himitsu":"page-himitsu","himitsu-page":"page-himitsu-page"
+  };
+  var titles={
+    "top":"✦︎おまいちゃんについて✦︎",
+    "shiryou":"資料 | ✦︎おまいちゃんについて✦︎",
+    "gallery":"いろんなおまいちゃん | ✦︎おまいちゃんについて✦︎",
+    "settei":"？？？ | ✦︎おまいちゃんについて✦︎",
+    "himitsu":"✦︎おまいちゃんについて✦︎",
+    "himitsu-page":"ひみつのページ | ✦︎おまいちゃんについて✦︎"
+  };
+  var scrollBtn=document.getElementById("scrollBtn");
+  function currentPage(){
+    var h=(location.hash||"").replace(/^#/,"");
+    return pages[h] ? h : "top";
+  }
+  function route(){
+    var p=currentPage();
+    Object.keys(pages).forEach(function(k){
+      document.getElementById(pages[k]).hidden = (k!==p);
+    });
+    document.body.classList.toggle("himitsu-mode", p==="himitsu");
+    document.title=titles[p];
+    document.querySelectorAll("#menuDrop a").forEach(function(a){
+      a.classList.toggle("active", a.getAttribute("data-page")===p);
+    });
+    updateScrollBtn();
+    if(p!=="top" || !route._first){ window.scrollTo(0,0); }
+    route._first=false;
+  }
+  route._first=true;
+  window.addEventListener("hashchange",route);
+  route();
+
+  /* MENU dropdown */
+  var menuBtn=document.getElementById("menuBtn");
+  var menuDrop=document.getElementById("menuDrop");
+  function closeMenu(){
+    menuDrop.classList.remove("open");
+    menuBtn.setAttribute("aria-expanded","false");
+  }
+  menuBtn.addEventListener("click",function(e){
+    e.stopPropagation();
+    var open=menuDrop.classList.toggle("open");
+    menuBtn.setAttribute("aria-expanded",open?"true":"false");
+  });
+  menuDrop.addEventListener("click",function(e){ if(e.target.tagName==="A"){ closeMenu(); } });
+  document.addEventListener("click",function(e){
+    if(!menuDrop.contains(e.target) && e.target!==menuBtn){ closeMenu(); }
+  });
+  document.addEventListener("keydown",function(e){ if(e.key==="Escape"){ closeMenu(); } });
+
+  /* chest reveal (資料ページ) */
+  var chestLink=document.getElementById("chestLink");
+  var chestReveal=document.getElementById("chestReveal");
+  function toggleChest(){ chestReveal.hidden=!chestReveal.hidden; }
+  chestLink.addEventListener("click",toggleChest);
+  chestLink.addEventListener("keydown",function(e){
+    if(e.key==="Enter"||e.key===" "){ e.preventDefault(); toggleChest(); }
+  });
+
+  /* scroll button (top page only) + moko fall/launch */
+  var mokoImgs=["assets/omai-fall-1.png","assets/omai-fall-2.png","assets/omai-fall-3.png","assets/omai-fall-4.png"];
+  function updateScrollBtn(){
+    var isTop=currentPage()==="top";
+    var atBottom=(window.scrollY+window.innerHeight) >= (document.documentElement.scrollHeight-12);
+    scrollBtn.classList.toggle("show",isTop);
+    scrollBtn.classList.toggle("top-mode",atBottom);
+    scrollBtn.querySelector(".arrow").textContent=atBottom?"▲":"▼";
+  }
+  window.addEventListener("scroll",updateScrollBtn,{passive:true});
+  window.addEventListener("resize",updateScrollBtn);
+  function spawnMoko(kind){
+    if(reduceMotion){ return; }
+    mokoImgs.forEach(function(src,i){
+      var img=document.createElement("img");
+      img.src=src; img.alt=""; img.className="moko-fly "+kind;
+      img.style.left=(5+Math.random()*80)+"%";
+      var dur = kind==="fall" ? (2300+Math.random()*1100) : (1750+Math.random()*750);
+      img.style.animationDuration=dur+"ms";
+      img.style.animationDelay=(i*120+Math.random()*250)+"ms";
+      document.body.appendChild(img);
+      img.addEventListener("animationend",function(){ img.remove(); });
+      setTimeout(function(){ if(img.parentNode){ img.remove(); } },dur+1500);
+    });
+  }
+  scrollBtn.addEventListener("click",function(){
+    var atBottom=(window.scrollY+window.innerHeight) >= (document.documentElement.scrollHeight-12);
+    if(atBottom){
+      spawnMoko("launch");
+      window.scrollTo({top:0,behavior:reduceMotion?"auto":"smooth"});
+    }else{
+      spawnMoko("fall");
+      window.scrollTo({top:document.documentElement.scrollHeight,behavior:reduceMotion?"auto":"smooth"});
+    }
+  });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>箱庭のパンドラ</title>
+<style>
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: #ffffff;
+    color: #000000;
+    font-family: "Hiragino Mincho ProN", "Hiragino Mincho Pro", "Yu Mincho", "YuMincho", "Noto Serif JP", serif;
+  }
+  body {
+    line-height: 1.9;
+  }
+  /* 隠しリンクは普通の文字とまったく同じに見せる */
+  a {
+    color: inherit;
+    text-decoration: none;
+  }
+  a:hover, a:focus, a:active, a:visited {
+    color: inherit;
+    text-decoration: none;
+    outline: none;
+  }
+  .page {
+    display: none;
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 48px 20px 80px;
+    box-sizing: border-box;
+  }
+  .page.active {
+    display: block;
+  }
+  h1 {
+    font-size: 1.6rem;
+    font-weight: normal;
+    margin: 0 0 1.5em;
+  }
+  p {
+    margin: 0 0 1.5em;
+  }
+  /* 4ページ目の見出し：改行しない1行固定、画面幅に合わせて自動縮小 */
+  h1.found {
+    white-space: nowrap;
+    font-size: clamp(16px, 5.7vw, 38px);
+  }
+  .imgwrap {
+    position: relative;
+    margin: 0 0 1.5em;
+    line-height: 0;
+  }
+  .imgwrap img.base {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  .imgwrap img.missing {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+  .imgwrap img.missing.hidden {
+    display: none;
+  }
+  .imgwrap img.p5 {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  /* 4ページ目：人形の顔だけがタップ判定（見た目の変化なし） */
+  .hotspot-doll {
+    position: absolute;
+    left: 34.2%;
+    top: 7.8%;
+    width: 28.6%;
+    height: 16.9%;
+    display: block;
+    cursor: default;
+  }
+  /* 5ページ目：文章は画面の一番上に近い位置から書き始まる */
+  #p5 {
+    padding-top: 16px;
+  }
+  #typewriter {
+    white-space: pre-wrap;
+    word-break: break-word;
+    min-height: 60vh;
+  }
+  #typewriter .tw-line {
+    display: block;
+    margin: 0 0 1em;
+  }
+</style>
+</head>
+<body>
+
+<!-- 1ページ目 -->
+<section class="page" id="p1">
+  <h1>唯什まいは<a href="#p2">存在</a>しません</h1>
+  <p>唯什まいという人間は存在しません。森の奥にある屋敷の中に、唯什まいという人間は存在しません。そこにあるのは、着飾られた少女のような人形とくまのぬいぐるみだけです。唯什まいを探さないでください。そこに唯什まいは居ません。</p>
+</section>
+
+<!-- 2ページ目 -->
+<section class="page" id="p2">
+  <h1>唯什まいは<a href="#p2">存在</a>しません</h1>
+  <p><a href="#p3">唯什まいを探さないでください。</a>その部屋に唯什まいは居ません。<a href="#p3">唯什まいを探さないでください。</a>唯什まいは存在しません。</p>
+  <div class="imgwrap" id="imgwrap2">
+    <img class="base" src="assets/p1.jpg" alt="">
+    <img class="missing" id="missing2" src="assets/p2-missing.jpg" alt="">
+  </div>
+</section>
+
+<!-- 3ページ目 -->
+<section class="page" id="p3">
+  <h1>唯什まいは<a href="#p2">存在</a>しません</h1>
+  <p>唯什まいは存在しません。その夜も、唯什まいは存在していません。<a href="#p4">薔薇</a>の庭を探さないでください。そこに唯什まいは居ません。</p>
+  <div class="imgwrap" id="imgwrap3">
+    <img class="base" src="assets/p3.jpg" alt="">
+    <img class="missing" id="missing3" src="assets/p4-missing.jpg" alt="">
+  </div>
+</section>
+
+<!-- 4ページ目 -->
+<section class="page" id="p4">
+  <h1 class="found">あなたは唯什まいを見つけました</h1>
+  <div class="imgwrap">
+    <img class="p5" src="assets/p5.jpg" alt="">
+    <a class="hotspot-doll" href="#p5" aria-label="人形の顔"></a>
+  </div>
+</section>
+
+<!-- 5ページ目 -->
+<section class="page" id="p5">
+  <div id="typewriter"></div>
+</section>
+
+<script>
+(function () {
+  var pages = ['p1', 'p2', 'p3', 'p4', 'p5'];
+
+  // Missing 画像のトグル（タップで絵が出たり隠れたりする）
+  function setupToggle(wrapId, missingId) {
+    var wrap = document.getElementById(wrapId);
+    var missing = document.getElementById(missingId);
+    if (!wrap || !missing) return;
+    wrap.addEventListener('click', function () {
+      missing.classList.toggle('hidden');
+    });
+  }
+  setupToggle('imgwrap2', 'missing2');
+  setupToggle('imgwrap3', 'missing3');
+
+  // タイプライター（5ページ目）
+  var lines = [
+    '唯什まいは存在しません。',
+    '唯什まいという人間は存在しません。森の奥にある屋敷の中に、唯什まいという人間は存在しません。そこにあるのは、着飾られた少女のような人形とくまのぬいぐるみだけです。唯什まいを探さないでください。そこに唯什まいは居ません。',
+    '唯什まいを探さないでください。その部屋に唯什まいは居ません。唯什まいを探さないでください。唯什まいは存在しません。',
+    '唯什まいは存在しません。その夜も、唯什まいは存在していません。薔薇の庭を探さないでください。そこに唯什まいは居ません。',
+    '唯什まいを探さないでください。綺麗に手入れされた人形は家を出ることを知りません。金魚は水槽の中でしか生きることができません。唯什まいは存在しません。',
+    '唯什まいは存在しません。この屋敷には夫婦とそのメイドだけが住んでいます。唯什まいを探さないでください。',
+    '唯什まいは存在しません。人形は動きません。唯什まいを探さないでください。',
+    '唯什まいという人間は存在しません。唯什まいは'
+  ];
+  var twTimer = null;
+  var twReturnTimer = null;
+
+  function stopTypewriter() {
+    if (twTimer !== null) { clearInterval(twTimer); twTimer = null; }
+    if (twReturnTimer !== null) { clearTimeout(twReturnTimer); twReturnTimer = null; }
+  }
+
+  function startTypewriter() {
+    stopTypewriter();
+    var box = document.getElementById('typewriter');
+    box.innerHTML = '';
+    var lineIndex = 0;
+    var charIndex = 0;
+    var currentSpan = null;
+
+    function newLine() {
+      currentSpan = document.createElement('span');
+      currentSpan.className = 'tw-line';
+      box.appendChild(currentSpan);
+    }
+    newLine();
+
+    twTimer = setInterval(function () {
+      if (lineIndex >= lines.length) {
+        clearInterval(twTimer);
+        twTimer = null;
+        // 書き終わって約0.3秒後に「存在しません」へ自動で戻る
+        twReturnTimer = setTimeout(function () {
+          location.href = '../nopandora/#loop';
+        }, 300);
+        return;
+      }
+      var line = lines[lineIndex];
+      if (charIndex >= line.length) {
+        lineIndex++;
+        charIndex = 0;
+        if (lineIndex < lines.length) {
+          newLine();
+        }
+        return;
+      }
+      currentSpan.textContent += line.charAt(charIndex);
+      charIndex++;
+    }, 30);
+  }
+
+  // ハッシュによるページ切り替え（ブラウザの戻るで前のページに戻れる）
+  function showPage() {
+    var hash = (location.hash || '').replace('#', '');
+    var id = pages.indexOf(hash) !== -1 ? hash : 'p1';
+    for (var i = 0; i < pages.length; i++) {
+      var el = document.getElementById(pages[i]);
+      if (el) el.classList.toggle('active', pages[i] === id);
+    }
+    if (id === 'p5') {
+      startTypewriter();
+    } else {
+      stopTypewriter();
+    }
+    window.scrollTo(0, 0);
+  }
+
+  window.addEventListener('hashchange', showPage);
+  showPage();
+})();
+</script>
+</body>
+</html>
