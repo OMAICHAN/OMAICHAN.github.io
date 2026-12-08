@@ -159,8 +159,27 @@
           window.open(TOP_URL, "_blank", "noopener");
         });
 
+        function initFromExternal() {
+          var fromQuery = false;
+          try {
+            var params = new URLSearchParams(window.location.search);
+            fromQuery = params.get("p") === "2";
+          } catch (e) {}
+          var fromStorage = false;
+          try {
+            fromStorage = window.localStorage.getItem("omai-hontou-page") === "2";
+            if (fromStorage) {
+              window.localStorage.removeItem("omai-hontou-page");
+            }
+          } catch (e) {}
+          if ((fromQuery || fromStorage) && window.location.hash !== "#page2") {
+            history.replaceState(null, "", "#page2");
+          }
+        }
+
         window.addEventListener("popstate", show);
         window.addEventListener("hashchange", show);
+        initFromExternal();
         show();
       })();
     </script>

@@ -1,0 +1,242 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="dark light" />
+    <link rel="icon" href="data:," />
+    <title>まいの7日間</title>
+    <style>
+      * { box-sizing: border-box; }
+      html, body {
+        margin: 0;
+        padding: 0;
+        background: #000000;
+        color: #ffffff;
+      }
+      body {
+        font-family: "Hiragino Mincho ProN", "Hiragino Mincho Pro", "Yu Mincho", "YuMincho", "Noto Serif JP", "MS PMincho", serif;
+        -webkit-font-smoothing: antialiased;
+        text-rendering: optimizeLegibility;
+        padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+        min-height: 100svh;
+      }
+
+      .page {
+        display: none;
+      }
+      .page.active {
+        display: block;
+      }
+
+      /* 本文ページ共通（1〜8ページ目） */
+      .text-inner {
+        max-width: 680px;
+        margin: 0 auto;
+        padding: 56px 24px 80px;
+      }
+      @media (min-width: 720px) {
+        .text-inner {
+          padding: 88px 32px 120px;
+        }
+      }
+      .text-inner p {
+        margin: 0 0 1.9em 0;
+        font-size: 0.9375rem;
+        line-height: 2.05;
+        letter-spacing: 0.02em;
+        font-weight: 400;
+      }
+      .text-inner p:last-child {
+        margin-bottom: 0;
+      }
+      @media (max-width: 480px) {
+        .text-inner p {
+          font-size: 0.9375rem;
+          line-height: 2;
+        }
+      }
+
+      /* 8ページ目だけ白背景・黒文字 */
+      .page-light {
+        background: #ffffff;
+        color: #000000;
+        min-height: 100svh;
+      }
+
+      a.hidden-link {
+        color: inherit;
+        text-decoration: none;
+        -webkit-tap-highlight-color: transparent;
+        cursor: text;
+      }
+      a.hidden-link:visited,
+      a.hidden-link:hover,
+      a.hidden-link:active,
+      a.hidden-link:focus {
+        color: inherit;
+        text-decoration: none;
+        outline: none;
+      }
+
+      /* 9ページ目：いちご */
+      .page9-inner {
+        min-height: 100svh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 24px;
+      }
+      .page9-inner img {
+        display: block;
+        width: 60vw;
+        max-width: 320px;
+        height: auto;
+        animation: strawberry-spin 4s linear infinite;
+      }
+      @keyframes strawberry-spin {
+        from { transform: rotate(0deg); }
+        to { transform: rotate(360deg); }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .page9-inner img {
+          animation-duration: 24s;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <!-- 1ページ目 -->
+      <section id="view-page1" class="page" aria-label="1ページ目">
+        <div class="text-inner">
+          <p><a class="hidden-link" href="../hontou/#page2" onclick="try{localStorage.setItem('omai-hontou-page','2');}catch(e){}">その夜</a>から、まいはより一層管理されるようになった。</p>
+          <p>父と母は「わたしのため」だと言って、<a class="hidden-link" href="#page2">一週間</a>自室を出ることを許さなかった。</p>
+          <p>でも毎日することは変わらないし、ただ自室から出られないというだけだった。世話を放棄されることもなく、ただ自室から出られないだけ。</p>
+          <p>これがわたしのためだというなら、まいはこれがいつもと何が違うんだろうと疑問だった。</p>
+        </div>
+      </section>
+
+      <!-- 2ページ目 -->
+      <section id="view-page2" class="page" aria-label="2ページ目">
+        <div class="text-inner">
+          <p>庭から部屋へ連れ戻されると、汚れたネグリジェをすぐに着替えさせられた。</p>
+          <p>動揺するメイドとわたしの手を触りながら泣く母。<br />「どうして、どうして」と母は何度もわたしの手を触っていた。</p>
+          <p>メイドが消毒をして絆創膏を巻いてくれた。血の滲む絆創膏を見て母はまた泣いていた。</p>
+          <p>父は何かを考えているようだったが、まいにはわからなかった。</p>
+          <p>「<a class="hidden-link" href="#page3">明日</a>からはいい子にするのよ、これはまいのためだから」</p>
+          <p>そう言って父と母は部屋を出ていった。</p>
+        </div>
+      </section>
+
+      <!-- 3ページ目 -->
+      <section id="view-page3" class="page" aria-label="3ページ目">
+        <div class="text-inner">
+          <p>いつも通りに目覚める。まるであの夜のことは夢だったかのように、まいの頭の中をぐるぐると巡った。</p>
+          <p>そうしているといつも通りにメイドがわたしを起こしに来て、いつも通りに着替えをして髪を梳かす。</p>
+          <p>自室で食事をするのは少し違和感があったが、その違和感がまいは少し楽しかった。</p>
+          <p>夕食のあと、母が部屋に来て手の絆創膏を取り替えてくれた。<br />その時、まいは絆創膏を取り替えるのが痛いのを初めて知った。</p>
+          <p>取り替えた絆創膏の上から傷をなぞりながら、「<a class="hidden-link" href="#page4">明日</a>も取り替えるからね、痛くても我慢するのよ」と悲しそうに言っていた。</p>
+        </div>
+      </section>
+
+      <!-- 4ページ目 -->
+      <section id="view-page4" class="page" aria-label="4ページ目">
+        <div class="text-inner">
+          <p>絆創膏に血が滲まなくなっていた。代わりに別の何かが滲んでいたけど、まいは怪我をしたことがないからそれが何かわからなかった。</p>
+          <p>昨日のように母が様子を見に来ると、血の滲んでいない絆創膏を見て胸を撫で下ろしていた。</p>
+          <p>絆創膏を取替えながら、「<a class="hidden-link" href="#page5">明日</a>は絆創膏を外しましょうね、きっとすぐに綺麗になるから。」と言って、また傷を撫でた。</p>
+          <p>もう薔薇と同じ色を見られないと思うと、まいは少しだけ悲しかった。</p>
+        </div>
+      </section>
+
+      <!-- 5ページ目 -->
+      <section id="view-page5" class="page" aria-label="5ページ目">
+        <div class="text-inner">
+          <p>絆創膏を外すと傷は塞がりかけていて、蒸れて少しふやけていた。</p>
+          <p>傷を消毒しながら、母はわたしの目を見て「まい、お稽古で教えてもらったことは忘れてない？テーブルマナーは覚えてる？ピアノの感覚を覚えてる？<a class="hidden-link" href="#page6">明日</a>も習い事はお休みだけど、忘れちゃダメよ」と不安そうに言った。</p>
+          <p>習い事のない日々は楽で、このままでもいいと思ったことをまいは言えなかった。</p>
+        </div>
+      </section>
+
+      <!-- 6ページ目 -->
+      <section id="view-page6" class="page" aria-label="6ページ目">
+        <div class="text-inner">
+          <p>起きたら傷が乾燥していて、かさぶたになっていた。<br />かさぶたを触るとざらざらしていた。初めての感覚に、まいは少し嬉しくなった。</p>
+          <p>今日は母がおやつにマカロンを持ってきて、紅茶を淹れながら「もう少しだからね、<a class="hidden-link" href="#page7">明日</a>はまいの好きなショートケーキを食べましょう。」と言ってわたしの紅茶に角砂糖を三つ入れた。</p>
+          <p>本当はミルクティーがよかったと思いながら、マカロンをかじった。</p>
+        </div>
+      </section>
+
+      <!-- 7ページ目 -->
+      <section id="view-page7" class="page" aria-label="7ページ目">
+        <div class="text-inner">
+          <p>自室での食事にも慣れていた。<br />テーブルマナーを厳しく見られることのない食事は、窓の外を見ながらする食事は、こんなに楽しいのだと知った。</p>
+          <p>ひとりでケーキを食べる時に、ケーキが倒れることを気にしなくていい分、いつもより美味しく感じた。</p>
+          <p>そんなことをベッドの中で考えていると、母が扉越しに「<a class="hidden-link" href="#page8">明日</a>で終わりだからね。まい、ごめんね、ごめんね、おやすみ、まい。」と泣きそうな声で言った。</p>
+          <p>終わらなくてもいいのに、と思いながらまいは眠りについた。</p>
+        </div>
+      </section>
+
+      <!-- 8ページ目（白背景・黒文字） -->
+      <section id="view-page8" class="page page-light" aria-label="8ページ目">
+        <div class="text-inner">
+          <p>一週間目の昼、自室から開放されたまいは母に抱きしめられた。</p>
+          <p>『ごめんね、これからはもっといい子にするのよ、<a class="hidden-link" href="#page9">愛してる</a>からね。』</p>
+          <p>母はそんなことを繰り返していた。<br />父の表情はよくわからなかった。見つかったあの時とも、いつものやさしい顔とも違う。まいはこの表情を知らなかった。</p>
+          <p>母に抱きしめられながら、父の顔を見ながら、また窮屈な毎日に戻るんだなとまいは思った。</p>
+        </div>
+      </section>
+
+      <!-- 9ページ目（いちご） -->
+      <section id="view-page9" class="page" aria-label="9ページ目">
+        <div class="page9-inner">
+          <img src="assets/strawberry.png" alt="" />
+        </div>
+      </section>
+    </main>
+
+    <script>
+      (function () {
+        var SHIRYO_URL = '../#shiryo';
+        var pages = [];
+        for (var i = 1; i <= 9; i++) {
+          pages.push(document.getElementById('view-page' + i));
+        }
+        var shiryoTimer = null;
+
+        function currentPage() {
+          var hash = window.location.hash;
+          var m = hash.match(/^#(?:page)?([1-9])$/);
+          if (m) return parseInt(m[1], 10);
+          return 1;
+        }
+
+        function render() {
+          var n = currentPage();
+          for (var i = 0; i < pages.length; i++) {
+            if (i === n - 1) {
+              pages[i].classList.add('active');
+            } else {
+              pages[i].classList.remove('active');
+            }
+          }
+          window.scrollTo(0, 0);
+
+          if (shiryoTimer !== null) {
+            clearTimeout(shiryoTimer);
+            shiryoTimer = null;
+          }
+          if (n === 9) {
+            shiryoTimer = setTimeout(function () {
+              location.replace(SHIRYO_URL);
+            }, 8000);
+          }
+        }
+
+        window.addEventListener('hashchange', render);
+        render();
+      })();
+    </script>
+  </body>
+</html>
