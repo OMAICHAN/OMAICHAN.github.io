@@ -198,7 +198,7 @@
 
     <script>
       (function () {
-        var SHIRYO_URL = '../#shiryo';
+        var TOP_URL = '../';
         var pages = [];
         for (var i = 1; i <= 9; i++) {
           pages.push(document.getElementById('view-page' + i));
@@ -229,7 +229,7 @@
           }
           if (n === 9) {
             shiryoTimer = setTimeout(function () {
-              location.replace(SHIRYO_URL);
+              location.replace(TOP_URL);
             }, 8000);
           }
         }
