@@ -65,6 +65,15 @@
       /* 資料と設定のページだけは元の幅に戻す（左右の余白なし）。
          ギャラリーとトップは今の幅のまま。 */
       #page-shiryo .wrap, #page-settei .wrap { padding-left: 0; padding-right: 0; }
+      /* ただし見出し周り（.sub-hero）だけは、資料・設定もギャラリーと
+         同じ左右20px内側にそろえる。枠・カードの幅は元の広いまま。 */
+      #page-shiryo .sub-hero .wrap, #page-settei .sub-hero .wrap { padding-left: 20px; padding-right: 20px; }
+      #page-shiryo .sub-hero .heart-dots, #page-settei .sub-hero .heart-dots {
+        margin-left: 20px;
+        margin-right: 20px;
+        padding-left: 0;
+        padding-right: 0;
+      }
 
       /* ---------- halftone bands ---------- */
       .halftone {
