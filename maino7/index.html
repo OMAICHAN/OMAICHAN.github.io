@@ -92,7 +92,7 @@
         width: 60vw;
         max-width: 320px;
         height: auto;
-        animation: strawberry-spin 4s linear infinite;
+        animation: strawberry-spin 4s linear 1;
       }
       @keyframes strawberry-spin {
         from { transform: rotate(0deg); }
@@ -230,7 +230,7 @@
           if (n === 9) {
             shiryoTimer = setTimeout(function () {
               location.replace(TOP_URL);
-            }, 8000);
+            }, 4000);
           }
         }
 
