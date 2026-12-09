@@ -62,6 +62,9 @@
       ::selection { background: var(--pink-deep); color: #fff; }
 
       .wrap { max-width: 1060px; margin: 0 auto; padding: 0 20px; }
+      /* 資料と設定のページだけは元の幅に戻す（左右の余白なし）。
+         ギャラリーとトップは今の幅のまま。 */
+      #page-shiryo .wrap, #page-settei .wrap { padding-left: 0; padding-right: 0; }
 
       /* ---------- halftone bands ---------- */
       .halftone {
