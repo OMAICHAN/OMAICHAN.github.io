@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light" />
+    <link rel="icon" href="data:," />
+    <title>存在</title>
+    <style>
+      * { box-sizing: border-box; }
+      html, body { height: 100%; }
+      body {
+        margin: 0;
+        background: #ffffff;
+        color: #000000;
+        font-family: "Hiragino Mincho ProN", "Hiragino Mincho Pro", "Yu Mincho", "YuMincho", "Noto Serif JP", "MS PMincho", serif;
+        padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+      }
+      main {
+        min-height: 100dvh;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        padding: 24px;
+      }
+      .screen { display: none; text-align: center; }
+      .screen.active { display: block; }
+      .question {
+        margin: 0 0 48px;
+        font-size: clamp(1.25rem, 5.5vw, 1.75rem);
+        line-height: 1.8;
+        font-weight: 400;
+        letter-spacing: 0.04em;
+      }
+      .statement {
+        margin: 0;
+        font-size: clamp(1.25rem, 5.5vw, 1.75rem);
+        line-height: 1.8;
+        font-weight: 400;
+        letter-spacing: 0.04em;
+      }
+      .choices {
+        display: flex;
+        justify-content: center;
+        gap: 24px;
+        flex-wrap: wrap;
+      }
+      .choices button {
+        font-family: inherit;
+        font-size: 1.125rem;
+        letter-spacing: 0.12em;
+        background: #ffffff;
+        color: #000000;
+        border: 1px solid #000000;
+        border-radius: 0;
+        min-width: 120px;
+        min-height: 48px;
+        padding: 12px 32px;
+        cursor: pointer;
+        -webkit-tap-highlight-color: transparent;
+      }
+      .choices button:active { background: #000000; color: #ffffff; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <section class="screen" id="screen-q1">
+        <p class="question">唯什まいは存在しますか？</p>
+        <div class="choices">
+          <button type="button" id="q1-yes">YES</button>
+          <button type="button" id="q1-no">NO</button>
+        </div>
+      </section>
+
+      <section class="screen" id="screen-q2">
+        <p class="question">あなたはほんとうの唯什まいを見つけましたか？</p>
+        <div class="choices">
+          <button type="button" id="q2-yes">YES</button>
+          <button type="button" id="q2-no">NO</button>
+        </div>
+      </section>
+
+      <section class="screen" id="screen-q3">
+        <p class="question">あなたが見つけたものは人間ですか？</p>
+        <div class="choices">
+          <button type="button" id="q3-yes">YES</button>
+          <button type="button" id="q3-no">NO</button>
+        </div>
+      </section>
+
+      <section class="screen" id="screen-end">
+        <p class="statement">あなたは唯什まいを見つけられませんでした</p>
+      </section>
+    </main>
+
+    <script>
+      var TOP_URL = "../";
+      var PANDORA_URL = "../pandora/#p4";
+
+      var SCREENS = { "q1": "screen-q1", "q2": "screen-q2", "q3": "screen-q3", "end": "screen-end" };
+      var endTimer = null;
+
+      function currentScreen() {
+        var h = location.hash.replace(/^#\/?/, "");
+        return SCREENS[h] ? h : "q1";
+      }
+
+      function render() {
+        var name = currentScreen();
+        for (var key in SCREENS) {
+          document.getElementById(SCREENS[key]).classList.toggle("active", key === name);
+        }
+        if (endTimer !== null) {
+          clearTimeout(endTimer);
+          endTimer = null;
+        }
+        if (name === "end") {
+          endTimer = setTimeout(function () {
+            location.replace(TOP_URL);
+          }, 3000);
+        }
+      }
+
+      function go(name) {
+        location.hash = name;
+      }
+
+      document.getElementById("q1-yes").addEventListener("click", function () { location.href = TOP_URL; });
+      document.getElementById("q1-no").addEventListener("click", function () { go("q2"); });
+      document.getElementById("q2-yes").addEventListener("click", function () { location.href = TOP_URL; });
+      document.getElementById("q2-no").addEventListener("click", function () { go("q3"); });
+      document.getElementById("q3-yes").addEventListener("click", function () { go("end"); });
+      document.getElementById("q3-no").addEventListener("click", function () { location.href = PANDORA_URL; });
+
+      window.addEventListener("hashchange", render);
+      render();
+    </script>
+  </body>
+</html>

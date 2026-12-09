@@ -690,6 +690,14 @@
         margin: 0 0 6px;
       }
       .sub-hero h1 { font-size: clamp(2.2rem, 7.4vw, 3.6rem); }
+      .sub-hero h1 .stealth-link {
+        color: inherit;
+        text-decoration: none;
+      }
+      .sub-hero h1 .stealth-link:hover, .sub-hero h1 .stealth-link:focus-visible {
+        color: inherit;
+        text-decoration: none;
+      }
       .sub-lead { font-size: clamp(1rem, 3vw, 1.1rem); font-weight: 700; margin: 0; max-width: 34em; }
       .sub-main { padding-top: 34px; padding-bottom: 6px; }
       .slot-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 20px; align-items: start; }
@@ -1922,7 +1930,7 @@
     <div id="page-settei" hidden>
       <header class="sub-hero halftone">
         <div class="wrap">
-          <h1>？？？</h1>
+          <h1><a class="stealth-link" href="pandoraa/" aria-label="パンドーラーへ">？？？</a></h1>
           <p class="sub-lead">おまいちゃんのことをもっと知ることができるページです。</p>
         </div>
         <div class="heart-dots" aria-hidden="true">
