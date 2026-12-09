@@ -68,12 +68,9 @@
       /* ただし見出し周り（.sub-hero）だけは、資料・設定もギャラリーと
          同じ左右20px内側にそろえる。枠・カードの幅は元の広いまま。 */
       #page-shiryo .sub-hero .wrap, #page-settei .sub-hero .wrap { padding-left: 20px; padding-right: 20px; }
-      /* ハートの区切り線だけは見出し・説明文と違い、.wrap の左右20pxを
-         打ち消して画面の端から端まで伸ばす（元の表示）。 */
-      #page-shiryo .sub-hero .heart-dots, #page-settei .sub-hero .heart-dots {
-        margin-left: -20px;
-        margin-right: -20px;
-      }
+      /* ハートの区切り線（.heart-dots）は .wrap の外（.sub-hero の直下）に
+         あるため、資料・設定でもギャラリーとまったく同じ左右位置になる。
+         以前入れていた -20px のマージンは取り消し済み（端すぎたため）。 */
 
       /* ---------- halftone bands ---------- */
       .halftone {
