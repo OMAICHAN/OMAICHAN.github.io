@@ -16,6 +16,11 @@
         font-family: "Hiragino Mincho ProN", "Hiragino Mincho Pro", "Yu Mincho", "YuMincho", "Noto Serif JP", "MS PMincho", serif;
         padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
       }
+      body.stage-2,
+      body.stage-3 {
+        background: #000000;
+        color: #ffffff;
+      }
       main {
         min-height: 100dvh;
         display: flex;
@@ -40,6 +45,15 @@
         font-weight: 400;
         letter-spacing: 0.04em;
       }
+      .question.corrupt-1 {
+        letter-spacing: 0.06em;
+      }
+      .question.corrupt-2 {
+        letter-spacing: 0.08em;
+      }
+      .question.corrupt-3 {
+        letter-spacing: 0.1em;
+      }
       .choices {
         display: flex;
         justify-content: center;
@@ -61,12 +75,27 @@
         -webkit-tap-highlight-color: transparent;
       }
       .choices button:active { background: #000000; color: #ffffff; }
+      body.stage-2 .choices button,
+      body.stage-3 .choices button {
+        background: #000000;
+        color: #ffffff;
+        border-color: #ffffff;
+      }
+      body.stage-2 .choices button:active,
+      body.stage-3 .choices button:active {
+        background: #ffffff;
+        color: #000000;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        body { transition: none; }
+        .choices button { transition: none; }
+      }
     </style>
   </head>
-  <body>
+  <body class="stage-0">
     <main>
       <section class="screen" id="screen-q1">
-        <p class="question">唯什まいは存在しますか？</p>
+        <p class="question" id="q1-text">唯什まいは存在しますか？</p>
         <div class="choices">
           <button type="button" id="q1-yes">YES</button>
           <button type="button" id="q1-no">NO</button>
@@ -74,7 +103,7 @@
       </section>
 
       <section class="screen" id="screen-q2">
-        <p class="question">あなたはほんとうの唯什まいを見つけましたか？</p>
+        <p class="question" id="q2-text">あなたはほんとうの唯什まいを見つけましたか？</p>
         <div class="choices">
           <button type="button" id="q2-yes">YES</button>
           <button type="button" id="q2-no">NO</button>
@@ -82,7 +111,7 @@
       </section>
 
       <section class="screen" id="screen-q3">
-        <p class="question">あなたが見つけたものは人間ですか？</p>
+        <p class="question" id="q3-text">あなたが見つけたものは人間ですか？</p>
         <div class="choices">
           <button type="button" id="q3-yes">YES</button>
           <button type="button" id="q3-no">NO</button>
@@ -99,7 +128,73 @@
       var PANDORA_URL = "../pandora/#p4";
 
       var SCREENS = { "q1": "screen-q1", "q2": "screen-q2", "q3": "screen-q3", "end": "screen-end" };
+      var ORIGINALS = {
+        "q1": "唯什まいは存在しますか？",
+        "q2": "あなたはほんとうの唯什まいを見つけましたか？",
+        "q3": "あなたが見つけたものは人間ですか？"
+      };
+      var RATIOS = [0, 0.3, 0.6, 0.9];
+      // Fixed mojibake table: each original character always garbles the same way,
+      // modelled on UTF-8 bytes misread as Shift_JIS (e.g. ま -> 縺ｾ, あ -> 縺ゅ).
+      var GARBLED = {
+        "唯": "蜚ｯ", "什": "莉ｿ", "ま": "縺ｾ", "い": "縺ぃ", "は": "縺ｯ",
+        "存": "蟄ｸ", "在": "蝨ｨ", "し": "縺ゃ", "す": "縺ｽ", "か": "縺ｫ",
+        "？": "�ｼ�", "あ": "縺ゅ", "な": "縺ｪ", "た": "縺ｦ", "ほ": "縺ｻ",
+        "ん": "繧ｿ", "と": "縺ｨ", "う": "縺ｆ", "の": "縺ｮ", "を": "繧ｦ",
+        "見": "隕ｦ", "つ": "縺､", "け": "縺ｹ"
+      };
+      var errors = { "q1": 0, "q2": 0 };
       var endTimer = null;
+
+      // Deterministic order in which positions garble as the stage rises:
+      // the same positions always go first, so corruption only ever grows.
+      function garbleOrder(q, len) {
+        var seed = q === "q1" ? 11 : 47;
+        var idx = [];
+        for (var i = 0; i < len; i++) idx.push(i);
+        idx.sort(function (a, b) {
+          var ha = ((a + 1) * 2654435761 + seed * 97) % 4294967296;
+          var hb = ((b + 1) * 2654435761 + seed * 97) % 4294967296;
+          return ha - hb;
+        });
+        return idx;
+      }
+
+      function baseFlags(q, count) {
+        var text = ORIGINALS[q];
+        var flags = [];
+        for (var i = 0; i < text.length; i++) flags.push(false);
+        var n = Math.round(text.length * RATIOS[count]);
+        var order = garbleOrder(q, text.length);
+        for (var j = 0; j < n && j < order.length; j++) flags[order[j]] = true;
+        return flags;
+      }
+
+      function renderFlags(q, flags) {
+        var el = document.getElementById(q + "-text");
+        if (!el) return;
+        var text = ORIGINALS[q];
+        var out = "";
+        for (var i = 0; i < text.length; i++) {
+          var ch = text.charAt(i);
+          out += (flags[i] && GARBLED[ch]) ? GARBLED[ch] : ch;
+        }
+        el.textContent = out;
+      }
+
+      function setStage(count) {
+        document.body.classList.remove("stage-0", "stage-1", "stage-2", "stage-3");
+        document.body.classList.add("stage-" + count);
+      }
+
+      function refreshQuestion(q) {
+        var count = errors[q] || 0;
+        var el = document.getElementById(q + "-text");
+        if (!el) return;
+        el.className = "question" + (count > 0 ? " corrupt corrupt-" + count : "");
+        renderFlags(q, baseFlags(q, count));
+        setStage(count);
+      }
 
       function currentScreen() {
         var h = location.hash.replace(/^#\/?/, "");
@@ -115,6 +210,17 @@
           clearTimeout(endTimer);
           endTimer = null;
         }
+        if (name === "q1" || name === "q2") {
+          refreshQuestion(name);
+        } else {
+          // Q3 and the end screen always stay clean: white background, black text
+          var q3el = document.getElementById("q3-text");
+          if (q3el) {
+            q3el.className = "question";
+            q3el.textContent = ORIGINALS["q3"];
+          }
+          setStage(0);
+        }
         if (name === "end") {
           endTimer = setTimeout(function () {
             location.replace(TOP_URL);
@@ -126,9 +232,23 @@
         location.hash = name;
       }
 
-      document.getElementById("q1-yes").addEventListener("click", function () { location.href = TOP_URL; });
+      function wrong(q) {
+        errors[q] = (errors[q] || 0) + 1;
+        if (errors[q] >= 4) {
+          location.href = PANDORA_URL;
+          return;
+        }
+        // Re-ask the same question in place without adding a history entry,
+        // so the back button cannot rewind the mistake count.
+        if (window.history && window.history.replaceState) {
+          try { window.history.replaceState(null, "", location.href); } catch (e) {}
+        }
+        refreshQuestion(q);
+      }
+
+      document.getElementById("q1-yes").addEventListener("click", function () { wrong("q1"); });
       document.getElementById("q1-no").addEventListener("click", function () { go("q2"); });
-      document.getElementById("q2-yes").addEventListener("click", function () { location.href = TOP_URL; });
+      document.getElementById("q2-yes").addEventListener("click", function () { wrong("q2"); });
       document.getElementById("q2-no").addEventListener("click", function () { go("q3"); });
       document.getElementById("q3-yes").addEventListener("click", function () { go("end"); });
       document.getElementById("q3-no").addEventListener("click", function () { location.href = PANDORA_URL; });

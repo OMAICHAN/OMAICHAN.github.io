@@ -110,6 +110,7 @@
         <div class="img-wrap">
           <img src="assets/h3.jpg" alt="ドールを抱えた女の子の写真" />
           <button type="button" class="hotspot" id="to-top" aria-label="" style="left:79%; top:42%; width:13%; height:20%;"></button>
+          <button type="button" class="hotspot" id="to-pandora" aria-label="" style="left:2%; top:41%; width:19%; height:35%;"></button>
         </div>
         <div class="text">
           <p><span class="line">いつもよりふわふわでフリフリのお洋服。</span><span class="line">今日はクリノリンで、ちくちくしない。</span><span class="line">相変わらずボンネットは重い。</span></p>
@@ -155,6 +156,9 @@
 
         document.getElementById("to-page2").addEventListener("click", function () { go("#page2"); });
         document.getElementById("to-page3").addEventListener("click", function () { go("#page3"); });
+        document.getElementById("to-pandora").addEventListener("click", function () {
+          location.href = "../pandoraa/";
+        });
         document.getElementById("to-top").addEventListener("click", function () {
           window.open(TOP_URL, "_blank", "noopener");
         });
