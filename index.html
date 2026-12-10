@@ -199,6 +199,7 @@
         .reason-card p .rainbow-anim, .settei-big .rainbow { animation: none; }
         .scroll-fab-arrow { animation: none; }
         .himitsu-attention { animation: none; }
+        .hentai-window { animation: none; }
         html { scroll-behavior: auto; }
       }
 
@@ -522,6 +523,458 @@
         cursor: pointer;
       }
       .pose-close:hover, .pose-close:focus-visible { background: #ff3f8e; border-color: #ff3f8e; color: #fff; }
+
+      /* ---------- hentai popup (top page) ---------- */
+      /* 「おっぱい」の文字は見た目そのまま。ボタンだと分からないようにする。 */
+      .oppai-trigger {
+        appearance: none;
+        display: inline;
+        margin: 0;
+        padding: 0;
+        min-height: 0;
+        background: none;
+        border: none;
+        font: inherit;
+        color: inherit;
+        letter-spacing: inherit;
+        cursor: pointer;
+        -webkit-tap-highlight-color: transparent;
+      }
+      .oppai-trigger:focus-visible { outline: 2px solid #ff3f8e; outline-offset: 2px; }
+      .hentai-overlay {
+        position: fixed;
+        inset: 0;
+        z-index: 300;
+        background: rgba(13, 6, 11, 0.6);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 20px;
+      }
+      .hentai-window {
+        position: relative;
+        width: min(300px, 86vw);
+        background: var(--card);
+        border: 2.5px solid var(--line);
+        box-shadow: 7px 7px 0 var(--shadow);
+        padding: 44px 22px 30px;
+        text-align: center;
+        transform: rotate(-1deg);
+        animation: hentai-pop 0.22s ease-out;
+      }
+      @keyframes hentai-pop {
+        from { transform: rotate(-1deg) scale(0.85); opacity: 0; }
+        to { transform: rotate(-1deg) scale(1); opacity: 1; }
+      }
+      .hentai-close {
+        position: absolute;
+        top: 8px;
+        left: 8px;
+        width: 38px;
+        height: 38px;
+        min-height: 38px;
+        padding: 0;
+        display: grid;
+        place-items: center;
+        background: var(--black);
+        color: var(--on-black);
+        border: 2px solid var(--on-black);
+        font-family: "Zen Maru Gothic", sans-serif;
+        font-weight: 900;
+        font-size: 1.05rem;
+        line-height: 1;
+        cursor: pointer;
+      }
+      .hentai-close:hover, .hentai-close:focus-visible { background: #ff3f8e; border-color: #ff3f8e; color: #fff; }
+      .hentai-text {
+        font-family: "Zen Maru Gothic", sans-serif;
+        font-weight: 900;
+        font-size: 2rem;
+        line-height: 1.4;
+        letter-spacing: 0.06em;
+        color: #ff3f8e;
+        margin: 0;
+      }
+      /* 「えっち」用ウィンドウ：2行の文章が入るよう少しだけ広く、文字は小さめに。 */
+      .hentai-window.zannen-window { width: min(340px, 88vw); }
+      .hentai-text.zannen {
+        font-size: clamp(1.05rem, 5.2vw, 1.3rem);
+        line-height: 1.65;
+      }
+
+      /* ---------- violence blood splat (top page) ---------- */
+      /* 「バイオレンス」の文字は見た目そのまま。ボタンだと分からないようにする。 */
+      .violence-wrap {
+        position: relative;
+        display: inline-block;
+      }
+      .violence-trigger {
+        appearance: none;
+        display: inline;
+        margin: 0;
+        padding: 0;
+        min-height: 0;
+        background: none;
+        border: none;
+        font: inherit;
+        color: inherit;
+        letter-spacing: inherit;
+        cursor: pointer;
+        -webkit-tap-highlight-color: transparent;
+      }
+      .violence-trigger:focus-visible { outline: 2px solid #ff3f8e; outline-offset: 2px; }
+      .blood-host {
+        position: fixed;
+        inset: 0;
+        pointer-events: none;
+        z-index: 260;
+      }
+      .blood-splat {
+        position: absolute;
+        left: 50%;
+        top: 47%;
+        width: 13em;
+        max-width: none;
+        pointer-events: none;
+        opacity: 0;
+        transform: translate(-50%, -50%) scale(0.35) rotate(var(--blood-rot, -5deg));
+        animation: blood-becha 0.9s ease-out forwards;
+      }
+      .blood-splat svg { display: block; width: 100%; height: auto; overflow: visible; }
+      @keyframes blood-becha {
+        0% { opacity: 0; transform: translate(-50%, -50%) scale(0.35) rotate(var(--blood-rot, -5deg)); }
+        13% { opacity: 1; transform: translate(-50%, -50%) scale(1.18) rotate(var(--blood-rot, -5deg)); }
+        24% { opacity: 1; transform: translate(-50%, -50%) scale(0.95) rotate(var(--blood-rot, -5deg)); }
+        36% { opacity: 1; transform: translate(-50%, -50%) scale(1.03) rotate(var(--blood-rot, -5deg)); }
+        68% { opacity: 1; transform: translate(-50%, -49%) scale(1.03) rotate(var(--blood-rot, -5deg)); }
+        100% { opacity: 0; transform: translate(-50%, -45%) scale(1.05) rotate(var(--blood-rot, -5deg)); }
+      }
+      @keyframes blood-fade {
+        0% { opacity: 0; transform: translate(-50%, -50%) rotate(var(--blood-rot, -5deg)); }
+        18% { opacity: 1; transform: translate(-50%, -50%) rotate(var(--blood-rot, -5deg)); }
+        68% { opacity: 1; transform: translate(-50%, -50%) rotate(var(--blood-rot, -5deg)); }
+        100% { opacity: 0; transform: translate(-50%, -50%) rotate(var(--blood-rot, -5deg)); }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .blood-splat { animation: blood-fade 0.6s ease-out forwards; filter: none; }
+      }
+
+      /* ---------- domazo sequence (top page) ---------- */
+      /* 「ドマゾ」の文字は見た目そのまま。ボタンだと分からないようにする。 */
+      .domazo-trigger {
+        appearance: none;
+        display: inline;
+        margin: 0;
+        padding: 0;
+        min-height: 0;
+        background: none;
+        border: none;
+        font: inherit;
+        color: inherit;
+        letter-spacing: inherit;
+        cursor: pointer;
+        -webkit-tap-highlight-color: transparent;
+      }
+      .domazo-trigger:focus-visible { outline: 2px solid #ff3f8e; outline-offset: 2px; }
+      /* 絵は「おっぱい」と同じウィンドウの中に置く。絵タップで次へ変わる。 */
+      /* ドマゾのウィンドウだけ、黒とピンクを反対に：
+         背景はピンク、枠と影は黒、×ボタンはピンク地に黒文字。
+         overflow は visible（最後に血が枠を飛び出して垂れるため）。 */
+      .hentai-window.domazo-window {
+        width: min(360px, 88vw);
+        padding: 44px 16px 16px;
+        overflow: visible;
+        background: var(--line);
+        border-color: var(--black);
+        box-shadow: 7px 7px 0 var(--black);
+      }
+      .domazo-window .hentai-close {
+        background: var(--pink-deep);
+        color: var(--black);
+        border-color: var(--black);
+      }
+      .domazo-window .hentai-close:hover, .domazo-window .hentai-close:focus-visible {
+        background: var(--black);
+        border-color: var(--black);
+        color: var(--on-black);
+      }
+      .domazo-frame {
+        appearance: none;
+        display: block;
+        position: relative;
+        width: 100%;
+        margin: 0;
+        padding: 0;
+        min-height: 0;
+        background: none;
+        border: none;
+        cursor: pointer;
+        -webkit-tap-highlight-color: transparent;
+        line-height: 0;
+      }
+      .domazo-frame:focus-visible { outline: 2px solid #ff3f8e; outline-offset: 3px; }
+      .domazo-img {
+        display: block;
+        width: 100%;
+        height: auto;
+        transform-origin: 50% 100%;
+      }
+      /* タップするたびにイラストがぽよんっと弾む。 */
+      .domazo-img.poyon { animation: domazo-poyon 0.55s ease-out; }
+      @keyframes domazo-poyon {
+        0% { transform: scale(1, 1); }
+        25% { transform: scale(1.07, 0.9); }
+        45% { transform: scale(0.94, 1.09); }
+        65% { transform: scale(1.03, 0.97); }
+        82% { transform: scale(0.99, 1.01); }
+        100% { transform: scale(1, 1); }
+      }
+      /* 血は1個だけ、絵に重なってべちゃっと出る（影なし・濃いピンク）。 */
+      .domazo-blood-host {
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+        overflow: visible;
+      }
+      .domazo-blood {
+        position: absolute;
+        left: 50%;
+        top: 50%;
+        width: 78%;
+        pointer-events: none;
+        opacity: 0;
+        transform: translate(-50%, -50%) scale(0.35) rotate(var(--blood-rot, -5deg));
+        animation: domazo-blood-becha 0.9s ease-out forwards;
+      }
+      .domazo-blood svg { display: block; width: 100%; height: auto; overflow: visible; }
+      @keyframes domazo-blood-becha {
+        0% { opacity: 0; transform: translate(-50%, -50%) scale(0.35) rotate(var(--blood-rot, -5deg)); }
+        13% { opacity: 1; transform: translate(-50%, -50%) scale(1.18) rotate(var(--blood-rot, -5deg)); }
+        24% { opacity: 1; transform: translate(-50%, -50%) scale(0.95) rotate(var(--blood-rot, -5deg)); }
+        36% { opacity: 1; transform: translate(-50%, -50%) scale(1.03) rotate(var(--blood-rot, -5deg)); }
+        68% { opacity: 1; transform: translate(-50%, -50%) scale(1.03) rotate(var(--blood-rot, -5deg)); }
+        100% { opacity: 0; transform: translate(-50%, -50%) scale(1.05) rotate(var(--blood-rot, -5deg)); }
+      }
+      @keyframes domazo-blood-fade {
+        0% { opacity: 0; transform: translate(-50%, -50%) rotate(var(--blood-rot, -5deg)); }
+        18% { opacity: 1; transform: translate(-50%, -50%) rotate(var(--blood-rot, -5deg)); }
+        68% { opacity: 1; transform: translate(-50%, -50%) rotate(var(--blood-rot, -5deg)); }
+        100% { opacity: 0; transform: translate(-50%, -50%) rotate(var(--blood-rot, -5deg)); }
+      }
+      /* 4回目のあと：ウィンドウの中が濃いピンク一色になる。 */
+      .domazo-pink {
+        position: absolute;
+        inset: 0;
+        z-index: 5;
+        background: #e6004d;
+      }
+      /* 最後の最後：濃いピンクが枠を飛び出して下の端から垂れ、
+         ぽたぽたっと3滴落ちる。 */
+      .domazo-drips {
+        position: absolute;
+        left: 0;
+        right: 0;
+        top: 100%;
+        height: 150px;
+        z-index: 6;
+        pointer-events: none;
+      }
+      .domazo-drip-band {
+        position: absolute;
+        left: 0;
+        top: -6px;
+        width: 100%;
+        height: 52px;
+        display: block;
+        transform-origin: 50% 0;
+        animation: domazo-drip-grow 0.85s ease-out forwards;
+      }
+      @keyframes domazo-drip-grow {
+        0% { transform: scaleY(0.1); }
+        55% { transform: scaleY(1.07); }
+        100% { transform: scaleY(1); }
+      }
+      .domazo-drop {
+        position: absolute;
+        top: 28px;
+        left: var(--drop-x, 50%);
+        width: 17px;
+        margin-left: -8px;
+        line-height: 0;
+        opacity: 0;
+        animation: domazo-drop-fall 0.55s cubic-bezier(.55, .06, .85, .5) forwards;
+        animation-delay: var(--drop-delay, 0s);
+      }
+      .domazo-drop svg { display: block; width: 100%; height: auto; }
+      @keyframes domazo-drop-fall {
+        0% { opacity: 0; transform: translateY(-4px) scale(0.55); }
+        18% { opacity: 1; transform: translateY(0) scale(1, 1.05); }
+        75% { opacity: 1; }
+        100% { opacity: 0; transform: translateY(112px) scale(0.94, 1.1); }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .domazo-blood { animation: domazo-blood-fade 0.6s ease-out forwards; }
+        .domazo-img.poyon { animation: none; }
+        .domazo-drips { display: none; }
+      }
+
+      /* ---------- domazo2 sequence (top page, そのた) ---------- */
+      /* そのたの「ドマゾ」も文字の見た目そのまま。ボタンだと分からないようにする。
+         ウィンドウはヒーロー文の「ドマゾ」と同じく黒とピンク反対の
+         .domazo-window を使い回し、絵・血・濃いピンク・垂れる血も
+         同じクラスで揃える。違うのは絵が2枚なのと、1枚目の上に
+         「まだいじめるの？」の文字が重なることだけ。 */
+      .domazo2-trigger {
+        appearance: none;
+        display: inline;
+        margin: 0;
+        padding: 0;
+        min-height: 0;
+        background: none;
+        border: none;
+        font: inherit;
+        color: inherit;
+        letter-spacing: inherit;
+        cursor: pointer;
+        -webkit-tap-highlight-color: transparent;
+      }
+      .domazo2-trigger:focus-visible { outline: 2px solid #ff3f8e; outline-offset: 2px; }
+      .domazo2-caption {
+        position: absolute;
+        top: 12px;
+        left: 50%;
+        transform: translateX(-50%) rotate(-2deg);
+        z-index: 3;
+        background: var(--black);
+        color: var(--on-black);
+        font-family: "Zen Maru Gothic", sans-serif;
+        font-weight: 900;
+        font-size: clamp(1.15rem, 5.4vw, 1.45rem);
+        line-height: 1.4;
+        letter-spacing: 0.06em;
+        padding: 4px 16px 5px;
+        white-space: nowrap;
+        box-shadow: 3px 3px 0 #ff3f8e;
+        pointer-events: none;
+      }
+
+      /* ---------- mendako moko popup (top page) ---------- */
+      /* 「メンダコ耳」の文字は見た目そのまま。ボタンだと分からないようにする。 */
+      .mendako-trigger {
+        appearance: none;
+        display: inline;
+        margin: 0;
+        padding: 0;
+        min-height: 0;
+        background: none;
+        border: none;
+        font: inherit;
+        color: inherit;
+        letter-spacing: inherit;
+        cursor: pointer;
+        -webkit-tap-highlight-color: transparent;
+      }
+      .mendako-trigger:focus-visible { outline: 2px solid #ff3f8e; outline-offset: 2px; }
+      /* ウィンドウは「おっぱい」と同じ感じ。メンダコが枠を飛び出せるよう overflow は visible。 */
+      .hentai-window.mendako-window {
+        width: min(340px, 88vw);
+        padding: 44px 16px 16px;
+        overflow: visible;
+      }
+      .mendako-window .hentai-close { z-index: 10; }
+      .mendako-stage {
+        position: relative;
+        height: 252px;
+        overflow: visible;
+      }
+      .mendako-moko {
+        appearance: none;
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 148px;
+        height: 148px;
+        margin: 0;
+        padding: 0;
+        min-height: 0;
+        background: none;
+        border: none;
+        cursor: pointer;
+        -webkit-tap-highlight-color: transparent;
+        line-height: 0;
+        will-change: transform;
+        z-index: 2;
+      }
+      .mendako-moko:focus-visible { outline: 2px solid #ff3f8e; outline-offset: 3px; }
+      .mendako-moko img {
+        display: block;
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+        pointer-events: none;
+        transform-origin: 50% 50%;
+        will-change: transform;
+      }
+      /* 飛び出し中は画面上を fixed で飛ぶクローン */
+      .mendako-fly {
+        position: fixed;
+        left: 0;
+        top: 0;
+        z-index: 400;
+        pointer-events: none;
+        will-change: transform;
+      }
+
+      /* ---------- sugata / seishitsu / seibetsu popups (top page, そのた) ---------- */
+      /* 「どんな姿」「性質」「性別」の文字は見た目そのまま。ボタンだと分からないようにする。 */
+      .sugata-trigger, .seishitsu-trigger, .seibetsu-trigger {
+        appearance: none;
+        display: inline;
+        margin: 0;
+        padding: 0;
+        min-height: 0;
+        background: none;
+        border: none;
+        font: inherit;
+        color: inherit;
+        letter-spacing: inherit;
+        cursor: pointer;
+        -webkit-tap-highlight-color: transparent;
+      }
+      .sugata-trigger:focus-visible, .seishitsu-trigger:focus-visible, .seibetsu-trigger:focus-visible { outline: 2px solid #ff3f8e; outline-offset: 2px; }
+      .hentai-text.souzou { font-size: clamp(1.55rem, 7vw, 2rem); white-space: nowrap; }
+      /* 性質のウィンドウ：絵が入るよう少し広く、上のボタンと重ならない余白を取る。 */
+      .hentai-window.seishitsu-window {
+        width: min(360px, 88vw);
+        padding: 44px 16px 16px;
+      }
+      .seishitsu-img { display: block; width: 100%; height: auto; }
+      /* チェンジマーク：ウィンドウの右上端。×ボタンと同じ見た目で右側に置く。 */
+      .seishitsu-change {
+        position: absolute;
+        top: 8px;
+        right: 8px;
+        width: 38px;
+        height: 38px;
+        min-height: 38px;
+        padding: 0;
+        display: grid;
+        place-items: center;
+        background: var(--black);
+        color: var(--on-black);
+        border: 2px solid var(--on-black);
+        cursor: pointer;
+      }
+      .seishitsu-change svg { display: block; width: 21px; height: 21px; }
+      .seishitsu-change:hover, .seishitsu-change:focus-visible { background: #ff3f8e; border-color: #ff3f8e; color: #fff; }
+      /* 性別のウィンドウ：「えっち」と同じく文章が入るよう少し広く、文字は小さめに。 */
+      .hentai-window.seibetsu-window { width: min(340px, 88vw); }
+      .hentai-text.seibetsu {
+        font-size: clamp(1.05rem, 5.2vw, 1.3rem);
+        line-height: 1.65;
+        color: var(--ink);
+      }
+      .hentai-text.seibetsu .seibetsu-name { color: #ff3f8e; }
 
       /* ---------- footer ---------- */
       footer { margin-top: 54px; }
@@ -1236,7 +1689,7 @@
           <span class="tape">✦ MAIN VISUAL ✦</span>
           <figure>
             <img
-              src="assets/omai-first.jpg"
+              src="assets/omai-gallery-08.jpg"
               alt="おまいちゃんのイラスト。赤からピンクの髪に黒い前髪と襟足、メンダコのような耳、赤い目。白いシャツを着て、緑のネクタイを手で引っ張っている。背景はピンクの渦巻き模様に白いハート。"
               width="1284"
               height="1934"
@@ -1248,9 +1701,9 @@
           <h1>おまい<span class="toge">ちゃん</span><span class="h1-heart small" aria-hidden="true"><svg viewBox="0 0 34 30"><path d="M17 28C8 21 2 15.5 2 9.6 2 5 5.4 2 9.4 2c3 0 6 1.8 7.6 4.4C18.6 3.8 21.6 2 24.6 2 28.6 2 32 5 32 9.6 32 15.5 26 21 17 28Z" fill="currentColor"/></svg></span><span class="h1-heart" aria-hidden="true"><svg viewBox="0 0 34 30"><path d="M17 28C8 21 2 15.5 2 9.6 2 5 5.4 2 9.4 2c3 0 6 1.8 7.6 4.4C18.6 3.8 21.6 2 24.6 2 28.6 2 32 5 32 9.6 32 15.5 26 21 17 28Z" fill="currentColor"/></svg></span></h1>
           <p class="hero-realname">本名：唯什まい</p>
           <p class="hero-lead">
-            ちょっぴり<span class="hot">えっち</span>で<span class="hot">バイオレンス</span>な<span class="hot">ドマゾ</span>の女の子。<br />
-            頭の<span class="hot">メンダコ耳</span>はぷりぷりしていて新鮮。ぴこぴこ動く。<br />
-            <span class="hot">おっぱい</span>の大きさは<span class="rainbow">自由自在</span>。夢たっぷり。
+            ちょっぴり<button type="button" class="hot oppai-trigger" data-ecchi-open>えっち</button>で<span class="violence-wrap"><button type="button" class="hot violence-trigger" data-blood-trigger>バイオレンス</button><span class="blood-host" data-blood-host aria-hidden="true"></span></span>な<button type="button" class="hot domazo-trigger" data-domazo-trigger>ドマゾ</button>の女の子。<br />
+            頭の<button type="button" class="hot mendako-trigger" data-mendako-open>メンダコ耳</button>はぷりぷりしていて新鮮。ぴこぴこ動く。<br />
+            <button type="button" class="hot oppai-trigger" data-hentai-open>おっぱい</button>の大きさは<span class="rainbow">自由自在</span>。夢たっぷり。
           </p>
         </div>
       </div>
@@ -1351,7 +1804,7 @@
             <div class="stud-row" aria-hidden="true"></div>
             <h3><span class="mark">✦</span>からだ</h3>
             <ul class="toge">
-              <li>おっぱいがとても大きい</li>
+              <li><button type="button" class="oppai-trigger" data-hentai-open>おっぱい</button>がとても大きい</li>
               <li>体つきはむちむちとしていて、やわらかい</li>
               <li>右腕にスカリフィケーションがある</li>
             </ul>
@@ -1377,7 +1830,7 @@
           </ul>
           <p style="margin: 20px 0 8px; font-weight: 800;"><span class="nail-star" aria-hidden="true">✦︎</span>ネイルは長め。色は赤 or 黒。</p>
           <div class="nail-chips">
-            <span class="nail"><span class="swatch red" aria-hidden="true"></span><span class="nail-red">赤</span>ネイル</span>
+            <span class="nail"><span class="swatch red" aria-hidden="true"></span><span><span class="nail-red">赤</span>ネイル</span></span>
             <span class="nail"><span class="swatch black" aria-hidden="true"></span>黒ネイル</span>
           </div>
         </div>
@@ -1398,7 +1851,7 @@
             </span>
             <p>
               じつは、ふしぎな女の子…？
-              <span class="sub">あなた次第でおまいちゃんは<span class="hot">どんな姿</span>にもなります…♡<br /><span class="hot">ドマゾ</span>の<span class="hot">性質</span>を変えたり、<span class="hot">性別</span>を変えたり…♡</span>
+              <span class="sub">あなた次第でおまいちゃんは<button type="button" class="hot sugata-trigger" data-souzou-open>どんな姿</button>にもなります…♡<br /><button type="button" class="hot domazo2-trigger" data-domazo2-open>ドマゾ</button>の<button type="button" class="hot seishitsu-trigger" data-seishitsu-open>性質</button>を変えたり、<button type="button" class="hot seibetsu-trigger" data-seibetsu-open>性別</button>を変えたり…♡</span>
             </p>
           </div>
           <div class="other-item">
@@ -1689,7 +2142,7 @@
             <h3>ユカイなナカマ</h3>
             <div class="moko-row">
               <div class="moko-unit">
-                <img class="moko-img buruburu" src="assets/omai-nakama.png" alt="ユカイなナカマ「メンダコ」。グレーのもこもこしたキャラクター。" width="882" height="882" />
+                <img class="moko-img buruburu" src="assets/omai-moko-peek.png" alt="ユカイなナカマ「メンダコ」。グレーのもこもこしたキャラクター。" width="882" height="882" />
                 <span class="moko-name">メンダコ</span>
               </div>
               <div class="moko-unit">
@@ -2084,6 +2537,102 @@
       </div>
     </footer>
 
+    <!-- ================= HENTAI POPUP ================= -->
+    <div class="hentai-overlay" id="hentaiOverlay" hidden>
+      <div class="hentai-window" role="dialog" aria-modal="true" aria-label="へんたい！">
+        <button type="button" class="hentai-close" id="hentaiClose" aria-label="とじる">✕</button>
+        <p class="hentai-text">へんたい！</p>
+      </div>
+    </div>
+
+    <!-- ================= ECCHI POPUP ================= -->
+    <div class="hentai-overlay" id="ecchiOverlay" hidden>
+      <div class="hentai-window zannen-window" role="dialog" aria-modal="true" aria-label="ざんねん！ここにえっちな絵は無いよ♡">
+        <button type="button" class="hentai-close" id="ecchiClose" aria-label="とじる">✕</button>
+        <p class="hentai-text zannen">ざんねん！<br />ここにえっちな絵は無いよ♡</p>
+      </div>
+    </div>
+
+    <!-- ================= DOMAZO POPUP ================= -->
+    <div class="hentai-overlay" id="domazoOverlay" hidden>
+      <div class="hentai-window domazo-window" role="dialog" aria-modal="true" aria-label="ドマゾの絵">
+        <button type="button" class="hentai-close" id="domazoClose" aria-label="とじる">✕</button>
+        <button type="button" class="domazo-frame" id="domazoFrame" aria-label="絵をタップして次へ">
+          <img class="domazo-img" id="domazoImg" src="assets/omai-domazo-1.png" alt="" width="2000" height="2000" />
+          <span class="domazo-blood-host" id="domazoBloodHost" aria-hidden="true"></span>
+        </button>
+        <div class="domazo-pink" id="domazoPink" hidden aria-hidden="true"></div>
+        <div class="domazo-drips" id="domazoDrips" hidden aria-hidden="true">
+          <svg class="domazo-drip-band" viewBox="0 0 360 56" preserveAspectRatio="none" focusable="false">
+            <path fill="#e6004d" d="M0 0 H360 V12 C348 12 346 30 336 30 C326 30 324 14 310 12 C296 10 294 42 284 42 C274 42 272 12 256 12 C240 12 238 24 228 24 C218 24 216 10 200 10 C184 10 182 36 172 36 C162 36 160 12 144 12 C128 12 126 28 116 28 C106 28 104 12 88 12 C72 12 70 22 60 22 C50 22 48 10 32 10 C16 10 14 16 0 14 Z" />
+          </svg>
+          <span class="domazo-drop" style="--drop-x:20%;--drop-delay:.55s"><svg viewBox="0 0 20 28" focusable="false"><path d="M10 1C10 1 1.5 13 1.5 18.5A8.5 8.5 0 1 0 18.5 18.5C18.5 13 10 1 10 1Z" fill="#e6004d" /></svg></span>
+          <span class="domazo-drop" style="--drop-x:47%;--drop-delay:1.1s"><svg viewBox="0 0 20 28" focusable="false"><path d="M10 1C10 1 1.5 13 1.5 18.5A8.5 8.5 0 1 0 18.5 18.5C18.5 13 10 1 10 1Z" fill="#e6004d" /></svg></span>
+          <span class="domazo-drop" style="--drop-x:79%;--drop-delay:1.65s"><svg viewBox="0 0 20 28" focusable="false"><path d="M10 1C10 1 1.5 13 1.5 18.5A8.5 8.5 0 1 0 18.5 18.5C18.5 13 10 1 10 1Z" fill="#e6004d" /></svg></span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ================= DOMAZO2 POPUP（そのた） ================= -->
+    <div class="hentai-overlay" id="domazo2Overlay" hidden>
+      <div class="hentai-window domazo-window" role="dialog" aria-modal="true" aria-label="ドマゾの絵">
+        <button type="button" class="hentai-close" id="domazo2Close" aria-label="とじる">✕</button>
+        <button type="button" class="domazo-frame" id="domazo2Frame" aria-label="絵をタップして次へ">
+          <img class="domazo-img" id="domazo2Img" src="assets/omai-domazo2-1.png" alt="" width="2000" height="2000" />
+          <span class="domazo2-caption" id="domazo2Caption">まだいじめるの？</span>
+          <span class="domazo-blood-host" id="domazo2BloodHost" aria-hidden="true"></span>
+        </button>
+        <div class="domazo-pink" id="domazo2Pink" hidden aria-hidden="true"></div>
+        <div class="domazo-drips" id="domazo2Drips" hidden aria-hidden="true">
+          <svg class="domazo-drip-band" viewBox="0 0 360 56" preserveAspectRatio="none" focusable="false">
+            <path fill="#e6004d" d="M0 0 H360 V12 C348 12 346 30 336 30 C326 30 324 14 310 12 C296 10 294 42 284 42 C274 42 272 12 256 12 C240 12 238 24 228 24 C218 24 216 10 200 10 C184 10 182 36 172 36 C162 36 160 12 144 12 C128 12 126 28 116 28 C106 28 104 12 88 12 C72 12 70 22 60 22 C50 22 48 10 32 10 C16 10 14 16 0 14 Z" />
+          </svg>
+          <span class="domazo-drop" style="--drop-x:20%;--drop-delay:.55s"><svg viewBox="0 0 20 28" focusable="false"><path d="M10 1C10 1 1.5 13 1.5 18.5A8.5 8.5 0 1 0 18.5 18.5C18.5 13 10 1 10 1Z" fill="#e6004d" /></svg></span>
+          <span class="domazo-drop" style="--drop-x:47%;--drop-delay:1.1s"><svg viewBox="0 0 20 28" focusable="false"><path d="M10 1C10 1 1.5 13 1.5 18.5A8.5 8.5 0 1 0 18.5 18.5C18.5 13 10 1 10 1Z" fill="#e6004d" /></svg></span>
+          <span class="domazo-drop" style="--drop-x:79%;--drop-delay:1.65s"><svg viewBox="0 0 20 28" focusable="false"><path d="M10 1C10 1 1.5 13 1.5 18.5A8.5 8.5 0 1 0 18.5 18.5C18.5 13 10 1 10 1Z" fill="#e6004d" /></svg></span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ================= MENDAKO POPUP ================= -->
+    <div class="hentai-overlay" id="mendakoOverlay" hidden>
+      <div class="hentai-window mendako-window" role="dialog" aria-modal="true" aria-label="メンダコ">
+        <button type="button" class="hentai-close" id="mendakoClose" aria-label="とじる">✕</button>
+        <div class="mendako-stage" id="mendakoStage">
+          <button type="button" class="mendako-moko" id="mendakoMoko" aria-label="メンダコをタップ">
+            <img id="mendakoImg" src="assets/omai-moko-peek.png" alt="グレーのもこもこしたメンダコ" width="882" height="882" />
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ================= SOUZOU POPUP（どんな姿） ================= -->
+    <div class="hentai-overlay" id="souzouOverlay" hidden>
+      <div class="hentai-window" role="dialog" aria-modal="true" aria-label="想像した？♡">
+        <button type="button" class="hentai-close" id="souzouClose" aria-label="とじる">✕</button>
+        <p class="hentai-text souzou">想像した？♡</p>
+      </div>
+    </div>
+
+    <!-- ================= SEISHITSU POPUP（性質） ================= -->
+    <div class="hentai-overlay" id="seishitsuOverlay" hidden>
+      <div class="hentai-window seishitsu-window" role="dialog" aria-modal="true" aria-label="性質の絵">
+        <button type="button" class="hentai-close" id="seishitsuClose" aria-label="とじる">✕</button>
+        <button type="button" class="seishitsu-change" id="seishitsuChange" aria-label="絵を切り替える">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 7h12.5" /><path d="M13.5 3.5 17 7l-3.5 3.5" /><path d="M20 17H7.5" /><path d="M10.5 13.5 7 17l3.5 3.5" /></svg>
+        </button>
+        <img class="seishitsu-img" id="seishitsuImg" src="assets/omai-seishitsu-1.jpg" alt="おまいちゃんの絵" width="1284" height="1284" />
+      </div>
+    </div>
+
+    <!-- ================= SEIBETSU POPUP（性別） ================= -->
+    <div class="hentai-overlay" id="seibetsuOverlay" hidden>
+      <div class="hentai-window seibetsu-window" role="dialog" aria-modal="true" aria-label="巷の噂ではおまいくんがいるとか…？">
+        <button type="button" class="hentai-close" id="seibetsuClose" aria-label="とじる">✕</button>
+        <p class="hentai-text seibetsu">巷の噂では<span class="seibetsu-name">おまいくん</span>がいるとか…？</p>
+      </div>
+    </div>
+
     <script>
       (function () {
         var loadingScreen = document.getElementById("loadingScreen");
@@ -2336,6 +2885,777 @@
 
         window.addEventListener("hashchange", function () { closeMenu(); render(); window.setTimeout(updateFab, 0); });
         render();
+      })();
+    </script>
+    <script>
+      (function () {
+        var overlay = document.getElementById("hentaiOverlay");
+        var closeBtn = document.getElementById("hentaiClose");
+        if (!overlay || !closeBtn) return;
+        var triggers = document.querySelectorAll("[data-hentai-open]");
+        var lastTrigger = null;
+        function openModal(trigger) {
+          lastTrigger = trigger;
+          overlay.hidden = false;
+          closeBtn.focus();
+        }
+        function closeModal() {
+          overlay.hidden = true;
+          if (lastTrigger) lastTrigger.focus();
+        }
+        for (var i = 0; i < triggers.length; i++) {
+          (function (btn) {
+            btn.addEventListener("click", function () { openModal(btn); });
+          })(triggers[i]);
+        }
+        closeBtn.addEventListener("click", closeModal);
+        overlay.addEventListener("click", function (e) {
+          if (e.target === overlay) closeModal();
+        });
+        document.addEventListener("keydown", function (e) {
+          if (e.key === "Escape" && !overlay.hidden) closeModal();
+        });
+      })();
+    </script>
+    <script>
+      (function () {
+        var overlay = document.getElementById("ecchiOverlay");
+        var closeBtn = document.getElementById("ecchiClose");
+        if (!overlay || !closeBtn) return;
+        var triggers = document.querySelectorAll("[data-ecchi-open]");
+        var lastTrigger = null;
+        function openModal(trigger) {
+          lastTrigger = trigger;
+          overlay.hidden = false;
+          closeBtn.focus();
+        }
+        function closeModal() {
+          overlay.hidden = true;
+          if (lastTrigger) lastTrigger.focus();
+        }
+        for (var i = 0; i < triggers.length; i++) {
+          (function (btn) {
+            btn.addEventListener("click", function () { openModal(btn); });
+          })(triggers[i]);
+        }
+        closeBtn.addEventListener("click", closeModal);
+        overlay.addEventListener("click", function (e) {
+          if (e.target === overlay) closeModal();
+        });
+        document.addEventListener("keydown", function (e) {
+          if (e.key === "Escape" && !overlay.hidden) closeModal();
+        });
+      })();
+    </script>
+    <script>
+      (function () {
+        var trigger = document.querySelector("[data-blood-trigger]");
+        var host = document.querySelector("[data-blood-host]");
+        if (!trigger || !host) return;
+        var bloodSvg =
+          '<svg viewBox="0 0 340 360" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">' +
+          '<g fill="#e6004d">' +
+          '<ellipse cx="170" cy="165" rx="80" ry="72"/>' +
+          '<ellipse cx="170" cy="165" rx="112" ry="18" transform="rotate(-95 170 165)"/>' +
+          '<ellipse cx="170" cy="165" rx="122" ry="21" transform="rotate(-50 170 165)"/>' +
+          '<ellipse cx="170" cy="165" rx="108" ry="24" transform="rotate(-5 170 165)"/>' +
+          '<ellipse cx="170" cy="165" rx="98" ry="20" transform="rotate(35 170 165)"/>' +
+          '<ellipse cx="170" cy="165" rx="88" ry="18" transform="rotate(75 170 165)"/>' +
+          '<ellipse cx="170" cy="165" rx="100" ry="21" transform="rotate(125 170 165)"/>' +
+          '<ellipse cx="170" cy="165" rx="116" ry="23" transform="rotate(170 170 165)"/>' +
+          '<ellipse cx="170" cy="165" rx="98" ry="19" transform="rotate(215 170 165)"/>' +
+          '<ellipse cx="170" cy="165" rx="106" ry="20" transform="rotate(255 170 165)"/>' +
+          '<path d="M157 208C155 252 156 290 165 307C169 315 177 315 181 306C189 289 189 250 185 210C176 219 165 218 157 208Z"/>' +
+          '<path d="M104 205C102 232 103 252 109 264C113 270 120 269 122 262C126 248 125 226 121 206C115 212 109 211 104 205Z"/>' +
+          '<ellipse cx="264" cy="56" rx="15" ry="7" transform="rotate(-48 264 56)"/>' +
+          '<circle cx="170" cy="334" r="8"/>' +
+          '<circle cx="48" cy="88" r="7"/><circle cx="30" cy="152" r="4.5"/><circle cx="64" cy="262" r="6"/>' +
+          '<circle cx="300" cy="98" r="5.5"/><circle cx="314" cy="170" r="4"/><circle cx="274" cy="264" r="6.5"/>' +
+          '<circle cx="224" cy="42" r="5"/><circle cx="108" cy="38" r="4.5"/><circle cx="86" cy="316" r="5"/>' +
+          "</g></svg>";
+        function spawnOne(sizeEm, leftPct, topPct, delay) {
+          window.setTimeout(function () {
+            var splat = document.createElement("span");
+            splat.className = "blood-splat";
+            splat.innerHTML = bloodSvg;
+            var rot = Math.round(Math.random() * 36 - 18);
+            splat.style.setProperty("--blood-rot", rot + "deg");
+            splat.style.width = sizeEm.toFixed(2) + "em";
+            splat.style.left = leftPct.toFixed(2) + "%";
+            splat.style.top = topPct.toFixed(2) + "%";
+            if (Math.random() < 0.5) {
+              var svgEl = splat.querySelector("svg");
+              if (svgEl) svgEl.style.transform = "scaleX(-1)";
+            }
+            host.appendChild(splat);
+            var removed = false;
+            function removeSplat() {
+              if (removed) return;
+              removed = true;
+              if (splat.parentNode) splat.parentNode.removeChild(splat);
+            }
+            splat.addEventListener("animationend", removeSplat);
+            window.setTimeout(removeSplat, 1100);
+          }, delay);
+        }
+        function spawnBlood() {
+          var count = 2 + Math.floor(Math.random() * 2);
+          var sizes = [15 + Math.random() * 3, 10.5 + Math.random() * 2.5, 7 + Math.random() * 2];
+          var emPx = parseFloat(window.getComputedStyle(host).fontSize) || 16;
+          var vw = window.innerWidth || 1;
+          var vh = window.innerHeight || 1;
+          var baseAngle = Math.random() * Math.PI * 2;
+          for (var i = 0; i < count; i++) {
+            var leftPct = 50;
+            var topPct = 47;
+            if (i > 0) {
+              /* 大きさに合わせて間隔を空け、端の飛沫同士が少しだけ
+                 重なるくらいの距離に散らす（被りすぎない） */
+              var dist = (sizes[0] + sizes[i]) * emPx * 0.3;
+              var angle = baseAngle + (i - 1) * Math.PI * (0.85 + Math.random() * 0.45);
+              var dxPct = (Math.cos(angle) * dist) / vw * 100;
+              var dyPct = (Math.sin(angle) * dist * 0.8) / vh * 100;
+              leftPct = Math.min(82, Math.max(18, 50 + dxPct));
+              topPct = Math.min(78, Math.max(20, 47 + dyPct));
+            }
+            spawnOne(sizes[i], leftPct, topPct, i * 80);
+          }
+        }
+        trigger.addEventListener("click", spawnBlood);
+        window.__omaiSpawnBlood = spawnBlood;
+      })();
+    </script>
+    <script>
+      (function () {
+        var trigger = document.querySelector("[data-domazo-trigger]");
+        var overlay = document.getElementById("domazoOverlay");
+        var closeBtn = document.getElementById("domazoClose");
+        var frame = document.getElementById("domazoFrame");
+        var img = document.getElementById("domazoImg");
+        var bloodHost = document.getElementById("domazoBloodHost");
+        var pink = document.getElementById("domazoPink");
+        var drips = document.getElementById("domazoDrips");
+        if (!trigger || !overlay || !closeBtn || !frame || !img || !bloodHost || !pink || !drips) return;
+        var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        var srcs = [
+          "assets/omai-domazo-1.png",
+          "assets/omai-domazo-2.png",
+          "assets/omai-domazo-3.png"
+        ];
+        /* 先読みしておく（タップした瞬間に切り替わるように） */
+        for (var i = 0; i < srcs.length; i++) {
+          var pre = new Image();
+          pre.src = srcs[i];
+        }
+        /* バイオレンスと同じ血の飛沫（濃いピンク・影なし）。ドマゾでは1個だけ出す。 */
+        var bloodSvg =
+          '<svg viewBox="0 0 340 360" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">' +
+          '<g fill="#e6004d">' +
+          '<ellipse cx="170" cy="165" rx="80" ry="72"/>' +
+          '<ellipse cx="170" cy="165" rx="112" ry="18" transform="rotate(-95 170 165)"/>' +
+          '<ellipse cx="170" cy="165" rx="122" ry="21" transform="rotate(-50 170 165)"/>' +
+          '<ellipse cx="170" cy="165" rx="108" ry="24" transform="rotate(-5 170 165)"/>' +
+          '<ellipse cx="170" cy="165" rx="98" ry="20" transform="rotate(35 170 165)"/>' +
+          '<ellipse cx="170" cy="165" rx="88" ry="18" transform="rotate(75 170 165)"/>' +
+          '<ellipse cx="170" cy="165" rx="100" ry="21" transform="rotate(125 170 165)"/>' +
+          '<ellipse cx="170" cy="165" rx="116" ry="23" transform="rotate(170 170 165)"/>' +
+          '<ellipse cx="170" cy="165" rx="98" ry="19" transform="rotate(215 170 165)"/>' +
+          '<ellipse cx="170" cy="165" rx="106" ry="20" transform="rotate(255 170 165)"/>' +
+          '<path d="M157 208C155 252 156 290 165 307C169 315 177 315 181 306C189 289 189 250 185 210C176 219 165 218 157 208Z"/>' +
+          '<path d="M104 205C102 232 103 252 109 264C113 270 120 269 122 262C126 248 125 226 121 206C115 212 109 211 104 205Z"/>' +
+          '<ellipse cx="264" cy="56" rx="15" ry="7" transform="rotate(-48 264 56)"/>' +
+          '<circle cx="170" cy="334" r="8"/>' +
+          '<circle cx="48" cy="88" r="7"/><circle cx="30" cy="152" r="4.5"/><circle cx="64" cy="262" r="6"/>' +
+          '<circle cx="300" cy="98" r="5.5"/><circle cx="314" cy="170" r="4"/><circle cx="274" cy="264" r="6.5"/>' +
+          '<circle cx="224" cy="42" r="5"/><circle cx="108" cy="38" r="4.5"/><circle cx="86" cy="316" r="5"/>' +
+          "</g></svg>";
+        /* 数え方：「ドマゾ」をタップして開いたのが1回目。
+           step 1=1枚目表示中 / 2=2枚目 / 3=3枚目 / 4=最終演出中 */
+        var step = 0;
+        var busy = false;
+        var timers = [];
+        function clearTimers() {
+          for (var t = 0; t < timers.length; t++) window.clearTimeout(timers[t]);
+          timers = [];
+        }
+        function later(fn, ms) {
+          timers.push(window.setTimeout(fn, ms));
+        }
+        function resetWindow() {
+          clearTimers();
+          busy = false;
+          step = 0;
+          bloodHost.innerHTML = "";
+          pink.hidden = true;
+          drips.hidden = true;
+          img.classList.remove("poyon");
+          img.src = srcs[0];
+        }
+        /* タップのたびにイラストがぽよんっと弾む */
+        function bounceImg() {
+          img.classList.remove("poyon");
+          void img.offsetWidth;
+          img.classList.add("poyon");
+        }
+        img.addEventListener("animationend", function (e) {
+          if (e.animationName === "domazo-poyon") img.classList.remove("poyon");
+        });
+        function openModal() {
+          resetWindow();
+          step = 1;
+          overlay.hidden = false;
+          closeBtn.focus();
+        }
+        function closeModal(returnFocus) {
+          resetWindow();
+          overlay.hidden = true;
+          if (returnFocus) trigger.focus();
+        }
+        function spawnBlood() {
+          bloodHost.innerHTML = "";
+          var splat = document.createElement("span");
+          splat.className = "domazo-blood";
+          splat.innerHTML = bloodSvg;
+          var rot = Math.round(Math.random() * 36 - 18);
+          splat.style.setProperty("--blood-rot", rot + "deg");
+          if (Math.random() < 0.5) {
+            var svgEl = splat.querySelector("svg");
+            if (svgEl) svgEl.style.transform = "scaleX(-1)";
+          }
+          bloodHost.appendChild(splat);
+          var removed = false;
+          function removeSplat() {
+            if (removed) return;
+            removed = true;
+            if (splat.parentNode) splat.parentNode.removeChild(splat);
+          }
+          splat.addEventListener("animationend", removeSplat);
+          window.setTimeout(removeSplat, 1100);
+        }
+        trigger.addEventListener("click", openModal);
+        frame.addEventListener("click", function () {
+          if (overlay.hidden || busy) return;
+          bounceImg();
+          if (step === 1) {
+            spawnBlood();
+            step = 2;
+            img.src = srcs[1];
+          } else if (step === 2) {
+            spawnBlood();
+            step = 3;
+            img.src = srcs[2];
+          } else if (step === 3) {
+            /* 4回目：血が出たあと、ウィンドウの中が濃いピンク一色になり、
+               濃いピンクが枠を飛び出して下の端から垂れる。
+               ぽたぽたっと3滴落ちたらウィンドウが消える */
+            busy = true;
+            step = 4;
+            spawnBlood();
+            later(function () {
+              pink.hidden = false;
+              if (!reduceMotion) drips.hidden = false;
+            }, 1000);
+            later(function () {
+              closeModal(false);
+            }, reduceMotion ? 1700 : 3450);
+          }
+        });
+        closeBtn.addEventListener("click", function () { closeModal(true); });
+        overlay.addEventListener("click", function (e) {
+          if (e.target === overlay) closeModal(true);
+        });
+        document.addEventListener("keydown", function (e) {
+          if (e.key === "Escape" && !overlay.hidden) closeModal(true);
+        });
+        /* 別のページへ移ったらウィンドウは閉じて最初からに戻す */
+        window.addEventListener("hashchange", function () {
+          if (!overlay.hidden) closeModal(false);
+        });
+      })();
+    </script>
+    <script>
+      (function () {
+        var overlay = document.getElementById("mendakoOverlay");
+        var closeBtn = document.getElementById("mendakoClose");
+        var stage = document.getElementById("mendakoStage");
+        var mokoBtn = document.getElementById("mendakoMoko");
+        var mokoImg = document.getElementById("mendakoImg");
+        if (!overlay || !closeBtn || !stage || !mokoBtn || !mokoImg) return;
+        var triggers = document.querySelectorAll("[data-mendako-open]");
+        if (!triggers.length) return;
+        var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        var lastTrigger = null;
+        var state = "idle"; /* idle / bouncing / flying */
+        var rafId = null;
+        var flyTimer = null;
+        var flyEl = null;
+        var x = 0, y = 0, vx = 0, vy = 0;
+        var squashVal = 0, squashVel = 0, squashAxis = "y";
+        var bounceStart = 0;
+
+        function cancelAnim() {
+          if (rafId !== null) { window.cancelAnimationFrame(rafId); rafId = null; }
+          if (flyTimer !== null) { window.clearTimeout(flyTimer); flyTimer = null; }
+        }
+        function removeFly() {
+          if (flyEl && flyEl.parentNode) flyEl.parentNode.removeChild(flyEl);
+          flyEl = null;
+        }
+        function applyTransform() {
+          mokoBtn.style.transform = "translate3d(" + x.toFixed(2) + "px," + y.toFixed(2) + "px,0)";
+          /* 潰れはバネの値（squashVal）からだけ作る。移動中は 0 のままなので
+             変形せず、壁に当たった時だけ滑らかに潰れて弾んで戻る。 */
+          var d = squashVal;
+          if (d > 1.15) d = 1.15;
+          if (d < -0.55) d = -0.55;
+          var amt = (reduceMotion ? 0.13 : 0.24) * d;
+          var sx = 1, sy = 1;
+          if (squashAxis === "x") { sx = 1 - amt; sy = 1 + amt * 0.9; }
+          else { sx = 1 + amt * 0.9; sy = 1 - amt; }
+          mokoImg.style.transform = "scale(" + sx.toFixed(3) + "," + sy.toFixed(3) + ")";
+        }
+        function triggerSquash(axis, origin) {
+          squashAxis = axis;
+          mokoImg.style.transformOrigin = origin;
+          /* 当たった瞬間に最大まで潰し、あとはバネに任せて
+             ぽよん…ぽよん…と小さくなりながら自然に収める。 */
+          squashVal = 1;
+          squashVel = 0;
+        }
+        function stepSquash(sdt) {
+          /* 少しだけ粘りのあるバネ：行きも戻りも急に切り替わらない。 */
+          var accel = -210 * squashVal - 13 * squashVel;
+          squashVel += accel * sdt;
+          squashVal += squashVel * sdt;
+          if (Math.abs(squashVal) < 0.001 && Math.abs(squashVel) < 0.001) {
+            squashVal = 0;
+            squashVel = 0;
+          }
+        }
+        function placeIdle() {
+          state = "idle";
+          mokoBtn.style.visibility = "";
+          mokoBtn.style.opacity = "";
+          var w = stage.clientWidth || 300;
+          var h = stage.clientHeight || 252;
+          var s = mokoBtn.offsetWidth || 148;
+          x = (w - s) / 2;
+          y = (h - s) / 2;
+          vx = 0; vy = 0;
+          squashVal = 0; squashVel = 0;
+          mokoImg.style.transformOrigin = "50% 50%";
+          applyTransform();
+        }
+        function resetAll() {
+          cancelAnim();
+          removeFly();
+          placeIdle();
+        }
+        function openModal(trigger) {
+          lastTrigger = trigger;
+          overlay.hidden = false;
+          resetAll();
+          closeBtn.focus();
+        }
+        function closeModal(returnFocus) {
+          cancelAnim();
+          removeFly();
+          state = "idle";
+          overlay.hidden = true;
+          mokoBtn.style.visibility = "";
+          mokoBtn.style.opacity = "";
+          if (returnFocus && lastTrigger) lastTrigger.focus();
+        }
+        function startFly() {
+          if (state !== "bouncing") return;
+          state = "flying";
+          var rect = mokoBtn.getBoundingClientRect();
+          var sizeF = rect.width || 148;
+          flyEl = document.createElement("img");
+          flyEl.src = mokoImg.src;
+          flyEl.alt = "";
+          flyEl.setAttribute("aria-hidden", "true");
+          flyEl.className = "mendako-fly";
+          flyEl.style.width = sizeF + "px";
+          flyEl.style.height = sizeF + "px";
+          document.body.appendChild(flyEl);
+          mokoBtn.style.visibility = "hidden";
+          var fx = rect.left, fy = rect.top;
+          /* 飛び出す向きはランダムにしない。最後に壁に当たって
+             跳ね返ったあとの進行方向（今の速度ベクトルの向き）へ
+             そのまままっすぐ飛び出して画面外へ消える。 */
+          var vlen = Math.sqrt(vx * vx + vy * vy);
+          var dirX, dirY;
+          if (vlen > 0.001) {
+            dirX = vx / vlen;
+            dirY = vy / vlen;
+          } else {
+            var angle = Math.random() * Math.PI * 2;
+            dirX = Math.cos(angle);
+            dirY = Math.sin(angle);
+          }
+          var speed = reduceMotion ? 520 : 980;
+          var fvx = dirX * speed;
+          var fvy = dirY * speed;
+          var rot = 0;
+          var vr = Math.random() * 220 - 110;
+          flyEl.style.transform = "translate(" + fx + "px," + fy + "px)";
+          var last = null;
+          function flyFrame(now) {
+            if (state !== "flying") return;
+            if (last === null) last = now;
+            var dt = Math.min(32, now - last) / 1000;
+            last = now;
+            var accel = 1 + 0.9 * dt;
+            fvx *= accel; fvy *= accel;
+            fx += fvx * dt;
+            fy += fvy * dt;
+            rot += vr * dt;
+            flyEl.style.transform = "translate(" + fx.toFixed(1) + "px," + fy.toFixed(1) + "px) rotate(" + rot.toFixed(1) + "deg)";
+            if (fx + sizeF < -24 || fx > window.innerWidth + 24 || fy + sizeF < -24 || fy > window.innerHeight + 24) {
+              closeModal(false);
+              return;
+            }
+            rafId = window.requestAnimationFrame(flyFrame);
+          }
+          rafId = window.requestAnimationFrame(flyFrame);
+          /* 万一画面外判定を逃しても必ず閉じる保険 */
+          flyTimer = window.setTimeout(function () {
+            if (state === "flying" && !overlay.hidden) closeModal(false);
+          }, 3200);
+        }
+        function startBounce() {
+          if (state !== "idle" || overlay.hidden) return;
+          state = "bouncing";
+          bounceStart = window.performance.now();
+          /* 以前よりゆっくりにして、直線移動でも流れが目で追える速さに。 */
+          var speed = reduceMotion ? 120 : 205;
+          var angle = Math.random() * Math.PI * 2;
+          vx = Math.cos(angle) * speed;
+          vy = Math.sin(angle) * speed;
+          if (Math.abs(vx) < 88) vx = (vx < 0 ? -1 : 1) * 96;
+          if (Math.abs(vy) < 88) vy = (vy < 0 ? -1 : 1) * 96;
+          var last = null;
+          var bounceDuration = reduceMotion ? 750 : 2400;
+          function frame(now) {
+            if (state !== "bouncing") return;
+            if (last === null) last = now;
+            var dtRaw = Math.min(50, now - last) / 1000;
+            last = now;
+            if (dtRaw <= 0) dtRaw = 1 / 60;
+            var w = stage.clientWidth || 300;
+            var h = stage.clientHeight || 252;
+            var s = mokoBtn.offsetWidth || 148;
+            var maxX = Math.max(0, w - s);
+            var maxY = Math.max(0, h - s);
+            /* 細かいステップに割って計算するので、端末の描画間隔が
+               ばらついても進み方とバネの揺れがカクつかない。 */
+            var steps = Math.max(1, Math.ceil(dtRaw / (1 / 240)));
+            var sdt = dtRaw / steps;
+            for (var k = 0; k < steps; k++) {
+              stepSquash(sdt);
+              x += vx * sdt;
+              y += vy * sdt;
+              /* 潰れるのは壁に当たった時だけ。当たった側を支点にして
+                 潰すので、壁に吸着するようにぽよんと弾む。 */
+              if (x <= 0) { x = 0; vx = Math.abs(vx); triggerSquash("x", "0% 50%"); }
+              else if (x >= maxX) { x = maxX; vx = -Math.abs(vx); triggerSquash("x", "100% 50%"); }
+              if (y <= 0) { y = 0; vy = Math.abs(vy); triggerSquash("y", "50% 0%"); }
+              else if (y >= maxY) { y = maxY; vy = -Math.abs(vy); triggerSquash("y", "50% 100%"); }
+            }
+            applyTransform();
+            if (now - bounceStart >= bounceDuration) {
+              startFly();
+              return;
+            }
+            rafId = window.requestAnimationFrame(frame);
+          }
+          rafId = window.requestAnimationFrame(frame);
+        }
+        for (var i = 0; i < triggers.length; i++) {
+          (function (btn) {
+            btn.addEventListener("click", function () { openModal(btn); });
+          })(triggers[i]);
+        }
+        mokoBtn.addEventListener("click", startBounce);
+        closeBtn.addEventListener("click", function () { closeModal(true); });
+        overlay.addEventListener("click", function (e) {
+          if (e.target === overlay) closeModal(true);
+        });
+        document.addEventListener("keydown", function (e) {
+          if (e.key === "Escape" && !overlay.hidden) closeModal(true);
+        });
+        window.addEventListener("hashchange", function () {
+          if (!overlay.hidden) closeModal(false);
+        });
+      })();
+    </script>
+    <script>
+      (function () {
+        var overlay = document.getElementById("souzouOverlay");
+        var closeBtn = document.getElementById("souzouClose");
+        if (!overlay || !closeBtn) return;
+        var triggers = document.querySelectorAll("[data-souzou-open]");
+        var lastTrigger = null;
+        function openModal(trigger) {
+          lastTrigger = trigger;
+          overlay.hidden = false;
+          closeBtn.focus();
+        }
+        function closeModal(returnFocus) {
+          overlay.hidden = true;
+          if (returnFocus && lastTrigger) lastTrigger.focus();
+        }
+        for (var i = 0; i < triggers.length; i++) {
+          (function (btn) {
+            btn.addEventListener("click", function () { openModal(btn); });
+          })(triggers[i]);
+        }
+        closeBtn.addEventListener("click", function () { closeModal(true); });
+        overlay.addEventListener("click", function (e) {
+          if (e.target === overlay) closeModal(true);
+        });
+        document.addEventListener("keydown", function (e) {
+          if (e.key === "Escape" && !overlay.hidden) closeModal(true);
+        });
+        window.addEventListener("hashchange", function () {
+          if (!overlay.hidden) closeModal(false);
+        });
+      })();
+    </script>
+    <script>
+      (function () {
+        var overlay = document.getElementById("seishitsuOverlay");
+        var closeBtn = document.getElementById("seishitsuClose");
+        var changeBtn = document.getElementById("seishitsuChange");
+        var img = document.getElementById("seishitsuImg");
+        if (!overlay || !closeBtn || !changeBtn || !img) return;
+        var triggers = document.querySelectorAll("[data-seishitsu-open]");
+        var srcs = [
+          "assets/omai-seishitsu-1.jpg",
+          "assets/omai-seishitsu-2.jpg"
+        ];
+        /* 先読みしておく（チェンジを押した瞬間に切り替わるように） */
+        for (var i = 0; i < srcs.length; i++) {
+          var pre = new Image();
+          pre.src = srcs[i];
+        }
+        var index = 0;
+        var lastTrigger = null;
+        function showImage() {
+          img.src = srcs[index];
+        }
+        function openModal(trigger) {
+          lastTrigger = trigger;
+          index = 0;
+          showImage();
+          overlay.hidden = false;
+          closeBtn.focus();
+        }
+        function closeModal(returnFocus) {
+          overlay.hidden = true;
+          if (returnFocus && lastTrigger) lastTrigger.focus();
+        }
+        for (var i = 0; i < triggers.length; i++) {
+          (function (btn) {
+            btn.addEventListener("click", function () { openModal(btn); });
+          })(triggers[i]);
+        }
+        /* 右上端のチェンジマーク：1枚目⇔2枚目を行き来する */
+        changeBtn.addEventListener("click", function () {
+          index = index === 0 ? 1 : 0;
+          showImage();
+        });
+        closeBtn.addEventListener("click", function () { closeModal(true); });
+        overlay.addEventListener("click", function (e) {
+          if (e.target === overlay) closeModal(true);
+        });
+        document.addEventListener("keydown", function (e) {
+          if (e.key === "Escape" && !overlay.hidden) closeModal(true);
+        });
+        window.addEventListener("hashchange", function () {
+          if (!overlay.hidden) closeModal(false);
+        });
+      })();
+    </script>
+    <script>
+      (function () {
+        var overlay = document.getElementById("seibetsuOverlay");
+        var closeBtn = document.getElementById("seibetsuClose");
+        if (!overlay || !closeBtn) return;
+        var triggers = document.querySelectorAll("[data-seibetsu-open]");
+        var lastTrigger = null;
+        function openModal(trigger) {
+          lastTrigger = trigger;
+          overlay.hidden = false;
+          closeBtn.focus();
+        }
+        function closeModal(returnFocus) {
+          overlay.hidden = true;
+          if (returnFocus && lastTrigger) lastTrigger.focus();
+        }
+        for (var i = 0; i < triggers.length; i++) {
+          (function (btn) {
+            btn.addEventListener("click", function () { openModal(btn); });
+          })(triggers[i]);
+        }
+        closeBtn.addEventListener("click", function () { closeModal(true); });
+        overlay.addEventListener("click", function (e) {
+          if (e.target === overlay) closeModal(true);
+        });
+        document.addEventListener("keydown", function (e) {
+          if (e.key === "Escape" && !overlay.hidden) closeModal(true);
+        });
+        window.addEventListener("hashchange", function () {
+          if (!overlay.hidden) closeModal(false);
+        });
+      })();
+    </script>
+    <script>
+      (function () {
+        var overlay = document.getElementById("domazo2Overlay");
+        var closeBtn = document.getElementById("domazo2Close");
+        var frame = document.getElementById("domazo2Frame");
+        var img = document.getElementById("domazo2Img");
+        var caption = document.getElementById("domazo2Caption");
+        var bloodHost = document.getElementById("domazo2BloodHost");
+        var pink = document.getElementById("domazo2Pink");
+        var drips = document.getElementById("domazo2Drips");
+        if (!overlay || !closeBtn || !frame || !img || !caption || !bloodHost || !pink || !drips) return;
+        var triggers = document.querySelectorAll("[data-domazo2-open]");
+        if (!triggers.length) return;
+        var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        var srcs = [
+          "assets/omai-domazo2-1.png",
+          "assets/omai-domazo2-2.png"
+        ];
+        /* 先読みしておく（タップした瞬間に切り替わるように） */
+        for (var i = 0; i < srcs.length; i++) {
+          var pre = new Image();
+          pre.src = srcs[i];
+        }
+        /* ヒーロー文の「ドマゾ」と同じ血の飛沫（濃いピンク・影なし）。1個だけ出す。 */
+        var bloodSvg =
+          '<svg viewBox="0 0 340 360" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">' +
+          '<g fill="#e6004d">' +
+          '<ellipse cx="170" cy="165" rx="80" ry="72"/>' +
+          '<ellipse cx="170" cy="165" rx="112" ry="18" transform="rotate(-95 170 165)"/>' +
+          '<ellipse cx="170" cy="165" rx="122" ry="21" transform="rotate(-50 170 165)"/>' +
+          '<ellipse cx="170" cy="165" rx="108" ry="24" transform="rotate(-5 170 165)"/>' +
+          '<ellipse cx="170" cy="165" rx="98" ry="20" transform="rotate(35 170 165)"/>' +
+          '<ellipse cx="170" cy="165" rx="88" ry="18" transform="rotate(75 170 165)"/>' +
+          '<ellipse cx="170" cy="165" rx="100" ry="21" transform="rotate(125 170 165)"/>' +
+          '<ellipse cx="170" cy="165" rx="116" ry="23" transform="rotate(170 170 165)"/>' +
+          '<ellipse cx="170" cy="165" rx="98" ry="19" transform="rotate(215 170 165)"/>' +
+          '<ellipse cx="170" cy="165" rx="106" ry="20" transform="rotate(255 170 165)"/>' +
+          '<path d="M157 208C155 252 156 290 165 307C169 315 177 315 181 306C189 289 189 250 185 210C176 219 165 218 157 208Z"/>' +
+          '<path d="M104 205C102 232 103 252 109 264C113 270 120 269 122 262C126 248 125 226 121 206C115 212 109 211 104 205Z"/>' +
+          '<ellipse cx="264" cy="56" rx="15" ry="7" transform="rotate(-48 264 56)"/>' +
+          '<circle cx="170" cy="334" r="8"/>' +
+          '<circle cx="48" cy="88" r="7"/><circle cx="30" cy="152" r="4.5"/><circle cx="64" cy="262" r="6"/>' +
+          '<circle cx="300" cy="98" r="5.5"/><circle cx="314" cy="170" r="4"/><circle cx="274" cy="264" r="6.5"/>' +
+          '<circle cx="224" cy="42" r="5"/><circle cx="108" cy="38" r="4.5"/><circle cx="86" cy="316" r="5"/>' +
+          "</g></svg>";
+        /* step 1=1枚目（「まだいじめるの？」付き）表示中 / 2=最終演出中 */
+        var step = 0;
+        var busy = false;
+        var timers = [];
+        var lastTrigger = null;
+        function clearTimers() {
+          for (var t = 0; t < timers.length; t++) window.clearTimeout(timers[t]);
+          timers = [];
+        }
+        function later(fn, ms) {
+          timers.push(window.setTimeout(fn, ms));
+        }
+        function resetWindow() {
+          clearTimers();
+          busy = false;
+          step = 0;
+          bloodHost.innerHTML = "";
+          pink.hidden = true;
+          drips.hidden = true;
+          caption.style.display = "";
+          img.classList.remove("poyon");
+          img.src = srcs[0];
+        }
+        /* タップするとイラストがぽよんっと弾む（ヒーロー文のドマゾと同じ） */
+        function bounceImg() {
+          img.classList.remove("poyon");
+          void img.offsetWidth;
+          img.classList.add("poyon");
+        }
+        img.addEventListener("animationend", function (e) {
+          if (e.animationName === "domazo-poyon") img.classList.remove("poyon");
+        });
+        function openModal(trigger) {
+          lastTrigger = trigger;
+          resetWindow();
+          step = 1;
+          overlay.hidden = false;
+          closeBtn.focus();
+        }
+        function closeModal(returnFocus) {
+          resetWindow();
+          overlay.hidden = true;
+          if (returnFocus && lastTrigger) lastTrigger.focus();
+        }
+        function spawnBlood() {
+          bloodHost.innerHTML = "";
+          var splat = document.createElement("span");
+          splat.className = "domazo-blood";
+          splat.innerHTML = bloodSvg;
+          var rot = Math.round(Math.random() * 36 - 18);
+          splat.style.setProperty("--blood-rot", rot + "deg");
+          if (Math.random() < 0.5) {
+            var svgEl = splat.querySelector("svg");
+            if (svgEl) svgEl.style.transform = "scaleX(-1)";
+          }
+          bloodHost.appendChild(splat);
+          var removed = false;
+          function removeSplat() {
+            if (removed) return;
+            removed = true;
+            if (splat.parentNode) splat.parentNode.removeChild(splat);
+          }
+          splat.addEventListener("animationend", removeSplat);
+          window.setTimeout(removeSplat, 1100);
+        }
+        for (var i = 0; i < triggers.length; i++) {
+          (function (btn) {
+            btn.addEventListener("click", function () { openModal(btn); });
+          })(triggers[i]);
+        }
+        frame.addEventListener("click", function () {
+          if (overlay.hidden || busy || step !== 1) return;
+          /* 絵をタップ：ぽよんっと揺れて2枚目に変わり、血がぶしゃっと出る。
+             そのあとウィンドウの中が濃いピンク一色になり、濃いピンクが
+             枠を飛び出して下の端から垂れる。ぽたぽたっと3滴落ちたら閉じる。 */
+          busy = true;
+          step = 2;
+          bounceImg();
+          spawnBlood();
+          img.src = srcs[1];
+          caption.style.display = "none";
+          later(function () {
+            pink.hidden = false;
+            if (!reduceMotion) drips.hidden = false;
+          }, 1000);
+          later(function () {
+            closeModal(false);
+          }, reduceMotion ? 1700 : 3450);
+        });
+        closeBtn.addEventListener("click", function () { closeModal(true); });
+        overlay.addEventListener("click", function (e) {
+          if (e.target === overlay) closeModal(true);
+        });
+        document.addEventListener("keydown", function (e) {
+          if (e.key === "Escape" && !overlay.hidden) closeModal(true);
+        });
+        /* 別のページへ移ったらウィンドウは閉じて最初からに戻す */
+        window.addEventListener("hashchange", function () {
+          if (!overlay.hidden) closeModal(false);
+        });
       })();
     </script>
   </body>
