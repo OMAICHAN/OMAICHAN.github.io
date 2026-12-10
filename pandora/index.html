@@ -241,5 +241,24 @@
         }
       })();
     </script>
+  <script>
+      (function () {
+        var SITE = 'pandora', TOTAL = 5;
+        function pid() { var m = location.hash.match(/^#p([1-5])$/); return m ? m[1] : '1'; }
+        function mark() {
+          try {
+            var p = pid();
+            if (!p) return;
+            var k = 'omai-pages-' + SITE;
+            var a = JSON.parse(localStorage.getItem(k) || '[]');
+            if (a.indexOf(p) < 0) { a.push(p); localStorage.setItem(k, JSON.stringify(a)); }
+            if (a.length >= TOTAL) localStorage.setItem('omai-read-' + SITE, '1');
+          } catch (e) {}
+        }
+        mark();
+        setTimeout(mark, 600);
+        window.addEventListener('hashchange', mark);
+      })();
+    </script>
   </body>
 </html>

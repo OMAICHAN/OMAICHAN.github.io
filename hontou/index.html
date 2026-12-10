@@ -187,5 +187,24 @@
         show();
       })();
     </script>
+  <script>
+      (function () {
+        var SITE = 'hontou', TOTAL = 3;
+        function pid() { var h = location.hash; return h === '#page2' ? '2' : h === '#page3' ? '3' : '1'; }
+        function mark() {
+          try {
+            var p = pid();
+            if (!p) return;
+            var k = 'omai-pages-' + SITE;
+            var a = JSON.parse(localStorage.getItem(k) || '[]');
+            if (a.indexOf(p) < 0) { a.push(p); localStorage.setItem(k, JSON.stringify(a)); }
+            if (a.length >= TOTAL) localStorage.setItem('omai-read-' + SITE, '1');
+          } catch (e) {}
+        }
+        mark();
+        setTimeout(mark, 600);
+        window.addEventListener('hashchange', mark);
+      })();
+    </script>
   </body>
 </html>

@@ -42,6 +42,13 @@
         letter-spacing: 0.04em;
       }
 
+      .gate-read-status {
+        margin: -24px 0 40px;
+        font-size: 0.95rem;
+        line-height: 2;
+        letter-spacing: 0.04em;
+      }
+
       .gate-buttons {
         display: flex;
         gap: 24px;
@@ -171,6 +178,7 @@
       「パンドーラー」<br />
       「まいの7日間」<br />
       を読んだ方のみお進み下さい。</p>
+      <p class="gate-read-status" id="gate-read-status"></p>
       <div class="gate-buttons">
         <button class="gate-btn" id="gate-yes" type="button">YES</button>
         <button class="gate-btn" id="gate-no" type="button">NO</button>
@@ -284,6 +292,43 @@
               step = 0;
             }
           });
+        }
+      })();
+    </script>
+  <script>
+      (function () {
+        var SITE = 'tanjoubi', TOTAL = 1;
+        function pid() { return location.hash === '#main' ? '1' : null; }
+        function mark() {
+          try {
+            var p = pid();
+            if (!p) return;
+            var k = 'omai-pages-' + SITE;
+            var a = JSON.parse(localStorage.getItem(k) || '[]');
+            if (a.indexOf(p) < 0) { a.push(p); localStorage.setItem(k, JSON.stringify(a)); }
+            if (a.length >= TOTAL) localStorage.setItem('omai-read-' + SITE, '1');
+          } catch (e) {}
+        }
+        mark();
+        setTimeout(mark, 600);
+        window.addEventListener('hashchange', mark);
+      })();
+    </script>
+  <script>
+      (function () {
+        var ITEMS = [['nopandora','404 Not Found（存在しません）'],['pandora','箱庭のパンドラ'],['hontou','ほんとうのこと'],['pandoraa','パンドーラー'],['maino7','まいの7日間']];
+        var unread = [];
+        for (var i = 0; i < ITEMS.length; i++) {
+          var read = false;
+          try { read = localStorage.getItem('omai-read-' + ITEMS[i][0]) === '1'; } catch (e) {}
+          if (!read) unread.push(ITEMS[i][1]);
+        }
+        var el = document.getElementById('gate-read-status');
+        if (!el) return;
+        if (unread.length === 0) {
+          el.textContent = 'あなたは全て読みました。お進み下さい。';
+        } else {
+          el.innerHTML = '未読<br>' + unread.map(function (t) { return '「' + t + '」'; }).join('<br>');
         }
       })();
     </script>
