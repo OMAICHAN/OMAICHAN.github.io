@@ -95,7 +95,26 @@
       .hero-photo figure {
         margin: 0;
         transform: rotate(-1.6deg);
+        position: relative;
       }
+      /* メインビジュアルの胸のあたりの見えないタップ判定。
+         見た目には何も表示しない。 */
+      .hero-chest-tap {
+        appearance: none;
+        position: absolute;
+        left: 39%;
+        top: 70%;
+        width: 35%;
+        height: 24%;
+        margin: 0;
+        padding: 0;
+        min-height: 0;
+        background: transparent;
+        border: none;
+        cursor: pointer;
+        -webkit-tap-highlight-color: transparent;
+      }
+      .hero-chest-tap:focus-visible { outline: 2px solid #ff3f8e; outline-offset: 2px; }
       .hero-photo img {
         display: block;
         width: 100%;
@@ -148,6 +167,17 @@
         margin: 0 0 22px;
       }
       .hero-realname ruby rt { font-size: 0.52em; font-weight: 700; letter-spacing: 0.08em; }
+      /* 「本名：唯什まい」はボタンだが、見た目は今まで通りリンクらしくしない。 */
+      button.hero-realname {
+        appearance: none;
+        border: none;
+        font-family: inherit;
+        line-height: inherit;
+        text-align: center;
+        cursor: pointer;
+        -webkit-tap-highlight-color: transparent;
+      }
+      button.hero-realname:focus-visible { outline: 2px solid #ff3f8e; outline-offset: 3px; }
       .hero-lead {
         font-size: clamp(1rem, 3vw, 1.13rem);
         font-weight: 700;
@@ -200,6 +230,7 @@
         .scroll-fab-arrow { animation: none; }
         .himitsu-attention { animation: none; }
         .hentai-window { animation: none; }
+        .hentai-window.sagashite-window.is-glitching, .hentai-window.sagashite-window.is-glitching .sagashite-text { animation: none; }
         html { scroll-behavior: auto; }
       }
 
@@ -398,7 +429,6 @@
         box-shadow: 7px 7px 0 var(--shadow);
         padding: 22px 24px;
       }
-      .hidden-hint { color: var(--bg); font-size: 0.95rem; line-height: 1.75; margin: 15px 0 -41.6px; text-align: center; }
       .other-item .icon {
         flex: none;
         width: 46px; height: 46px;
@@ -976,6 +1006,73 @@
         color: var(--ink);
       }
       .hentai-text.seibetsu .seibetsu-name { color: #ff3f8e; }
+      /* メインビジュアルのタップ用ウィンドウ：「おっぱい」と同じ感じで、
+         文章が入るよう少し広く、文字は小さめに。 */
+      .hentai-window.saitei-window { width: min(340px, 88vw); }
+      .hentai-text.saitei {
+        font-size: clamp(1.05rem, 5.2vw, 1.3rem);
+        line-height: 1.65;
+      }
+      /* 「本名：唯什まい」タップ用ウィンドウ：「探して」がタイピングで
+         ウィンドウいっぱいに埋まる。中身の高さは固定で、溢れたら
+         スクリプト側で埋まったと判定する。埋まったらウィンドウ全体が
+         グリッチしてから消える（.is-glitching）。 */
+      .hentai-window.sagashite-window {
+        width: min(360px, 88vw);
+        padding: 44px 12px 12px;
+      }
+      .sagashite-body { height: 132px; overflow: hidden; }
+      .sagashite-text {
+        color: #ff3f8e;
+        font-family: "Zen Maru Gothic", sans-serif;
+        font-weight: 900;
+        font-size: 1.15rem;
+        line-height: 1.5;
+        letter-spacing: 0.02em;
+        margin: 0;
+        word-break: break-all;
+        text-align: left;
+      }
+      /* 埋まったあとのグリッチ：横ずれ・スライス・色ずれ・反転・ちらつきを
+         コマ送りで重ね、最後は潰れて透明になって消える。 */
+      .hentai-window.sagashite-window.is-glitching {
+        animation: sagashite-glitch 0.72s steps(1, end) both;
+      }
+      .hentai-window.sagashite-window.is-glitching .sagashite-text {
+        animation: sagashite-text-glitch 0.12s steps(2, end) infinite;
+      }
+      @keyframes sagashite-glitch {
+        0%   { transform: rotate(-1deg) translate(0, 0); clip-path: inset(0 0 0 0); filter: none; opacity: 1; }
+        12%  { transform: rotate(-1deg) translate(-7px, 2px) skewX(-4deg); clip-path: inset(8% 0 55% 0); filter: hue-rotate(90deg) saturate(3); opacity: 1; }
+        24%  { transform: rotate(-1deg) translate(6px, -3px); clip-path: inset(52% 0 12% 0); filter: invert(0.85); opacity: 1; }
+        36%  { transform: rotate(-2deg) translate(-4px, 0) scaleX(1.06); clip-path: inset(28% 0 38% 0); filter: hue-rotate(-70deg) contrast(1.6); opacity: 1; }
+        48%  { transform: rotate(0deg) translate(9px, 3px) skewX(5deg); clip-path: inset(65% 0 4% 0); filter: invert(0.3) saturate(2.4); opacity: 0.9; }
+        60%  { transform: rotate(-1deg) translate(-9px, -2px); clip-path: inset(15% 0 62% 0); filter: hue-rotate(140deg); opacity: 0.8; }
+        72%  { transform: rotate(-1deg) translate(4px, 1px) scaleY(0.94); clip-path: inset(40% 0 30% 0); filter: contrast(2) brightness(1.4); opacity: 0.6; }
+        84%  { transform: rotate(-1deg) translate(-3px, 0); clip-path: inset(80% 0 2% 0); filter: invert(0.6); opacity: 0.4; }
+        100% { transform: rotate(-1deg) translate(0, 6px) scale(0.96); clip-path: inset(50% 0 50% 0); filter: none; opacity: 0; }
+      }
+      @keyframes sagashite-text-glitch {
+        0%   { text-shadow: 2px 0 #00e5ff, -2px 0 #ff004c; }
+        50%  { text-shadow: -3px 0 #00e5ff, 3px 0 #ff004c; }
+        100% { text-shadow: 1px 0 #00e5ff, -1px 0 #ff004c; }
+      }
+
+      /* ---------- hidden hint (top page) ---------- */
+      /* 背景色と同色にして同化させる。選択した時だけ
+         グローバルの ::selection（ピンク地に白文字）で読める。 */
+      .hidden-hint {
+        color: var(--bg);
+        text-align: center;
+        /* 文字サイズはそのまま。枠の下からトゲトゲまでの空白全体が
+           文字を入れる前と同じ高さになるよう、上15px＋文字の高さ
+           （0.95rem×1.75＝26.6px）ぶんを下の負マージンで打ち消し、
+           隠し文字が元の余白の中に収まるようにする。 */
+        margin: 15px 0 -41.6px;
+        font-weight: 700;
+        font-size: 0.95rem;
+        line-height: 1.75;
+      }
 
       /* ---------- footer ---------- */
       footer { margin-top: 54px; }
@@ -1695,12 +1792,13 @@
               width="1284"
               height="1934"
             />
+            <button type="button" class="hero-chest-tap" data-saitei-open aria-label="おまいちゃんの胸"></button>
           </figure>
         </div>
         <div class="hero-text">
           <p class="hero-name-en">ORIGINAL CHARACTER</p>
           <h1>おまい<span class="toge">ちゃん</span><span class="h1-heart small" aria-hidden="true"><svg viewBox="0 0 34 30"><path d="M17 28C8 21 2 15.5 2 9.6 2 5 5.4 2 9.4 2c3 0 6 1.8 7.6 4.4C18.6 3.8 21.6 2 24.6 2 28.6 2 32 5 32 9.6 32 15.5 26 21 17 28Z" fill="currentColor"/></svg></span><span class="h1-heart" aria-hidden="true"><svg viewBox="0 0 34 30"><path d="M17 28C8 21 2 15.5 2 9.6 2 5 5.4 2 9.4 2c3 0 6 1.8 7.6 4.4C18.6 3.8 21.6 2 24.6 2 28.6 2 32 5 32 9.6 32 15.5 26 21 17 28Z" fill="currentColor"/></svg></span></h1>
-          <p class="hero-realname">本名：唯什まい</p>
+          <button type="button" class="hero-realname" data-sagashite-open>本名：唯什まい</button>
           <p class="hero-lead">
             ちょっぴり<button type="button" class="hot oppai-trigger" data-ecchi-open>えっち</button>で<span class="violence-wrap"><button type="button" class="hot violence-trigger" data-blood-trigger>バイオレンス</button><span class="blood-host" data-blood-host aria-hidden="true"></span></span>な<button type="button" class="hot domazo-trigger" data-domazo-trigger>ドマゾ</button>の女の子。<br />
             頭の<button type="button" class="hot mendako-trigger" data-mendako-open>メンダコ耳</button>はぷりぷりしていて新鮮。ぴこぴこ動く。<br />
@@ -2635,6 +2733,24 @@
       </div>
     </div>
 
+    <!-- ================= SAITEI POPUP（メインビジュアルの胸タップ） ================= -->
+    <div class="hentai-overlay" id="saiteiOverlay" hidden>
+      <div class="hentai-window saitei-window" role="dialog" aria-modal="true" aria-label="女の子の身体を勝手に触るなんてサイテー！">
+        <button type="button" class="hentai-close" id="saiteiClose" aria-label="とじる">✕</button>
+        <p class="hentai-text saitei">女の子の身体を勝手に触るなんてサイテー！</p>
+      </div>
+    </div>
+
+    <!-- ================= SAGASHITE POPUP（本名タップ） ================= -->
+    <div class="hentai-overlay" id="sagashiteOverlay" hidden>
+      <div class="hentai-window sagashite-window" id="sagashiteWindow" role="dialog" aria-modal="true" aria-label="探して">
+        <button type="button" class="hentai-close" id="sagashiteClose" aria-label="とじる">✕</button>
+        <div class="sagashite-body" id="sagashiteBody">
+          <p class="sagashite-text" id="sagashiteText"></p>
+        </div>
+      </div>
+    </div>
+
     <script>
       (function () {
         var loadingScreen = document.getElementById("loadingScreen");
@@ -3515,6 +3631,39 @@
     </script>
     <script>
       (function () {
+        var overlay = document.getElementById("saiteiOverlay");
+        var closeBtn = document.getElementById("saiteiClose");
+        if (!overlay || !closeBtn) return;
+        var triggers = document.querySelectorAll("[data-saitei-open]");
+        var lastTrigger = null;
+        function openModal(trigger) {
+          lastTrigger = trigger;
+          overlay.hidden = false;
+          closeBtn.focus();
+        }
+        function closeModal(returnFocus) {
+          overlay.hidden = true;
+          if (returnFocus && lastTrigger) lastTrigger.focus();
+        }
+        for (var i = 0; i < triggers.length; i++) {
+          (function (btn) {
+            btn.addEventListener("click", function () { openModal(btn); });
+          })(triggers[i]);
+        }
+        closeBtn.addEventListener("click", function () { closeModal(true); });
+        overlay.addEventListener("click", function (e) {
+          if (e.target === overlay) closeModal(true);
+        });
+        document.addEventListener("keydown", function (e) {
+          if (e.key === "Escape" && !overlay.hidden) closeModal(true);
+        });
+        window.addEventListener("hashchange", function () {
+          if (!overlay.hidden) closeModal(false);
+        });
+      })();
+    </script>
+    <script>
+      (function () {
         var overlay = document.getElementById("domazo2Overlay");
         var closeBtn = document.getElementById("domazo2Close");
         var frame = document.getElementById("domazo2Frame");
@@ -3655,6 +3804,132 @@
           if (e.key === "Escape" && !overlay.hidden) closeModal(true);
         });
         /* 別のページへ移ったらウィンドウは閉じて最初からに戻す */
+        window.addEventListener("hashchange", function () {
+          if (!overlay.hidden) closeModal(false);
+        });
+      })();
+    </script>
+    <script>
+      (function () {
+        var overlay = document.getElementById("sagashiteOverlay");
+        var win = document.getElementById("sagashiteWindow");
+        var closeBtn = document.getElementById("sagashiteClose");
+        var bodyEl = document.getElementById("sagashiteBody");
+        var textEl = document.getElementById("sagashiteText");
+        if (!overlay || !win || !closeBtn || !bodyEl || !textEl) return;
+        var triggers = document.querySelectorAll("[data-sagashite-open]");
+        if (!triggers.length) return;
+        var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        var word = "探して";
+        /* 文字化けは規則性なし：「存在」ページのような本物の文字化け風に、
+           漢字と半角カナが混じった読めない断片へ化ける。元の1文字が
+           複数文字に化けることもある。化け方は位置ごとにランダムで、
+           いちど化けた位置はそのまま固定される（揺れ・明滅はしない）。 */
+        var garblePool = [
+          "縺ｾ", "縺ｯ", "縺ｦ", "縺励", "縺ｮ", "縺ｫ", "縺ｧ", "縺ｪ", "縺､", "縺ｨ",
+          "縺ｰ", "縺ｳ", "縺ｹ", "縺ｶ", "縺医", "縺ゅ", "縺壹", "縺帙", "縺懊", "縺輔",
+          "蜚ｯ", "蜚ｶ", "蜿ｶ", "蜿ｪ", "蜿ｯ", "蜿ｺ", "邵ｺ", "邵ｱ", "邵ｲ", "邵ｵ",
+          "郢ｰ", "郢ｱ", "郢ｵ", "郢ｶ", "郢ｸ", "郢晢", "鬮ｯ", "鬮ｫ", "鬮ｧ", "鬮ｰ",
+          "鬣ｰ", "鬣ｪ", "鬣ｧ", "鬟ｨ", "鬟ｯ", "驥ｯ", "驥ｪ", "驪ｺ", "驛ｿ", "霑ｿ",
+          "霑ｪ", "騾ｲ", "騾ｶ", "螟ｪ", "螟ｺ", "螟懊", "螢ｫ", "莠ｺ", "莠ｧ", "莠懊",
+          "貎ｫ", "貎ｺ", "闔ｪ", "骰ｯ", "隲ｪ", "隲ｺ", "隴ｭ", "隴ｶ", "髏ｯ", "髏ｶ",
+          "縺", "蜚", "邵", "郢", "鬮", "鬣", "螟", "莠", "霑", "騾",
+          "ｾ", "ｿ", "ｯ", "ｺ", "ｱ", "ｶ", "ｹ", "ｼ", "ﾀ", "ﾁ", "ﾃ", "ﾅ", "ﾊ", "ﾏ", "ﾐ", "ﾗ",
+          "縺ｾ縺ｯ", "蜚ｯ邵ｺ", "鬮ｯ縺ｦ", "螟ｪ蜿ｶ", "郢ｰ縺ｫ", "霑ｿ鬣ｪ", "縺懊ｌ", "邵ｺ縺ｮ"
+        ];
+        /* 位置ごとの化け結果を覚えておくための配列。 */
+        var garbledCache = [];
+        /* 末尾のこの文字数だけは本来の文字が読める。それより前は文字化け。 */
+        var readableTail = 15;
+        var timer = null;
+        var count = 0;
+        var glitching = false;
+        var lastTrigger = null;
+        function stopTyping() {
+          if (timer !== null) {
+            window.clearInterval(timer);
+            window.clearTimeout(timer);
+            timer = null;
+          }
+        }
+        function isFull() {
+          return textEl.offsetHeight >= bodyEl.clientHeight;
+        }
+        /* 位置 i の化け結果。ランダムに断片を選び、たまに2つ繋げて
+           長さもばらつかせる。決まったらキャッシュして固定する。 */
+        function garbleFor(i) {
+          if (garbledCache[i] !== undefined) return garbledCache[i];
+          var s = garblePool[Math.floor(Math.random() * garblePool.length)];
+          if (Math.random() < 0.35) {
+            s += garblePool[Math.floor(Math.random() * garblePool.length)];
+          }
+          garbledCache[i] = s;
+          return s;
+        }
+        function render() {
+          var out = "";
+          for (var i = 0; i < count; i++) {
+            var ch = word.charAt(i % word.length);
+            out += (i < count - readableTail) ? garbleFor(i) : ch;
+          }
+          textEl.textContent = out;
+        }
+        function closeModal(returnFocus) {
+          stopTyping();
+          glitching = false;
+          win.classList.remove("is-glitching");
+          overlay.hidden = true;
+          if (returnFocus && lastTrigger) lastTrigger.focus();
+        }
+        /* 埋まったら即消えず、ウィンドウ全体がグリッチしてから消える。 */
+        function startGlitch() {
+          if (glitching) return;
+          glitching = true;
+          stopTyping();
+          if (reduceMotion) {
+            timer = window.setTimeout(function () { closeModal(false); }, 700);
+            return;
+          }
+          win.classList.add("is-glitching");
+          timer = window.setTimeout(function () { closeModal(false); }, 720);
+        }
+        function tick() {
+          count++;
+          render();
+          if (isFull() || count > 600) startGlitch();
+        }
+        function openModal(trigger) {
+          lastTrigger = trigger;
+          stopTyping();
+          glitching = false;
+          win.classList.remove("is-glitching");
+          count = 0;
+          garbledCache = [];
+          textEl.textContent = "";
+          overlay.hidden = false;
+          closeBtn.focus();
+          if (reduceMotion) {
+            while (count <= 600 && !isFull()) {
+              count++;
+              render();
+            }
+            startGlitch();
+          } else {
+            timer = window.setInterval(tick, 45);
+          }
+        }
+        for (var i = 0; i < triggers.length; i++) {
+          (function (btn) {
+            btn.addEventListener("click", function () { openModal(btn); });
+          })(triggers[i]);
+        }
+        closeBtn.addEventListener("click", function () { closeModal(true); });
+        overlay.addEventListener("click", function (e) {
+          if (e.target === overlay) closeModal(true);
+        });
+        document.addEventListener("keydown", function (e) {
+          if (e.key === "Escape" && !overlay.hidden) closeModal(true);
+        });
         window.addEventListener("hashchange", function () {
           if (!overlay.hidden) closeModal(false);
         });
