@@ -73,12 +73,6 @@
         line-height: 2;
         margin: 0;
       }
-      .gate-read-status {
-        margin: 1.9rem 0 28px;
-        font-size: 0.95rem;
-        line-height: 2;
-        letter-spacing: 0.04em;
-      }
       .gate-question {
         font-size: 1rem;
         line-height: 1.95;
@@ -113,6 +107,12 @@
         h1 { font-size: 1.35rem; margin-bottom: 32px; }
         .gate { padding: 36px 20px; }
       }
+      .gate-read-status {
+        margin: 1.9rem 0 28px;
+        font-size: 0.95rem;
+        line-height: 2;
+        letter-spacing: 0.04em;
+      }
     </style>
   </head>
   <body class="gate-mode">
@@ -120,7 +120,7 @@
       <p class="gate-text">この先は<br>「404 Not Found（存在しません）」<br>「箱庭のパンドラ」<br>「ほんとうのこと」<br>「パンドーラー」<br>「まいの7日間」<br>「誕生日おめでとう」<br>を読んだ方のみお進み下さい。</p>
       <p class="gate-read-status" id="gate-read-status"></p>
       <div class="gate-buttons">
-        <a class="gate-button" href="#read">YES</a>
+        <a class="gate-button" id="gate-yes" href="#read">YES</a>
         <a class="gate-button" href="../">NO</a>
       </div>
     </div>
@@ -153,6 +153,87 @@
         }
         window.addEventListener('hashchange', update);
         update();
+
+        var TOP_URL = '../';
+        var READ_KEYS = [
+          'omai-read-nopandora',
+          'omai-read-pandora',
+          'omai-read-hontou',
+          'omai-read-pandoraa',
+          'omai-read-maino7',
+          'omai-read-tanjoubi'
+        ];
+        function allRead() {
+          try {
+            for (var i = 0; i < READ_KEYS.length; i++) {
+              if (window.localStorage.getItem(READ_KEYS[i]) !== '1') return false;
+            }
+            return true;
+          } catch (e) {
+            return false;
+          }
+        }
+        function mojibake(text) {
+          try {
+            var bytes = new TextEncoder().encode(text);
+            return new TextDecoder('shift_jis').decode(bytes);
+          } catch (e) {
+            return text;
+          }
+        }
+        function glitchGateText(done) {
+          var walker = document.createTreeWalker(gate, NodeFilter.SHOW_TEXT, null);
+          var items = [];
+          var node;
+          while ((node = walker.nextNode())) {
+            if (node.nodeValue && node.nodeValue.trim() !== '') {
+              items.push({
+                node: node,
+                original: node.nodeValue,
+                garbled: mojibake(node.nodeValue)
+              });
+            }
+          }
+          var total = 0;
+          for (var i = 0; i < items.length; i++) total += items[i].garbled.length;
+          var pos = 0;
+          var timer = window.setInterval(function () {
+            pos += 1;
+            var offset = 0;
+            for (var j = 0; j < items.length; j++) {
+              var item = items[j];
+              var local = pos - offset;
+              if (local <= 0) {
+                item.node.nodeValue = item.original;
+              } else if (local >= item.garbled.length) {
+                item.node.nodeValue = item.garbled;
+              } else {
+                item.node.nodeValue = item.garbled.slice(0, local) + item.original.slice(local);
+              }
+              offset += item.garbled.length;
+            }
+            if (pos >= total) {
+              window.clearInterval(timer);
+              if (done) done();
+            }
+          }, 24);
+        }
+        var yesButton = document.getElementById('gate-yes');
+        var glitching = false;
+        yesButton.addEventListener('click', function (event) {
+          if (glitching) {
+            event.preventDefault();
+            return;
+          }
+          if (allRead()) return;
+          event.preventDefault();
+          glitching = true;
+          glitchGateText(function () {
+            window.setTimeout(function () {
+              window.location.href = TOP_URL;
+            }, 1000);
+          });
+        });
       })();
     </script>
   <script>

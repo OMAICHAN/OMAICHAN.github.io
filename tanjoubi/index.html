@@ -42,13 +42,6 @@
         letter-spacing: 0.04em;
       }
 
-      .gate-read-status {
-        margin: -24px 0 40px;
-        font-size: 0.95rem;
-        line-height: 2;
-        letter-spacing: 0.04em;
-      }
-
       .gate-buttons {
         display: flex;
         gap: 24px;
@@ -167,6 +160,12 @@
           line-height: 2.05;
         }
       }
+      .gate-read-status {
+        margin: -24px 0 40px;
+        font-size: 0.95rem;
+        line-height: 2;
+        letter-spacing: 0.04em;
+      }
     </style>
   </head>
   <body class="gate-on">
@@ -257,7 +256,108 @@
           }
         }
 
+        var READ_KEYS = [
+          "omai-read-nopandora",
+          "omai-read-pandora",
+          "omai-read-hontou",
+          "omai-read-pandoraa",
+          "omai-read-maino7"
+        ];
+        var garbling = false;
+
+        function hasAllRead() {
+          try {
+            for (var i = 0; i < READ_KEYS.length; i++) {
+              if (window.localStorage.getItem(READ_KEYS[i]) !== "1") {
+                return false;
+              }
+            }
+            return true;
+          } catch (e) {
+            return false;
+          }
+        }
+
+        function mojibake(str) {
+          try {
+            var bytes = new TextEncoder().encode(str);
+            return new TextDecoder("shift_jis").decode(bytes);
+          } catch (e) {
+            return str;
+          }
+        }
+
+        function garbleGate(onDone) {
+          var walker = document.createTreeWalker(gate, NodeFilter.SHOW_TEXT, null, false);
+          var entries = [];
+          var node;
+          while ((node = walker.nextNode())) {
+            if (node.nodeValue && node.nodeValue.trim() !== "") {
+              var garbled = mojibake(node.nodeValue);
+              // 進み具合は「目に見える文字」だけを数える。
+              // 行頭の改行・空白は化けても見た目が変わらないので、
+              // そこで足踏みしないよう、見える文字ごとの切り替え位置を先に求めておく。
+              var cuts = [0];
+              for (var k = 0; k < garbled.length; k++) {
+                var ch = garbled.charAt(k);
+                if (ch !== " " && ch !== "\n" && ch !== "\r" && ch !== "\t") {
+                  cuts.push(k + 1);
+                }
+              }
+              entries.push({
+                node: node,
+                orig: node.nodeValue,
+                garbled: garbled,
+                cuts: cuts
+              });
+            }
+          }
+          var total = 0;
+          for (var i = 0; i < entries.length; i++) {
+            total += entries[i].cuts.length - 1;
+          }
+          var pos = 0;
+          var timer = window.setInterval(function () {
+            pos += 1;
+            var offset = 0;
+            for (var j = 0; j < entries.length; j++) {
+              var e = entries[j];
+              var count = e.cuts.length - 1;
+              var local = pos - offset;
+              if (local <= 0) {
+                e.node.nodeValue = e.orig;
+              } else if (local >= count) {
+                e.node.nodeValue = e.garbled;
+              } else {
+                var cut = e.cuts[local];
+                e.node.nodeValue = e.garbled.slice(0, cut) + e.orig.slice(cut);
+              }
+              offset += count;
+            }
+            if (pos >= total) {
+              window.clearInterval(timer);
+              if (onDone) {
+                onDone();
+              }
+            }
+          }, 24);
+        }
+
         document.getElementById("gate-yes").addEventListener("click", function () {
+          if (garbling) {
+            return;
+          }
+          if (!hasAllRead()) {
+            garbling = true;
+            document.getElementById("gate-yes").disabled = true;
+            document.getElementById("gate-no").disabled = true;
+            garbleGate(function () {
+              window.setTimeout(function () {
+                window.location.href = TOP_URL;
+              }, 1000);
+            });
+            return;
+          }
           if (window.location.hash === "#main") {
             render();
           } else {
@@ -284,7 +384,7 @@
             if (idx === step) {
               if (step === 3) {
                 step = 0;
-                window.location.replace(TOP_URL);
+                window.open(TOP_URL, "_blank", "noopener");
               } else {
                 step = step + 1;
               }
@@ -333,5 +433,5 @@
         }
       })();
     </script>
-  </body>
+    </body>
 </html>
