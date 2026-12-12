@@ -1456,6 +1456,14 @@
       .gallery-slot p { margin: 0; font-weight: 800; color: var(--ink-soft); font-size: 0.95rem; }
       .gallery-slot .slot-mark { color: var(--pink-deep); font-size: 1.4rem; display: block; margin-bottom: 8px; }
       .back-row { margin-top: 34px; text-align: center; }
+      .yuu-teaser-row { margin-top: 18px; text-align: center; }
+      .yuu-teaser {
+        display: inline-flex; align-items: center; min-height: 40px;
+        padding: 6px 20px; font-size: 0.92rem; font-weight: 700;
+        color: var(--pink-deep); background: var(--card-alt, transparent);
+        border: 2px dashed var(--pink-deep); border-radius: 999px;
+        text-decoration: none;
+      }
       .back-btn {
         display: inline-flex;
         align-items: center;
@@ -2546,6 +2554,9 @@
         <div class="back-row">
           <a class="back-btn" href="#top">← トップにもどる</a>
         </div>
+        <div class="yuu-teaser-row">
+          <a class="yuu-teaser" href="https://muse.ai/s/white-heart-yuuwhite-heart-ph6xxxaxpxcdjxj5/giOCfTHUMRgbufHZEsA-yWu-Bs8sVXu-ya--Gb-XFSY">おまいちゃん以外にも……？</a>
+        </div>
       </main>
     </div>
 
@@ -2827,8 +2838,9 @@
           pageHimitsu.hidden = route !== "himitsu";
           pageHimitsuPage.hidden = route !== "himitsu-page";
           document.body.classList.toggle("himitsu-mode", route === "himitsu");
-          if (scrollFab) scrollFab.hidden = route !== "top";
-          if (route !== "top" && mokoFxLayer) mokoFxLayer.innerHTML = "";
+          var fabRoutes = ["top", "shiryo", "iroiro", "settei"];
+          if (scrollFab) scrollFab.hidden = fabRoutes.indexOf(route) === -1;
+          if (fabRoutes.indexOf(route) === -1 && mokoFxLayer) mokoFxLayer.innerHTML = "";
           for (i = 0; i < links.length; i++) {
             if (links[i].getAttribute("data-route-link") === route) {
               links[i].setAttribute("aria-current", "page");
