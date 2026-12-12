@@ -1456,14 +1456,15 @@
       .gallery-slot p { margin: 0; font-weight: 800; color: var(--ink-soft); font-size: 0.95rem; }
       .gallery-slot .slot-mark { color: var(--pink-deep); font-size: 1.4rem; display: block; margin-bottom: 8px; }
       .back-row { margin-top: 34px; text-align: center; }
-      .yuu-teaser-row { margin-top: 18px; text-align: center; }
+      .yuu-teaser-row { margin-top: 34px; text-align: center; }
       .yuu-teaser {
-        display: inline-flex; align-items: center; min-height: 40px;
-        padding: 6px 20px; font-size: 0.92rem; font-weight: 700;
-        color: var(--pink-deep); background: var(--card-alt, transparent);
-        border: 2px dashed var(--pink-deep); border-radius: 999px;
-        text-decoration: none;
+        display: inline-flex; align-items: center; width: fit-content; max-width: 100%;
+        padding: 14px 16px; font-family: "Zen Maru Gothic", sans-serif;
+        font-size: 1.05rem; font-weight: 900; color: #e7004e;
+        background: #2a1621; border: 2.5px solid #e7004e;
+        box-shadow: 7px 7px 0 #e7004e; text-decoration: none;
       }
+      .yuu-teaser:hover, .yuu-teaser:focus { background: #e7004e; color: #fff; }
       .back-btn {
         display: inline-flex;
         align-items: center;
@@ -2551,11 +2552,11 @@
           <h3>✦︎例えば…✦︎</h3>
           <p>おまいちゃんは<span class="hot">ドマゾ</span>ですが、その<span class="hot">性質</span>を変えることで<span class="hot">攻めおまいちゃん</span>にしたり……<br />はたまた、<span class="hot">攻めおまいちゃん×ドマゾおまいちゃん</span>で<span class="hot">同一カプ</span>を組んでみたり…♡<br /><span class="rainbow-anim rainbow-big">おまいちゃんの可能性は宇宙よりも広いです。</span></p>
         </div>
-        <div class="back-row">
-          <a class="back-btn" href="#top">← トップにもどる</a>
-        </div>
         <div class="yuu-teaser-row">
           <a class="yuu-teaser" href="yuu/">おまいちゃん以外にも……？</a>
+        </div>
+        <div class="back-row">
+          <a class="back-btn" href="#top">← トップにもどる</a>
         </div>
       </main>
     </div>
