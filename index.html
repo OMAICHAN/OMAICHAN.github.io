@@ -1074,6 +1074,31 @@
         line-height: 1.75;
       }
 
+      /* 「探して」ウィンドウを見た後にフッター上へ現れる文字。
+         全部読み終わると白文字の「ありがとう」への入口になる。 */
+      .search-foot {
+        text-align: center;
+        padding: 34px 20px 0;
+        font-family: "Zen Maru Gothic", sans-serif;
+        font-weight: 900;
+        font-size: clamp(1.05rem, 5vw, 1.25rem);
+        line-height: 1.6;
+        letter-spacing: 0.04em;
+        animation: search-foot-in 0.6s ease both;
+      }
+      .search-foot p { margin: 0; color: #ff3f8e; }
+      .search-foot a { color: #fff; text-decoration: none; }
+      .search-foot a:hover, .search-foot a:focus-visible { color: #ff3f8e; }
+      .search-foot:not([hidden]) + footer { margin-top: 14px; }
+      body.himitsu-mode .search-foot { display: none; }
+      @keyframes search-foot-in {
+        from { opacity: 0; transform: translateY(6px); }
+        to { opacity: 1; transform: translateY(0); }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .search-foot { animation: none; }
+      }
+
       /* ---------- footer ---------- */
       footer { margin-top: 54px; }
       .foot-band {
@@ -2638,6 +2663,10 @@
       </main>
     </div>
 
+    <div class="search-foot" id="searchFoot" hidden>
+      <p id="searchFootText">唯什まいを探してください</p>
+      <a id="searchFootLink" href="arigatou/" aria-label="ありがとうへ" hidden>唯什まいを見つけてくれてありがとう</a>
+    </div>
     <!-- ================= FOOTER ================= -->
     <footer>
       <svg class="foot-spikes" viewBox="0 0 1200 22" preserveAspectRatio="none" aria-hidden="true">
@@ -3946,6 +3975,67 @@
         window.addEventListener("hashchange", function () {
           if (!overlay.hidden) closeModal(false);
         });
+      })();
+    </script>
+    <script>
+      (function () {
+        var foot = document.getElementById("searchFoot");
+        var text = document.getElementById("searchFootText");
+        var link = document.getElementById("searchFootLink");
+        var overlay = document.getElementById("sagashiteOverlay");
+        if (!foot || !text || !link) return;
+        var SEEN_KEY = "omai-sagashite-seen";
+        var READ_KEYS = [
+          "omai-read-nopandora",
+          "omai-read-pandora",
+          "omai-read-hontou",
+          "omai-read-pandoraa",
+          "omai-read-maino7",
+          "omai-read-tanjoubi"
+        ];
+        var seenFallback = false;
+        function hasSeen() {
+          if (seenFallback) return true;
+          try { return window.localStorage.getItem(SEEN_KEY) === "1"; }
+          catch (e) { return false; }
+        }
+        function allRead() {
+          try {
+            for (var i = 0; i < READ_KEYS.length; i++) {
+              if (window.localStorage.getItem(READ_KEYS[i]) !== "1") return false;
+            }
+            return true;
+          } catch (e) {
+            return false;
+          }
+        }
+        function update() {
+          if (!hasSeen()) {
+            foot.hidden = true;
+            return;
+          }
+          var done = allRead();
+          text.hidden = done;
+          link.hidden = !done;
+          foot.hidden = false;
+        }
+        function markSeen() {
+          seenFallback = true;
+          try { window.localStorage.setItem(SEEN_KEY, "1"); } catch (e) {}
+          update();
+        }
+        if (overlay && window.MutationObserver) {
+          var wasOpen = !overlay.hidden;
+          new MutationObserver(function () {
+            var isOpen = !overlay.hidden;
+            if (wasOpen && !isOpen) markSeen();
+            wasOpen = isOpen;
+          }).observe(overlay, { attributes: true, attributeFilter: ["hidden"] });
+        }
+        window.addEventListener("pageshow", update);
+        window.addEventListener("focus", update);
+        window.addEventListener("storage", update);
+        update();
       })();
     </script>
   </body>
