@@ -4438,6 +4438,9 @@
           if (!form || !input || !suggest || !suggestText || !result || !countEl || !titleBtn || !ichigoBtn || !maidList) return;
           var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
           var composing = false;
+          /* 変換中に検索が実行されたとき、compositionendを待つための
+             タイマー（0なら待ちなし）。 */
+          var pendingSearchTimer = 0;
           var runId = 0;
           var timers = [];
 
@@ -4552,6 +4555,10 @@
           resetMenuSearch = function () {
             runId++;
             clearTimers();
+            if (pendingSearchTimer) {
+              window.clearTimeout(pendingSearchTimer);
+              pendingSearchTimer = 0;
+            }
             composing = false;
             input.value = "";
             suggest.hidden = true;
@@ -4573,8 +4580,12 @@
              メニューの位置が大きく動き続け、指を離す頃には結果
              ボタンの位置がずれていてpointerup／clickがボタンに
              届かないことがある。そこでこれらのボタンは指が触れた
-             瞬間（pointerdown）に実行する。検索した時点で入力欄の
-             フォーカスを外してキーボードを閉じる。pointerdownの
+             瞬間（pointerdown）に実行する。検索実行時にblurで
+             キーボードを閉じると、その閉鎖アニメーションの画面
+             ずれ自体がメニューごと消える原因になる（実機Safariで
+             確認）ため、blurはせずキーボードは開いたままにする。
+             pointerdownのpreventDefaultでフォーカスも外れない。
+             pointerdownの
              あとに届くpointerup／clickは二重実行にならないよう
              飲み込み、pointerdown／pointerup／clickはいずれも
              メニュー外クリック判定へ伝播させない。キーボード操作
@@ -4651,17 +4662,15 @@
             });
           }
 
-          /* 検索の実行。検索ボタンのpointerdown／clickと、Enterキーでの
-             submitのどちらから来ても同じ処理にする。 */
-          function executeSearch() {
-            suppressSubmitUntil = Date.now() + 1200;
-            /* キーボード閉鎖アニメーション中の位置ずれでメニューが
-               閉じないよう、検索直後は外側クリック判定に猶予を設ける。 */
+          /* 検索の実行。検索ボタンのpointerdown／clickと、キーボードの
+             「検索」キーでのsubmitのどちらから来ても同じ処理にする。
+             blurでキーボードを閉じると閉鎖アニメーションの画面ずれで
+             メニューごと消えてしまうため、キーボードは開いたままに
+             する（フォーカスも入力欄に残る）。 */
+          function doExecuteSearch() {
+            /* 万一の位置ずれでメニューが閉じないよう、検索直後は
+               外側クリック判定に猶予を設ける（安全側のガード）。 */
             window.searchExecutedAt = Date.now();
-            /* 検索したらキーボードを閉じる。結果を押す頃には
-               画面のずれが落ち着いているようにする。変換中でも、
-               blurで変換が確定してから入力値を読む。 */
-            input.blur();
             var q = normalize(input.value);
             if (!q) {
               runId++;
@@ -4671,9 +4680,28 @@
             }
             runSearch(isSpecial(q) ? "special" : (isIchigo(q) ? "ichigo" : (isMaid(q) ? "maid" : "")));
           }
+          function executeSearch() {
+            suppressSubmitUntil = Date.now() + 1200;
+            window.searchExecutedAt = Date.now();
+            /* 変換中の検索は、blurで変換を確定させる代わりに
+               compositionendを待ってから入力値を読む。検索ボタンの
+               pointerdownはpreventDefaultでフォーカスを外さないため
+               compositionendが来ないこともあるので、来なければ
+               200ms後にその時点の入力値（変換中の文字を含む）で
+               実行する。 */
+            if (composing) {
+              if (pendingSearchTimer) return;
+              pendingSearchTimer = window.setTimeout(function () {
+                pendingSearchTimer = 0;
+                doExecuteSearch();
+              }, 200);
+              return;
+            }
+            doExecuteSearch();
+          }
           function executeSuggest() {
             window.searchExecutedAt = Date.now();
-            input.blur();
+            /* 候補もblurしない。キーボードは開いたまま結果を出す。 */
             runSearch("special");
           }
           var searchBtn = form.querySelector(".menu-search-btn");
@@ -4685,6 +4713,13 @@
           input.addEventListener("compositionend", function () {
             composing = false;
             updateSuggest();
+            /* 変換中に実行された検索が待っていたら、確定した
+               入力値ですぐ実行する。 */
+            if (pendingSearchTimer) {
+              window.clearTimeout(pendingSearchTimer);
+              pendingSearchTimer = 0;
+              doExecuteSearch();
+            }
           });
           input.addEventListener("keydown", function (e) {
             /* 変換中のEscapeは変換の取り消し。メニューを閉じない。 */
@@ -4695,7 +4730,8 @@
           });
           form.addEventListener("submit", function (e) {
             e.preventDefault();
-            if (composing) return;
+            /* 変換中のsubmit（キーボードの「検索」キー等）は捨てず、
+               executeSearch側でcompositionendを待って実行する。 */
             /* 検索ボタンのpointerdown／clickで実行済みの分が
                submitとして届いた場合は、二重に検索しない。 */
             if (Date.now() < suppressSubmitUntil) {
@@ -4748,11 +4784,15 @@
               maidYears.textContent = maid.years;
               maidOverlay.hidden = false;
               maidOverlay.scrollTop = 0;
-              maidClose.focus();
+              /* 入力欄にフォーカスがある（キーボードが開いている）
+                 ときはフォーカスを移さない。移すとキーボードが
+                 閉じて画面がずれ、メニューが消える原因になる。
+                 キーボード操作で開いたときだけ×へ移す。 */
+              if (document.activeElement !== input) maidClose.focus();
             }
             function closeMaid() {
               maidOverlay.hidden = true;
-              if (lastMaidBtn) lastMaidBtn.focus();
+              if (document.activeElement !== input && lastMaidBtn) lastMaidBtn.focus();
             }
             var maidBtns = maidList.querySelectorAll("[data-maid-index]");
             for (var mi = 0; mi < maidBtns.length; mi++) {
@@ -4760,7 +4800,18 @@
                 bindSearchResultButton(btn, function () { openMaid(btn); });
               })(maidBtns[mi]);
             }
-            maidClose.addEventListener("click", closeMaid);
+            /* ×もpointerdownで実行し、フォーカスを外さない。
+               戻ったときキーボードが開いたまま検索結果が残る。 */
+            bindSearchResultButton(maidClose, closeMaid);
+            /* フォーカスが入力欄に残っているときもEscapeで閉じられる
+               よう、キャプチャ段階で拾う（裏のMENUは閉じない）。
+               変換中のEscapeは変換の取り消しを優先する。 */
+            document.addEventListener("keydown", function (e) {
+              if (e.key === "Escape" && !maidOverlay.hidden && !composing && !e.isComposing) {
+                e.stopPropagation();
+                closeMaid();
+              }
+            }, true);
             /* 画面内のタップで裏のMENUが閉じないようにする（戻った先で結果が残る） */
             maidOverlay.addEventListener("click", function (e) { e.stopPropagation(); });
             maidOverlay.addEventListener("keydown", function (e) {
@@ -4786,12 +4837,16 @@
               ichigoStage.classList.remove("is-cut");
               ichigoStage.setAttribute("aria-label", "いちごを縦に切る");
               ichigoOverlay.hidden = false;
-              ichigoClose.focus();
+              /* 入力欄にフォーカスがある（キーボードが開いている）
+                 ときはフォーカスを移さない。移すとキーボードが
+                 閉じて画面がずれ、メニューが消える原因になる。
+                 キーボード操作で開いたときだけ×へ移す。 */
+              if (document.activeElement !== input) ichigoClose.focus();
             }
             function closeIchigo() {
               ichigoOverlay.hidden = true;
               swipe = null;
-              ichigoBtn.focus();
+              if (document.activeElement !== input) ichigoBtn.focus();
             }
             function cutIchigo() {
               if (ichigoCut) return;
@@ -4801,7 +4856,18 @@
               ichigoStage.setAttribute("aria-label", "切れたいちご");
             }
             bindSearchResultButton(ichigoBtn, openIchigo);
-            ichigoClose.addEventListener("click", closeIchigo);
+            /* ×もpointerdownで実行し、フォーカスを外さない。
+               戻ったときキーボードが開いたまま検索結果が残る。 */
+            bindSearchResultButton(ichigoClose, closeIchigo);
+            /* フォーカスが入力欄に残っているときもEscapeで閉じられる
+               よう、キャプチャ段階で拾う（裏のMENUは閉じない）。
+               変換中のEscapeは変換の取り消しを優先する。 */
+            document.addEventListener("keydown", function (e) {
+              if (e.key === "Escape" && !ichigoOverlay.hidden && !composing && !e.isComposing) {
+                e.stopPropagation();
+                closeIchigo();
+              }
+            }, true);
             /* 画面内のタップで裏のMENUが閉じないようにする（戻った先で結果が残る） */
             ichigoOverlay.addEventListener("click", function (e) { e.stopPropagation(); });
             ichigoOverlay.addEventListener("keydown", function (e) {
@@ -4838,6 +4904,7 @@
             ichigoStage.addEventListener("pointercancel", endSwipe);
           }
         })();
+
     </script>
   </body>
 </html>
