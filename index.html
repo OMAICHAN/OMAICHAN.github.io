@@ -3195,16 +3195,22 @@
 
         var menuBtn = document.getElementById("menuBtn");
         var menuPanel = document.getElementById("menuPanel");
+        /* 検索側で中身を差し込む。メニューを閉じたら検索もリセットする。 */
+        window.resetMenuSearch = function () {};
         function closeMenu() {
           if (!menuPanel.hidden) {
             menuPanel.hidden = true;
             menuBtn.setAttribute("aria-expanded", "false");
+            window.resetMenuSearch();
           }
         }
         function toggleMenu() {
-          var willOpen = menuPanel.hidden;
-          menuPanel.hidden = !willOpen;
-          menuBtn.setAttribute("aria-expanded", willOpen ? "true" : "false");
+          if (menuPanel.hidden) {
+            menuPanel.hidden = false;
+            menuBtn.setAttribute("aria-expanded", "true");
+          } else {
+            closeMenu();
+          }
         }
         menuBtn.addEventListener("click", function (e) {
           e.stopPropagation();
@@ -4384,10 +4390,13 @@
            結果は消えて「0件」に戻り、再検索するまでそのまま。
            「いちご」と検索すると「1件見つかりました」と出て、
            結果「いちご」を押すと黒背景のいちご画面が開く。
-           「メイド」と検索すると「7件見つかりました」と出て、
+           「メイド」「七大天使」「しちだいてんし」「ななだいてんし」
+           と検索すると「7件見つかりました」と出て、
            柏木洋子から順に名前が並ぶ。名前を押すと白背景に
            黒文字でその人の記録だけが出る。
-           ほかの言葉は通常どおり「0件」。 */
+           ほかの言葉は通常どおり「0件」。
+           メニューを閉じたら入力・候補・結果をリセットし、
+           次に開いたときは最初の状態に戻る。 */
         (function () {
           var form = document.getElementById("menuSearch");
           var input = document.getElementById("menuSearchInput");
@@ -4417,8 +4426,10 @@
             return q === "いちご";
           }
           function isMaid(q) {
-            /* 「メイド」もnormalizeで「めいど」になる */
-            return q === "めいど";
+            /* 「メイド」「シチダイテンシ」「ナナダイテンシ」も
+               normalizeでひらがなになる */
+            return q === "めいど" || q === "七大天使" ||
+              q === "しちだいてんし" || q === "ななだいてんし";
           }
           function suggestionFor(q) {
             if (isSpecial(q)) return "唯什まいは存在しません";
@@ -4508,6 +4519,22 @@
               });
             }, reduceMotion ? 700 : 1500));
           }
+          /* メニューを閉じたとき用。進行中の文字化けも止めて、
+             入力・候補・結果を最初の状態に戻す。 */
+          resetMenuSearch = function () {
+            runId++;
+            clearTimers();
+            composing = false;
+            input.value = "";
+            suggest.hidden = true;
+            suggestText.textContent = "";
+            result.hidden = true;
+            countEl.textContent = "";
+            countEl.classList.remove("is-glitching");
+            titleBtn.hidden = true;
+            ichigoBtn.hidden = true;
+            maidList.hidden = true;
+          };
 
           input.addEventListener("input", updateSuggest);
           input.addEventListener("compositionstart", function () { composing = true; });
