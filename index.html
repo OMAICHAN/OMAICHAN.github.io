@@ -4536,6 +4536,21 @@
             maidList.hidden = true;
           };
 
+          /* iOS Safari対策。キーボードが開いたまま結果などをタップすると、
+             タップの瞬間にキーボードが閉じて画面がずれ、タップ判定が
+             外れて開いたり開かなかったりする。検索した時点で入力欄の
+             フォーカスを外してキーボードを閉じ、候補・検索ボタン・
+             結果ボタンはpointerdownでフォーカス移動を止めて、
+             タップが確実に届くようにする。 */
+          function keepTapSteady(btn) {
+            btn.addEventListener("pointerdown", function (e) { e.preventDefault(); });
+          }
+          var searchBtn = form.querySelector(".menu-search-btn");
+          if (searchBtn) keepTapSteady(searchBtn);
+          keepTapSteady(suggest);
+          keepTapSteady(titleBtn);
+          keepTapSteady(ichigoBtn);
+
           input.addEventListener("input", updateSuggest);
           input.addEventListener("compositionstart", function () { composing = true; });
           input.addEventListener("compositionend", function () {
@@ -4549,6 +4564,9 @@
           form.addEventListener("submit", function (e) {
             e.preventDefault();
             if (composing) return;
+            /* 検索したらキーボードを閉じる。結果を押す頃には
+               画面のずれが落ち着いているようにする。 */
+            input.blur();
             var q = normalize(input.value);
             if (!q) {
               runId++;
@@ -4559,6 +4577,7 @@
             runSearch(isSpecial(q) ? "special" : (isIchigo(q) ? "ichigo" : (isMaid(q) ? "maid" : "")));
           });
           suggest.addEventListener("click", function () {
+            input.blur();
             runSearch("special");
           });
           titleBtn.addEventListener("click", function () {
@@ -4614,6 +4633,7 @@
             var maidBtns = maidList.querySelectorAll("[data-maid-index]");
             for (var mi = 0; mi < maidBtns.length; mi++) {
               (function (btn) {
+                keepTapSteady(btn);
                 btn.addEventListener("click", function () { openMaid(btn); });
               })(maidBtns[mi]);
             }
