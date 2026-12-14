@@ -3197,6 +3197,10 @@
         var menuPanel = document.getElementById("menuPanel");
         /* 検索側で中身を差し込む。メニューを閉じたら検索もリセットする。 */
         window.resetMenuSearch = function () {};
+        /* 検索結果をpointerupで実行した時刻。その直後のclickが
+           タップ中のレイアウトずれでメニュー外へ届いても、
+           メニューを閉じないようにするために使う。 */
+        window.lastSearchResultTapAt = 0;
         function closeMenu() {
           if (!menuPanel.hidden) {
             menuPanel.hidden = true;
@@ -3220,7 +3224,20 @@
           if (e.target.closest("a")) closeMenu();
         });
         document.addEventListener("click", function (e) {
-          if (!menuPanel.hidden && !e.target.closest(".nav-menu")) closeMenu();
+          if (menuPanel.hidden) return;
+          var target = e.target;
+          if (target && target.closest && target.closest(".nav-menu")) return;
+          /* いちご・メイド記録の画面が開いている間（およびその画面内への
+             クリック）は裏のMENUを閉じない。閉じて戻った先で
+             検索結果が残るようにするため。 */
+          if (target && target.closest && target.closest("#ichigoOverlay, #maidOverlay")) return;
+          var ichigoOverlayEl = document.getElementById("ichigoOverlay");
+          var maidOverlayEl = document.getElementById("maidOverlay");
+          if ((ichigoOverlayEl && !ichigoOverlayEl.hidden) || (maidOverlayEl && !maidOverlayEl.hidden)) return;
+          /* 結果ボタンをpointerupで実行した直後のclickが、タップ中の
+             レイアウトずれでメニュー外の要素へ届いた場合も閉じない。 */
+          if (Date.now() - window.lastSearchResultTapAt < 700) return;
+          closeMenu();
         });
         document.addEventListener("keydown", function (e) {
           if (e.key === "Escape") { closeMenu(); menuBtn.focus(); }
@@ -4539,17 +4556,74 @@
           /* iOS Safari対策。キーボードが開いたまま結果などをタップすると、
              タップの瞬間にキーボードが閉じて画面がずれ、タップ判定が
              外れて開いたり開かなかったりする。検索した時点で入力欄の
-             フォーカスを外してキーボードを閉じ、候補・検索ボタン・
-             結果ボタンはpointerdownでフォーカス移動を止めて、
-             タップが確実に届くようにする。 */
+             フォーカスを外してキーボードを閉じ、候補・検索ボタンは
+             pointerdownでフォーカス移動を止めて、タップが確実に
+             届くようにする。
+             結果ボタン（「いちご」「唯什まいについて」メイドの名前）は
+             さらに、clickだけでなくpointerupでも実行する。タップ中に
+             レイアウトがずれるとclickの宛先がメニュー外の要素に変わり、
+             結果ボタンのclick自体が届かずにメニューだけ閉じてしまう
+             ことがあるため。pointerupは押し始めたボタンへ届くので
+             ずれの影響を受けない。pointerupのあとに届くclickは
+             二重実行にならないようガードし、pointerdown／pointerup／
+             clickはいずれもメニュー外クリック判定へ伝播させない。 */
           function keepTapSteady(btn) {
             btn.addEventListener("pointerdown", function (e) { e.preventDefault(); });
           }
           var searchBtn = form.querySelector(".menu-search-btn");
           if (searchBtn) keepTapSteady(searchBtn);
           keepTapSteady(suggest);
-          keepTapSteady(titleBtn);
-          keepTapSteady(ichigoBtn);
+
+          /* pointerupで実行した直後に、同じ位置へ届くclickを1回だけ
+             飲み込む。画面がずれた状態でclickが判定されると、開いた
+             ばかりの画面の×ボタンや、結果が消えた下にある要素を
+             押したことになってしまうため。キーボード操作のclickは
+             座標が(0,0)なので飲み込まれない。 */
+          var lastResultTap = null;
+          document.addEventListener("click", function (e) {
+            if (!lastResultTap) return;
+            if (Date.now() - lastResultTap.at > 700) {
+              lastResultTap = null;
+              return;
+            }
+            var dx = e.clientX - lastResultTap.x;
+            var dy = e.clientY - lastResultTap.y;
+            if (dx * dx + dy * dy <= 32 * 32) {
+              e.preventDefault();
+              e.stopPropagation();
+              lastResultTap = null;
+            }
+          }, true);
+
+          function bindSearchResultButton(btn, action) {
+            var suppressClickUntil = 0;
+            btn.addEventListener("pointerdown", function (e) {
+              e.preventDefault();
+              e.stopPropagation();
+            });
+            btn.addEventListener("pointerup", function (e) {
+              e.preventDefault();
+              e.stopPropagation();
+              if (!e.isPrimary || (e.pointerType === "mouse" && e.button !== 0)) return;
+              suppressClickUntil = Date.now() + 700;
+              window.lastSearchResultTapAt = Date.now();
+              lastResultTap = { x: e.clientX, y: e.clientY, at: Date.now() };
+              action();
+            });
+            btn.addEventListener("pointercancel", function (e) {
+              e.stopPropagation();
+            });
+            btn.addEventListener("click", function (e) {
+              e.stopPropagation();
+              /* pointerupで実行済みのclickは二重実行しない。
+                 キーボード操作などpointerupを伴わないclickはそのまま実行する。 */
+              if (Date.now() < suppressClickUntil) {
+                suppressClickUntil = 0;
+                return;
+              }
+              action();
+            });
+          }
 
           input.addEventListener("input", updateSuggest);
           input.addEventListener("compositionstart", function () { composing = true; });
@@ -4580,7 +4654,7 @@
             input.blur();
             runSearch("special");
           });
-          titleBtn.addEventListener("click", function () {
+          bindSearchResultButton(titleBtn, function () {
             runId++;
             clearTimers();
             titleBtn.hidden = true;
@@ -4633,8 +4707,7 @@
             var maidBtns = maidList.querySelectorAll("[data-maid-index]");
             for (var mi = 0; mi < maidBtns.length; mi++) {
               (function (btn) {
-                keepTapSteady(btn);
-                btn.addEventListener("click", function () { openMaid(btn); });
+                bindSearchResultButton(btn, function () { openMaid(btn); });
               })(maidBtns[mi]);
             }
             maidClose.addEventListener("click", closeMaid);
@@ -4677,7 +4750,7 @@
               ichigoStage.classList.add("is-cut");
               ichigoStage.setAttribute("aria-label", "切れたいちご");
             }
-            ichigoBtn.addEventListener("click", openIchigo);
+            bindSearchResultButton(ichigoBtn, openIchigo);
             ichigoClose.addEventListener("click", closeIchigo);
             /* 画面内のタップで裏のMENUが閉じないようにする（戻った先で結果が残る） */
             ichigoOverlay.addEventListener("click", function (e) { e.stopPropagation(); });
