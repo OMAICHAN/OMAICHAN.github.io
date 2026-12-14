@@ -1859,9 +1859,68 @@
       }
       .menu-search-title:hover, .menu-search-title:focus-visible { color: #fff; }
       .menu-search-title[hidden] { display: none; }
+      .menu-search-maid-list[hidden] { display: none; }
       @media (prefers-reduced-motion: reduce) {
         .menu-search-count.is-glitching { animation: none; }
       }
+
+      /* ---------- maid search result（「メイド」の白背景画面） ---------- */
+      /* 記録だけが残っている感じにするため、装飾なしの白背景に黒文字。 */
+      .maid-overlay {
+        position: fixed;
+        inset: 0;
+        z-index: 500;
+        display: flex;
+        background: #fff;
+        color: #000;
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        -webkit-tap-highlight-color: transparent;
+      }
+      .maid-overlay[hidden] { display: none; }
+      .maid-overlay ::selection { background: #000; color: #fff; }
+      /* フォント・文字サイズは「ほんとうのこと」と同じ明朝体16px。
+         プロフィール全体が画面中央に来るよう margin: auto で置く。 */
+      .maid-profile {
+        width: 100%;
+        max-width: 640px;
+        margin: auto;
+        padding: calc(48px + env(safe-area-inset-top, 0px)) 20px calc(48px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+        font-family: "Hiragino Mincho ProN", "Hiragino Mincho Pro", "Yu Mincho", "YuMincho", "MS PMincho", "MS Mincho", serif;
+        font-size: 16px;
+        font-weight: normal;
+        line-height: 2;
+        letter-spacing: 0.02em;
+        text-align: center;
+      }
+      /* 名前だけ見出しとして少し大きく（「ほんとうのこと」の見出しと同じ28px） */
+      .maid-profile h2 {
+        font-family: inherit;
+        font-size: 28px;
+        font-weight: normal;
+        letter-spacing: 0.08em;
+        text-align: center;
+        margin: 0 0 16px;
+      }
+      .maid-profile p { margin: 0; }
+      .maid-close {
+        position: absolute;
+        top: max(10px, env(safe-area-inset-top, 0px));
+        right: max(10px, env(safe-area-inset-right, 0px));
+        z-index: 4;
+        width: 44px;
+        height: 44px;
+        padding: 0;
+        background: none;
+        border: none;
+        color: #000;
+        font: inherit;
+        font-size: 1.15rem;
+        line-height: 1;
+        cursor: pointer;
+      }
+      .maid-close:focus-visible { outline: 2px solid #000; outline-offset: 2px; }
+
 
       /* ---------- ichigo search result（「いちご」の黒背景画面） ---------- */
       .ichigo-overlay {
@@ -2034,6 +2093,15 @@
                 <p class="menu-search-count" id="menuSearchCount" aria-live="polite"></p>
                 <button class="menu-search-title" id="menuSearchTitle" type="button" hidden>唯什まいについて</button>
                 <button class="menu-search-title" id="menuSearchIchigo" type="button" hidden>いちご</button>
+                <div class="menu-search-maid-list" id="menuSearchMaidList" hidden>
+                  <button class="menu-search-title" type="button" data-maid-index="0">柏木洋子</button>
+                  <button class="menu-search-title" type="button" data-maid-index="1">長谷川綾</button>
+                  <button class="menu-search-title" type="button" data-maid-index="2">木村千夏</button>
+                  <button class="menu-search-title" type="button" data-maid-index="3">小川咲良</button>
+                  <button class="menu-search-title" type="button" data-maid-index="4">今井葉月</button>
+                  <button class="menu-search-title" type="button" data-maid-index="5">今井菜月</button>
+                  <button class="menu-search-title" type="button" data-maid-index="6">松本詩織</button>
+                </div>
               </div>
             </form>
           </div>
@@ -4290,6 +4358,21 @@
       </div>
       <button type="button" class="ichigo-close" id="ichigoClose" aria-label="とじる">✕</button>
     </div>
+
+    <!-- ================= MAID（検索「メイド」） ================= -->
+    <!-- 名前を押すと、白背景に黒文字でその人の記録だけが出る。 -->
+    <div class="maid-overlay" id="maidOverlay" role="dialog" aria-modal="true" aria-labelledby="maidName" hidden>
+      <button type="button" class="maid-close" id="maidClose" aria-label="とじる">✕</button>
+      <div class="maid-profile">
+        <h2 id="maidName"></h2>
+        <p id="maidAge"></p>
+        <p id="maidOrigin"></p>
+        <p id="maidFacility"></p>
+        <p id="maidDay"></p>
+        <p id="maidYears"></p>
+      </div>
+    </div>
+
     <script>
         /* MENUの中の検索窓。
            「い」と打つと候補に「唯什まいを探してください」、
@@ -4301,6 +4384,9 @@
            結果は消えて「0件」に戻り、再検索するまでそのまま。
            「いちご」と検索すると「1件見つかりました」と出て、
            結果「いちご」を押すと黒背景のいちご画面が開く。
+           「メイド」と検索すると「7件見つかりました」と出て、
+           柏木洋子から順に名前が並ぶ。名前を押すと白背景に
+           黒文字でその人の記録だけが出る。
            ほかの言葉は通常どおり「0件」。 */
         (function () {
           var form = document.getElementById("menuSearch");
@@ -4311,7 +4397,8 @@
           var countEl = document.getElementById("menuSearchCount");
           var titleBtn = document.getElementById("menuSearchTitle");
           var ichigoBtn = document.getElementById("menuSearchIchigo");
-          if (!form || !input || !suggest || !suggestText || !result || !countEl || !titleBtn || !ichigoBtn) return;
+          var maidList = document.getElementById("menuSearchMaidList");
+          if (!form || !input || !suggest || !suggestText || !result || !countEl || !titleBtn || !ichigoBtn || !maidList) return;
           var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
           var composing = false;
           var runId = 0;
@@ -4328,6 +4415,10 @@
           function isIchigo(q) {
             /* 「イチゴ」もnormalizeで「いちご」になる */
             return q === "いちご";
+          }
+          function isMaid(q) {
+            /* 「メイド」もnormalizeで「めいど」になる */
+            return q === "めいど";
           }
           function suggestionFor(q) {
             if (isSpecial(q)) return "唯什まいは存在しません";
@@ -4395,10 +4486,16 @@
             result.hidden = false;
             titleBtn.hidden = true;
             ichigoBtn.hidden = true;
+            maidList.hidden = true;
             countEl.classList.remove("is-glitching");
             if (kind === "ichigo") {
               countEl.textContent = "1件見つかりました";
               ichigoBtn.hidden = false;
+              return;
+            }
+            if (kind === "maid") {
+              countEl.textContent = "7件見つかりました";
+              maidList.hidden = false;
               return;
             }
             countEl.textContent = "0件";
@@ -4432,7 +4529,7 @@
               result.hidden = true;
               return;
             }
-            runSearch(isSpecial(q) ? "special" : (isIchigo(q) ? "ichigo" : ""));
+            runSearch(isSpecial(q) ? "special" : (isIchigo(q) ? "ichigo" : (isMaid(q) ? "maid" : "")));
           });
           suggest.addEventListener("click", function () {
             runSearch("special");
@@ -4442,10 +4539,67 @@
             clearTimers();
             titleBtn.hidden = true;
             ichigoBtn.hidden = true;
+            maidList.hidden = true;
             countEl.classList.remove("is-glitching");
             countEl.textContent = "0件";
             result.hidden = false;
           });
+
+          /* 「メイド」の白背景画面。柏木洋子から順に並び、
+             名前を押すとその人の記録だけが出る。×かEscapeで戻る。 */
+          var maids = [
+            { name: "柏木洋子", age: "25歳", origin: "出身：山梨県", facility: "出身施設：梨木原養護施設", day: "担当：日曜", years: "勤続：8年目" },
+            { name: "長谷川綾", age: "23歳", origin: "出身：神奈川県", facility: "出身施設：汐風台養護施設", day: "担当：月曜", years: "勤続：6年目" },
+            { name: "木村千夏", age: "24歳", origin: "出身：埼玉県", facility: "出身施設：若草原養護施設", day: "担当：火曜", years: "勤続：7年目" },
+            { name: "小川咲良", age: "20歳", origin: "出身：長野県", facility: "出身施設：霧ヶ原養護施設", day: "担当：水曜", years: "勤続：3年目" },
+            { name: "今井葉月", age: "18歳", origin: "出身：静岡県", facility: "出身施設：松並浜養護施設", day: "担当：木曜", years: "勤続：1年目" },
+            { name: "今井菜月", age: "18歳", origin: "出身：静岡県", facility: "出身施設：松並浜養護施設", day: "担当：金曜", years: "勤続：1年目" },
+            { name: "松本詩織", age: "19歳", origin: "出身：東京都", facility: "出身施設：緑野台養護施設", day: "担当：土曜", years: "勤続：2年目" }
+          ];
+          var maidOverlay = document.getElementById("maidOverlay");
+          var maidClose = document.getElementById("maidClose");
+          var maidName = document.getElementById("maidName");
+          var maidAge = document.getElementById("maidAge");
+          var maidOrigin = document.getElementById("maidOrigin");
+          var maidFacility = document.getElementById("maidFacility");
+          var maidDay = document.getElementById("maidDay");
+          var maidYears = document.getElementById("maidYears");
+          if (maidOverlay && maidClose && maidName && maidAge && maidOrigin && maidFacility && maidDay && maidYears) {
+            var lastMaidBtn = null;
+            function openMaid(btn) {
+              var maid = maids[Number(btn.getAttribute("data-maid-index"))];
+              if (!maid) return;
+              lastMaidBtn = btn;
+              maidName.textContent = maid.name;
+              maidAge.textContent = maid.age;
+              maidOrigin.textContent = maid.origin;
+              maidFacility.textContent = maid.facility;
+              maidDay.textContent = maid.day;
+              maidYears.textContent = maid.years;
+              maidOverlay.hidden = false;
+              maidOverlay.scrollTop = 0;
+              maidClose.focus();
+            }
+            function closeMaid() {
+              maidOverlay.hidden = true;
+              if (lastMaidBtn) lastMaidBtn.focus();
+            }
+            var maidBtns = maidList.querySelectorAll("[data-maid-index]");
+            for (var mi = 0; mi < maidBtns.length; mi++) {
+              (function (btn) {
+                btn.addEventListener("click", function () { openMaid(btn); });
+              })(maidBtns[mi]);
+            }
+            maidClose.addEventListener("click", closeMaid);
+            /* 画面内のタップで裏のMENUが閉じないようにする（戻った先で結果が残る） */
+            maidOverlay.addEventListener("click", function (e) { e.stopPropagation(); });
+            maidOverlay.addEventListener("keydown", function (e) {
+              if (e.key === "Escape") {
+                e.stopPropagation();
+                closeMaid();
+              }
+            });
+          }
 
           /* 「いちご」の黒背景画面。開くたび丸ごとの状態に戻し、
              いちごを縦に切るように指を上下へ滑らせると切れて、
