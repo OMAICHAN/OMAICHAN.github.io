@@ -3197,10 +3197,15 @@
         var menuPanel = document.getElementById("menuPanel");
         /* 検索側で中身を差し込む。メニューを閉じたら検索もリセットする。 */
         window.resetMenuSearch = function () {};
-        /* 検索結果をpointerupで実行した時刻。その直後のclickが
-           タップ中のレイアウトずれでメニュー外へ届いても、
-           メニューを閉じないようにするために使う。 */
+        /* 検索・候補・検索結果のボタンをpointerdownで実行した時刻。
+           その直後のclickがタップ中のレイアウトずれでメニュー外へ
+           届いても、メニューを閉じないようにするために使う。 */
         window.lastSearchResultTapAt = 0;
+        /* 検索を実行した時刻。検索直後はキーボードが閉じる
+           アニメーションでページやメニューの位置が大きく動くため、
+           その最中・直後のタップがメニュー外クリックと判定されて
+           メニューごと閉じてしまわないよう、しばらく猶予を設ける。 */
+        window.searchExecutedAt = 0;
         function closeMenu() {
           if (!menuPanel.hidden) {
             menuPanel.hidden = true;
@@ -3234,9 +3239,15 @@
           var ichigoOverlayEl = document.getElementById("ichigoOverlay");
           var maidOverlayEl = document.getElementById("maidOverlay");
           if ((ichigoOverlayEl && !ichigoOverlayEl.hidden) || (maidOverlayEl && !maidOverlayEl.hidden)) return;
-          /* 結果ボタンをpointerupで実行した直後のclickが、タップ中の
-             レイアウトずれでメニュー外の要素へ届いた場合も閉じない。 */
-          if (Date.now() - window.lastSearchResultTapAt < 700) return;
+          /* 検索・候補・結果ボタンをpointerdownで実行した直後のclickが、
+             タップ中のレイアウトずれでメニュー外の要素へ届いた場合も
+             閉じない。 */
+          if (Date.now() - window.lastSearchResultTapAt < 1200) return;
+          /* 検索実行直後（キーボード閉鎖アニメーション中）は、
+             位置ずれでメニュー外を押したことになっても閉じない。
+             猶予を過ぎれば通常どおり外側クリックで閉じる。
+             メニューボタン自体の開閉はこの判定を通らない。 */
+          if (Date.now() - window.searchExecutedAt < 1200) return;
           closeMenu();
         });
         document.addEventListener("keydown", function (e) {
@@ -4558,14 +4569,17 @@
              画面がずれ、clickの宛先がメニュー外の要素に変わって、
              ボタンのclick自体が届かずにメニューだけ閉じてしまう
              ことがある（検索ボタンの場合はsubmitも届かない）。
-             そこでこれらのボタンはclickだけでなくpointerupでも
-             実行する。pointerupは押し始めたボタンへ届くのでずれの
-             影響を受けない。検索した時点で入力欄のフォーカスを外して
-             キーボードを閉じ、結果を押す頃には画面のずれが落ち着いて
-             いるようにする。pointerupのあとに届くclickは二重実行に
-             ならないようガードし、pointerdown／pointerup／clickは
-             いずれもメニュー外クリック判定へ伝播させない。 */
-          /* pointerupで実行した直後に届くclickを1回だけ飲み込む。
+             検索後もキーボード閉鎖アニメーションの間はページや
+             メニューの位置が大きく動き続け、指を離す頃には結果
+             ボタンの位置がずれていてpointerup／clickがボタンに
+             届かないことがある。そこでこれらのボタンは指が触れた
+             瞬間（pointerdown）に実行する。検索した時点で入力欄の
+             フォーカスを外してキーボードを閉じる。pointerdownの
+             あとに届くpointerup／clickは二重実行にならないよう
+             飲み込み、pointerdown／pointerup／clickはいずれも
+             メニュー外クリック判定へ伝播させない。キーボード操作
+             （Enter／Space→click）では従来どおりclickで実行する。 */
+          /* pointerdownで実行した直後に届くclickを1回だけ飲み込む。
              画面がずれた状態でclickが判定されると、メニュー外の
              要素や、開いたばかりの画面の×ボタンを押したことに
              なってしまうため。ずれの大きさはキーボードの高さ分に
@@ -4581,13 +4595,13 @@
             if (!lastResultTap) return;
             var tap = lastResultTap;
             lastResultTap = null;
-            if (Date.now() - tap.at > 700) return;
+            if (Date.now() - tap.at > 1200) return;
             if (e.clientX === 0 && e.clientY === 0) return;
             e.preventDefault();
             e.stopPropagation();
           }, true);
 
-          /* 検索ボタンはtype="submit"なので、pointerupやclickで
+          /* 検索ボタンはtype="submit"なので、pointerdownやclickで
              検索を実行したあとにフォームのsubmitも届くことがある。
              そのsubmitで検索が二重に走らないよう、実行直後の
              submitを1回だけ無効にする。Enterキーでの検索は
@@ -4597,18 +4611,22 @@
 
           function bindSearchResultButton(btn, action) {
             var suppressClickUntil = 0;
+            /* 指が触れた瞬間に実行する。キーボード閉鎖アニメーション
+               などで指を離す頃にボタンの位置がずれていても、
+               実行自体は影響を受けない。 */
             btn.addEventListener("pointerdown", function (e) {
               e.preventDefault();
               e.stopPropagation();
-            });
-            btn.addEventListener("pointerup", function (e) {
-              e.preventDefault();
-              e.stopPropagation();
               if (!e.isPrimary || (e.pointerType === "mouse" && e.button !== 0)) return;
-              suppressClickUntil = Date.now() + 700;
+              suppressClickUntil = Date.now() + 1200;
               window.lastSearchResultTapAt = Date.now();
               lastResultTap = { at: Date.now() };
               action();
+            });
+            /* 実行済みなので、指を離したときのpointerupは飲み込む。 */
+            btn.addEventListener("pointerup", function (e) {
+              e.preventDefault();
+              e.stopPropagation();
             });
             btn.addEventListener("pointercancel", function (e) {
               e.stopPropagation();
@@ -4623,8 +4641,8 @@
             });
             btn.addEventListener("click", function (e) {
               e.stopPropagation();
-              /* pointerupで実行済みのclickは二重実行しない。
-                 キーボード操作などpointerupを伴わないclickはそのまま実行する。 */
+              /* pointerdownで実行済みのclickは二重実行しない。
+                 キーボード操作などpointerdownを伴わないclickはそのまま実行する。 */
               if (Date.now() < suppressClickUntil) {
                 suppressClickUntil = 0;
                 return;
@@ -4633,10 +4651,13 @@
             });
           }
 
-          /* 検索の実行。検索ボタンのpointerup／clickと、Enterキーでの
+          /* 検索の実行。検索ボタンのpointerdown／clickと、Enterキーでの
              submitのどちらから来ても同じ処理にする。 */
           function executeSearch() {
-            suppressSubmitUntil = Date.now() + 700;
+            suppressSubmitUntil = Date.now() + 1200;
+            /* キーボード閉鎖アニメーション中の位置ずれでメニューが
+               閉じないよう、検索直後は外側クリック判定に猶予を設ける。 */
+            window.searchExecutedAt = Date.now();
             /* 検索したらキーボードを閉じる。結果を押す頃には
                画面のずれが落ち着いているようにする。変換中でも、
                blurで変換が確定してから入力値を読む。 */
@@ -4651,6 +4672,7 @@
             runSearch(isSpecial(q) ? "special" : (isIchigo(q) ? "ichigo" : (isMaid(q) ? "maid" : "")));
           }
           function executeSuggest() {
+            window.searchExecutedAt = Date.now();
             input.blur();
             runSearch("special");
           }
@@ -4674,7 +4696,7 @@
           form.addEventListener("submit", function (e) {
             e.preventDefault();
             if (composing) return;
-            /* 検索ボタンのpointerup／clickで実行済みの分が
+            /* 検索ボタンのpointerdown／clickで実行済みの分が
                submitとして届いた場合は、二重に検索しない。 */
             if (Date.now() < suppressSubmitUntil) {
               suppressSubmitUntil = 0;
