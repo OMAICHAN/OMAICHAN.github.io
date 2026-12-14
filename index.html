@@ -4553,47 +4553,47 @@
             maidList.hidden = true;
           };
 
-          /* iOS Safari対策。キーボードが開いたまま結果などをタップすると、
-             タップの瞬間にキーボードが閉じて画面がずれ、タップ判定が
-             外れて開いたり開かなかったりする。検索した時点で入力欄の
-             フォーカスを外してキーボードを閉じ、候補・検索ボタンは
-             pointerdownでフォーカス移動を止めて、タップが確実に
-             届くようにする。
-             結果ボタン（「いちご」「唯什まいについて」メイドの名前）は
-             さらに、clickだけでなくpointerupでも実行する。タップ中に
-             レイアウトがずれるとclickの宛先がメニュー外の要素に変わり、
-             結果ボタンのclick自体が届かずにメニューだけ閉じてしまう
-             ことがあるため。pointerupは押し始めたボタンへ届くので
-             ずれの影響を受けない。pointerupのあとに届くclickは
-             二重実行にならないようガードし、pointerdown／pointerup／
-             clickはいずれもメニュー外クリック判定へ伝播させない。 */
-          function keepTapSteady(btn) {
-            btn.addEventListener("pointerdown", function (e) { e.preventDefault(); });
-          }
-          var searchBtn = form.querySelector(".menu-search-btn");
-          if (searchBtn) keepTapSteady(searchBtn);
-          keepTapSteady(suggest);
-
-          /* pointerupで実行した直後に、同じ位置へ届くclickを1回だけ
-             飲み込む。画面がずれた状態でclickが判定されると、開いた
-             ばかりの画面の×ボタンや、結果が消えた下にある要素を
-             押したことになってしまうため。キーボード操作のclickは
-             座標が(0,0)なので飲み込まれない。 */
+          /* iOS Safari対策。キーボードが開いたまま検索・候補・結果の
+             ボタンをタップすると、タップの瞬間にキーボードが閉じて
+             画面がずれ、clickの宛先がメニュー外の要素に変わって、
+             ボタンのclick自体が届かずにメニューだけ閉じてしまう
+             ことがある（検索ボタンの場合はsubmitも届かない）。
+             そこでこれらのボタンはclickだけでなくpointerupでも
+             実行する。pointerupは押し始めたボタンへ届くのでずれの
+             影響を受けない。検索した時点で入力欄のフォーカスを外して
+             キーボードを閉じ、結果を押す頃には画面のずれが落ち着いて
+             いるようにする。pointerupのあとに届くclickは二重実行に
+             ならないようガードし、pointerdown／pointerup／clickは
+             いずれもメニュー外クリック判定へ伝播させない。 */
+          /* pointerupで実行した直後に届くclickを1回だけ飲み込む。
+             画面がずれた状態でclickが判定されると、メニュー外の
+             要素や、開いたばかりの画面の×ボタンを押したことに
+             なってしまうため。ずれの大きさはキーボードの高さ分に
+             なりうるので、距離では絞らない。新しいタップが始まったら
+             （pointerdownが来たら）飲み込み待ちは取り消すので、
+             本物の次のタップは飲み込まれない。キーボード操作の
+             clickは座標が(0,0)なので飲み込まれない。 */
           var lastResultTap = null;
+          document.addEventListener("pointerdown", function () {
+            lastResultTap = null;
+          }, true);
           document.addEventListener("click", function (e) {
             if (!lastResultTap) return;
-            if (Date.now() - lastResultTap.at > 700) {
-              lastResultTap = null;
-              return;
-            }
-            var dx = e.clientX - lastResultTap.x;
-            var dy = e.clientY - lastResultTap.y;
-            if (dx * dx + dy * dy <= 32 * 32) {
-              e.preventDefault();
-              e.stopPropagation();
-              lastResultTap = null;
-            }
+            var tap = lastResultTap;
+            lastResultTap = null;
+            if (Date.now() - tap.at > 700) return;
+            if (e.clientX === 0 && e.clientY === 0) return;
+            e.preventDefault();
+            e.stopPropagation();
           }, true);
+
+          /* 検索ボタンはtype="submit"なので、pointerupやclickで
+             検索を実行したあとにフォームのsubmitも届くことがある。
+             そのsubmitで検索が二重に走らないよう、実行直後の
+             submitを1回だけ無効にする。Enterキーでの検索は
+             keydownが先に来るので、このガードには引っかからない
+             （入力欄・ボタンのkeydownでガードを解除する）。 */
+          var suppressSubmitUntil = 0;
 
           function bindSearchResultButton(btn, action) {
             var suppressClickUntil = 0;
@@ -4607,11 +4607,19 @@
               if (!e.isPrimary || (e.pointerType === "mouse" && e.button !== 0)) return;
               suppressClickUntil = Date.now() + 700;
               window.lastSearchResultTapAt = Date.now();
-              lastResultTap = { x: e.clientX, y: e.clientY, at: Date.now() };
+              lastResultTap = { at: Date.now() };
               action();
             });
             btn.addEventListener("pointercancel", function (e) {
               e.stopPropagation();
+            });
+            btn.addEventListener("keydown", function (e) {
+              /* キーボードで押した分は、直前のタップのガードで
+                 無効にしない。 */
+              if (e.key === "Enter" || e.key === " ") {
+                suppressClickUntil = 0;
+                suppressSubmitUntil = 0;
+              }
             });
             btn.addEventListener("click", function (e) {
               e.stopPropagation();
@@ -4625,21 +4633,13 @@
             });
           }
 
-          input.addEventListener("input", updateSuggest);
-          input.addEventListener("compositionstart", function () { composing = true; });
-          input.addEventListener("compositionend", function () {
-            composing = false;
-            updateSuggest();
-          });
-          input.addEventListener("keydown", function (e) {
-            /* 変換中のEscapeは変換の取り消し。メニューを閉じない。 */
-            if (e.key === "Escape" && (composing || e.isComposing)) e.stopPropagation();
-          });
-          form.addEventListener("submit", function (e) {
-            e.preventDefault();
-            if (composing) return;
+          /* 検索の実行。検索ボタンのpointerup／clickと、Enterキーでの
+             submitのどちらから来ても同じ処理にする。 */
+          function executeSearch() {
+            suppressSubmitUntil = Date.now() + 700;
             /* 検索したらキーボードを閉じる。結果を押す頃には
-               画面のずれが落ち着いているようにする。 */
+               画面のずれが落ち着いているようにする。変換中でも、
+               blurで変換が確定してから入力値を読む。 */
             input.blur();
             var q = normalize(input.value);
             if (!q) {
@@ -4649,10 +4649,38 @@
               return;
             }
             runSearch(isSpecial(q) ? "special" : (isIchigo(q) ? "ichigo" : (isMaid(q) ? "maid" : "")));
-          });
-          suggest.addEventListener("click", function () {
+          }
+          function executeSuggest() {
             input.blur();
             runSearch("special");
+          }
+          var searchBtn = form.querySelector(".menu-search-btn");
+          if (searchBtn) bindSearchResultButton(searchBtn, executeSearch);
+          bindSearchResultButton(suggest, executeSuggest);
+
+          input.addEventListener("input", updateSuggest);
+          input.addEventListener("compositionstart", function () { composing = true; });
+          input.addEventListener("compositionend", function () {
+            composing = false;
+            updateSuggest();
+          });
+          input.addEventListener("keydown", function (e) {
+            /* 変換中のEscapeは変換の取り消し。メニューを閉じない。 */
+            if (e.key === "Escape" && (composing || e.isComposing)) e.stopPropagation();
+            /* Enterキーでの検索は、直前のタップの二重実行ガードで
+               無効にしない。 */
+            if (e.key === "Enter") suppressSubmitUntil = 0;
+          });
+          form.addEventListener("submit", function (e) {
+            e.preventDefault();
+            if (composing) return;
+            /* 検索ボタンのpointerup／clickで実行済みの分が
+               submitとして届いた場合は、二重に検索しない。 */
+            if (Date.now() < suppressSubmitUntil) {
+              suppressSubmitUntil = 0;
+              return;
+            }
+            executeSearch();
           });
           bindSearchResultButton(titleBtn, function () {
             runId++;
