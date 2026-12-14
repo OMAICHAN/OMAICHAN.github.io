@@ -4583,7 +4583,9 @@
              瞬間（pointerdown）に実行する。検索実行時にblurで
              キーボードを閉じると、その閉鎖アニメーションの画面
              ずれ自体がメニューごと消える原因になる（実機Safariで
-             確認）ため、blurはせずキーボードは開いたままにする。
+             確認）ため、検索・候補ではblurせずキーボードは開いた
+             ままにする。結果ボタンで全画面のオーバーレイを開く
+             瞬間だけは例外で、その時点でblurして閉じる（後述）。
              pointerdownのpreventDefaultでフォーカスも外れない。
              pointerdownの
              あとに届くpointerup／clickは二重実行にならないよう
@@ -4751,6 +4753,22 @@
             result.hidden = false;
           });
 
+          /* 結果ボタンで全画面のオーバーレイ（いちご・メイド記録）を
+             開く瞬間だけ、入力欄をblurしてキーボードを閉じる。
+             検索実行時・候補実行時は閉じない（閉鎖アニメーションの
+             画面ずれでメニューごと消えるため）。オーバーレイは
+             全画面固定で、表示中はメニュー外クリック判定で裏の
+             MENUを閉じないガードがあるため、このタイミングなら
+             キーボードが閉じてもメニューは消えない。開いた直後の
+             ずれclickはbindSearchResultButton側の飲み込みが効き、
+             猶予の時刻もここで更新しておく。×で戻ったときは
+             MENUと検索結果が残り、キーボードは閉じたままになる。 */
+          function closeKeyboardForOverlay() {
+            window.searchExecutedAt = Date.now();
+            window.lastSearchResultTapAt = Date.now();
+            if (document.activeElement === input) input.blur();
+          }
+
           /* 「メイド」の白背景画面。柏木洋子から順に並び、
              名前を押すとその人の記録だけが出る。×かEscapeで戻る。 */
           var maids = [
@@ -4784,11 +4802,11 @@
               maidYears.textContent = maid.years;
               maidOverlay.hidden = false;
               maidOverlay.scrollTop = 0;
-              /* 入力欄にフォーカスがある（キーボードが開いている）
-                 ときはフォーカスを移さない。移すとキーボードが
-                 閉じて画面がずれ、メニューが消える原因になる。
-                 キーボード操作で開いたときだけ×へ移す。 */
-              if (document.activeElement !== input) maidClose.focus();
+              /* 全画面表示にしたうえでキーボードを閉じ、×へ移す。
+                 表示中は裏のMENUを閉じないガードが効くため、
+                 キーボード閉鎖の画面ずれでメニューは消えない。 */
+              closeKeyboardForOverlay();
+              maidClose.focus();
             }
             function closeMaid() {
               maidOverlay.hidden = true;
@@ -4800,8 +4818,8 @@
                 bindSearchResultButton(btn, function () { openMaid(btn); });
               })(maidBtns[mi]);
             }
-            /* ×もpointerdownで実行し、フォーカスを外さない。
-               戻ったときキーボードが開いたまま検索結果が残る。 */
+            /* ×もpointerdownで実行する。戻ったときMENUと検索結果が
+               残り、キーボードは閉じたままになる。 */
             bindSearchResultButton(maidClose, closeMaid);
             /* フォーカスが入力欄に残っているときもEscapeで閉じられる
                よう、キャプチャ段階で拾う（裏のMENUは閉じない）。
@@ -4837,11 +4855,11 @@
               ichigoStage.classList.remove("is-cut");
               ichigoStage.setAttribute("aria-label", "いちごを縦に切る");
               ichigoOverlay.hidden = false;
-              /* 入力欄にフォーカスがある（キーボードが開いている）
-                 ときはフォーカスを移さない。移すとキーボードが
-                 閉じて画面がずれ、メニューが消える原因になる。
-                 キーボード操作で開いたときだけ×へ移す。 */
-              if (document.activeElement !== input) ichigoClose.focus();
+              /* 全画面表示にしたうえでキーボードを閉じ、×へ移す。
+                 表示中は裏のMENUを閉じないガードが効くため、
+                 キーボード閉鎖の画面ずれでメニューは消えない。 */
+              closeKeyboardForOverlay();
+              ichigoClose.focus();
             }
             function closeIchigo() {
               ichigoOverlay.hidden = true;
@@ -4856,8 +4874,8 @@
               ichigoStage.setAttribute("aria-label", "切れたいちご");
             }
             bindSearchResultButton(ichigoBtn, openIchigo);
-            /* ×もpointerdownで実行し、フォーカスを外さない。
-               戻ったときキーボードが開いたまま検索結果が残る。 */
+            /* ×もpointerdownで実行する。戻ったときMENUと検索結果が
+               残り、キーボードは閉じたままになる。 */
             bindSearchResultButton(ichigoClose, closeIchigo);
             /* フォーカスが入力欄に残っているときもEscapeで閉じられる
                よう、キャプチャ段階で拾う（裏のMENUは閉じない）。
