@@ -2163,7 +2163,6 @@
             <a href="#shiryo" data-route-link="shiryo">資料</a>
             <a href="#iroiro" data-route-link="iroiro">いろんなおまいちゃん</a>
             <a href="#settei" data-route-link="settei">？？？</a>
-            <a href="ad/" id="adMenuLink" hidden>AD■■の日記</a>
             <form class="menu-search" id="menuSearch" role="search" autocomplete="off">
               <div class="menu-search-row">
                 <input class="menu-search-input" id="menuSearchInput" type="text" placeholder="さがす" aria-label="サイト内検索" enterkeyhint="search" autocapitalize="off" spellcheck="false" />
@@ -3291,16 +3290,6 @@
 
         var menuBtn = document.getElementById("menuBtn");
         var menuPanel = document.getElementById("menuPanel");
-        var adMenuLink = document.getElementById("adMenuLink");
-        function refreshAdMenuLink() {
-          if (!adMenuLink) return;
-          var tenshiRead = false;
-          try { tenshiRead = window.localStorage.getItem("omai-read-tenshi-no-dokuhaku") === "1"; } catch (err) {}
-          adMenuLink.hidden = !tenshiRead;
-        }
-        refreshAdMenuLink();
-        window.addEventListener("storage", refreshAdMenuLink);
-        window.addEventListener("pageshow", refreshAdMenuLink);
         /* 検索側で中身を差し込む。メニューを閉じたら検索もリセットする。 */
         window.resetMenuSearch = function () {};
         /* 検索・候補・検索結果のボタンをpointerdownで実行した時刻。
@@ -3321,7 +3310,6 @@
         }
         function toggleMenu() {
           if (menuPanel.hidden) {
-            refreshAdMenuLink();
             menuPanel.hidden = false;
             menuBtn.setAttribute("aria-expanded", "true");
           } else {
