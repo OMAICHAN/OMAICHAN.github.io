@@ -4812,24 +4812,62 @@
               maidOverlay.hidden = true;
               if (document.activeElement !== input && lastMaidBtn) lastMaidBtn.focus();
             }
-            /* メイドの名前ボタンは、clickの宛先で開く人を決めない。
+            /* メイドの名前ボタンは、イベントの宛先で開く人を決めない。
                実機Safariでは、キーボードを閉じた状態で「柏木洋子」を
-               押しても、タップ中の画面ずれでclickが約3行下の
-               「小川咲良」に届いてしまうことがある（名前と
-               data-maid-indexとmaids配列の対応自体は正しい）。
-               そこで指が触れた瞬間（pointerdown）に押したボタンを
-               記録し、指を離したとき（pointerup）に記録したボタンの
-               人の記録を開く。pointerupはdocumentで拾うので、画面が
-               ずれて指を離す位置が別の名前やメニュー外になっても、
-               記録した人が開く。あとから届くclickは宛先がずれていても
-               開かないよう、lastResultTapの飲み込みで止める。
-               スクロール操作と区別するため、pointerdownから10pxより
-               大きく動いた場合とpointercancelの場合は開かない。
-               キーボード操作（Enter／Space→click、detailが0）では
-               従来どおりその人の記録が開く。検索ボタン・候補・
-               「いちご」・「唯什まいについて」はpointerdown実行のまま。 */
+               押しても、約3行下の「小川咲良」が開いてしまうことが
+               ある（名前とdata-maid-indexとmaids配列の対応自体は
+               正しい）。pointerdownの宛先を記録する方式でも直らな
+               かったため、pointerdown自体の宛先がずれている可能性が
+               高い。そこで名前リストが表示されている間は、documentの
+               pointerdownをキャプチャ段階で受け、宛先ではなく指の
+               座標（clientX／clientY）から、表示位置
+               （getBoundingClientRect）にその座標が含まれる名前
+               ボタンを特定して記録し、指を離したとき（pointerup）に
+               記録したボタンの人の記録を開く。座標がどの名前ボタン
+               にも含まれない場合は記録せず、通常のメニュー外
+               クリック等の挙動を邪魔しない。pointerupはdocumentで
+               拾うので、画面がずれて指を離す位置が別の名前や
+               メニュー外になっても、記録した人が開く。あとから届く
+               clickは宛先がずれていても開かないよう、lastResultTapの
+               飲み込みで止める。スクロール操作と区別するため、
+               pointerdownから10pxより大きく動いた場合と
+               pointercancelの場合は開かない。キーボード操作
+               （Enter／Space→click、detailが0）では従来どおり
+               その人の記録が開く。検索ボタン・候補・「いちご」・
+               「唯什まいについて」はpointerdown実行のまま。 */
             var maidTap = null;
             var maidSuppressClickUntil = 0;
+            var maidBtns = maidList.querySelectorAll("[data-maid-index]");
+            var menuPanel = document.getElementById("menuPanel");
+            document.addEventListener("pointerdown", function (e) {
+              if (maidList.hidden || result.hidden || menuPanel.hidden || !maidOverlay.hidden) return;
+              var ichigoOverlayEl = document.getElementById("ichigoOverlay");
+              if (ichigoOverlayEl && !ichigoOverlayEl.hidden) return;
+              if (!e.isPrimary || (e.pointerType === "mouse" && e.button !== 0)) return;
+              var hitBtn = null;
+              var hitDist = Infinity;
+              for (var i = 0; i < maidBtns.length; i++) {
+                var rect = maidBtns[i].getBoundingClientRect();
+                if (!rect.width || !rect.height) continue;
+                if (e.clientX < rect.left || e.clientX > rect.right ||
+                    e.clientY < rect.top || e.clientY > rect.bottom) continue;
+                /* 境界が重なった場合は中心に近い方を選ぶ。 */
+                var dx = e.clientX - (rect.left + rect.right) / 2;
+                var dy = e.clientY - (rect.top + rect.bottom) / 2;
+                var dist = dx * dx + dy * dy;
+                if (dist < hitDist) {
+                  hitDist = dist;
+                  hitBtn = maidBtns[i];
+                }
+              }
+              if (!hitBtn) return;
+              /* フォーカスが移ってキーボードや画面が動く前に
+                 座標で特定したボタンを記録する。キーボードは
+                 記録画面を開く瞬間（openMaid内）まで閉じない。 */
+              e.preventDefault();
+              e.stopPropagation();
+              maidTap = { btn: hitBtn, id: e.pointerId, x: e.clientX, y: e.clientY, moved: false };
+            }, true);
             document.addEventListener("pointermove", function (e) {
               if (!maidTap || e.pointerId !== maidTap.id || maidTap.moved) return;
               var dx = e.clientX - maidTap.x;
@@ -4849,20 +4887,16 @@
               openMaid(tap.btn);
             }, true);
             document.addEventListener("pointercancel", function (e) {
-              if (maidTap && e.pointerId === maidTap.id) maidTap = null;
+              if (!maidTap || e.pointerId !== maidTap.id) return;
+              maidTap = null;
+              /* 開かないと決めた分も、ずれclickで開かないよう
+                 直後のclickを1回だけ飲み込む。 */
+              lastResultTap = { at: Date.now() };
+              window.lastSearchResultTapAt = Date.now();
+              maidSuppressClickUntil = Date.now() + 1200;
             }, true);
-            var maidBtns = maidList.querySelectorAll("[data-maid-index]");
             for (var mi = 0; mi < maidBtns.length; mi++) {
               (function (btn) {
-                btn.addEventListener("pointerdown", function (e) {
-                  if (!e.isPrimary || (e.pointerType === "mouse" && e.button !== 0)) return;
-                  /* フォーカスが移ってキーボードや画面が動く前に
-                     押したボタンを記録する。キーボードは記録画面を
-                     開く瞬間（openMaid内）まで閉じない。 */
-                  e.preventDefault();
-                  e.stopPropagation();
-                  maidTap = { btn: btn, id: e.pointerId, x: e.clientX, y: e.clientY, moved: false };
-                });
                 btn.addEventListener("keydown", function (e) {
                   /* キーボードで押した分は、直前のタップのガードで
                      無効にしない。 */
