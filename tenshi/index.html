@@ -53,6 +53,36 @@
       }
       .monologue p { margin: 0 0 1.8em; }
       .monologue p:last-child { margin-bottom: 0; }
+      /* 最後の「あの子」だけの隠し出口。見た目は通常の文字と同じ */
+      .hidden-exit {
+        appearance: none;
+        background: none;
+        border: none;
+        padding: 0;
+        margin: 0;
+        font: inherit;
+        color: inherit;
+        letter-spacing: inherit;
+        cursor: text;
+        -webkit-tap-highlight-color: transparent;
+      }
+
+      /* 3ページ目：黒背景・白文字、花の名前と言葉 */
+      .page-flower {
+        background: #000;
+        color: #fff;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 24px;
+      }
+      .flower {
+        margin: 0;
+        font-size: 0.875rem;
+        line-height: 2;
+        letter-spacing: 0.03em;
+        text-align: center;
+      }
     </style>
   </head>
   <body>
@@ -73,23 +103,44 @@
         <p>あの子の部屋をそのままにするのは、私のエゴだった。存在したと思っていたいから。</p>
         <p>引き出しにしまわれた出生届を破ることも、捨てることもできなかった。<br />あの子が生まれた紛れもない証拠だったから。</p>
         <p>誕生日と名前だけ書かれたその紙が、ここにあるはずのない、ここにあってはいけない紙だけがあの子の存在を物語っていた。</p>
-        <p>少女ひとりを救えず、目を瞑り、言いなりになって、戦うことすら出来なかった私は、あの子の天使になれなかった。</p>
+        <p>少女ひとりを救えず、目を瞑り、言いなりになって、戦うことすら出来なかった私は、<button type="button" class="hidden-exit" id="hiddenExit">あの子</button>の天使になれなかった。</p>
       </div>
+    </section>
+    <section class="page page-flower" id="pageFlower" aria-label="エンジェルストランペット" hidden>
+      <p class="flower">エンジェルストランペット<br />「偽りの魅力」</p>
     </section>
     <script>
       (function () {
         var lines = [
-          "もう、私たち……",
-          "ああ、お嬢さま……。きっと傷は、綺麗になりますから、……",
-          "お嬢さま、まいお嬢さま、……明日のおやつはショートケーキを用意しています、明後日、は……",
-          "菜月、わたしたち、きっとまた会えるわ",
-          "お姉ちゃん、わたしたち、ずっと一緒よ",
-          "まいお嬢さま、どうか幸せに……"
+          "「もう、私たち……」",
+          "「ああ、お嬢さま……。きっと傷は、綺麗になりますから、……」",
+          "「お嬢さま、まいお嬢さま、……明日のおやつはショートケーキを用意しています、明後日、は……」",
+          "「菜月、わたしたち、きっとまた会えるわ」",
+          "「お姉ちゃん、わたしたち、ずっと一緒よ」",
+          "「まいお嬢さま、どうか幸せに……」"
         ];
         var pageDark = document.getElementById("pageDark");
         var pageLight = document.getElementById("pageLight");
+        var pageFlower = document.getElementById("pageFlower");
         var lineEl = document.getElementById("line");
+        var hiddenExit = document.getElementById("hiddenExit");
         var readDone = false;
+
+        function markRead() {
+          readDone = true;
+          try { window.localStorage.setItem("omai-read-tenshi-no-dokuhaku", "1"); } catch (e) {}
+        }
+
+        if (hiddenExit) {
+          hiddenExit.addEventListener("click", function () {
+            markRead();
+            pageLight.hidden = true;
+            pageFlower.hidden = false;
+            window.setTimeout(function () {
+              window.location.href = "../";
+            }, 5000);
+          });
+        }
 
         function checkRead() {
           if (readDone || pageLight.hidden) return;
