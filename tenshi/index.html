@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="dark light" />
+    <link rel="icon" href="data:," />
+    <title>天使の独白</title>
+    <style>
+      * { box-sizing: border-box; }
+      html, body { margin: 0; padding: 0; height: 100%; }
+      body {
+        font-family: "Hiragino Mincho ProN", "Hiragino Mincho Pro", "Yu Mincho", "YuMincho", "MS PMincho", "MS Mincho", serif;
+        -webkit-font-smoothing: antialiased;
+        text-rendering: optimizeLegibility;
+        overflow: hidden;
+      }
+      .page { position: fixed; inset: 0; }
+      .page[hidden] { display: none; }
+
+      /* 1ページ目：黒背景・白文字、6人の最後の言葉が1文ずつ出る */
+      .page-dark {
+        background: #000;
+        color: #fff;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 24px;
+      }
+      .line {
+        margin: 0;
+        max-width: 640px;
+        font-size: 1.0625rem;
+        line-height: 2.1;
+        letter-spacing: 0.03em;
+        text-align: center;
+      }
+
+      /* 2ページ目：白背景・黒文字、柏木洋子の独白 */
+      .page-light {
+        background: #fff;
+        color: #000;
+        overflow-y: auto;
+        overscroll-behavior: contain;
+      }
+      .monologue {
+        max-width: 680px;
+        margin: 0 auto;
+        padding: calc(48px + env(safe-area-inset-top, 0px)) 24px calc(64px + env(safe-area-inset-bottom, 0px));
+        font-size: 0.9375rem;
+        line-height: 2;
+        letter-spacing: 0.02em;
+      }
+      .monologue p { margin: 0 0 1.8em; }
+      .monologue p:last-child { margin-bottom: 0; }
+    </style>
+  </head>
+  <body>
+    <section class="page page-dark" id="pageDark" aria-label="天使の独白">
+      <p class="line" id="line"></p>
+    </section>
+    <section class="page page-light" id="pageLight" aria-label="天使の独白" hidden>
+      <div class="monologue">
+        <p>こんなことに関わってしまった私は、一生これを抱えて、墓に入ったら地獄に行くんだろう。</p>
+        <p>あの子は何も悪くないのに、あの両親の元に生まれてしまったばかりにあんな最期を迎えた。</p>
+        <p>私はその日もいつもと同じように、素知らぬ顔であの子の世話をした。<br />あの子の知らない一週間を抱えて、あの子の何も知らない顔を見ながら紅茶を淹れた。角砂糖は三つ、ミルクを多めに。</p>
+        <p>この花たちの名前は一生忘れないだろう。忘れてはいけない。<br />あの子のことも、彼女たちのことも。</p>
+        <p>確かにここに生きていたひとりの少女と、6人の天使たち。<br />私は、天使になれなかった。日曜が嫌いになった。</p>
+        <p>奥さまが言った。この花たちは咲く季節がそれぞれで、管理が難しいのだと。<br />日の当たり具合や温度の調節を奥さまは毎日欠かさなかった。</p>
+        <p>「あとはあなたに任せるから、覚えてちょうだい」と言って、誰も入ることを許されなかった温室への鍵を貰った。</p>
+        <p>旦那さまは「信用出来るのはお前だけだ」と言って、奥さまと遠いところへ引っ越した。</p>
+        <p>私だけがこの屋敷に残された。私だけが全てを知っている。私だけがここから抜け出すことを許されなかった。</p>
+        <p>あの子の部屋をそのままにするのは、私のエゴだった。存在したと思っていたいから。</p>
+        <p>引き出しにしまわれた出生届を破ることも、捨てることもできなかった。<br />あの子が生まれた紛れもない証拠だったから。</p>
+        <p>誕生日と名前だけ書かれたその紙が、ここにあるはずのない、ここにあってはいけない紙だけがあの子の存在を物語っていた。</p>
+        <p>少女ひとりを救えず、目を瞑り、言いなりになって、戦うことすら出来なかった私は、あの子の天使になれなかった。</p>
+      </div>
+    </section>
+    <script>
+      (function () {
+        var lines = [
+          "もう、私たち……",
+          "ああ、お嬢さま……。きっと傷は、綺麗になりますから、……",
+          "お嬢さま、まいお嬢さま、……明日のおやつはショートケーキを用意しています、明後日、は……",
+          "菜月、わたしたち、きっとまた会えるわ",
+          "お姉ちゃん、わたしたち、ずっと一緒よ",
+          "まいお嬢さま、どうか幸せに……"
+        ];
+        var pageDark = document.getElementById("pageDark");
+        var pageLight = document.getElementById("pageLight");
+        var lineEl = document.getElementById("line");
+        var readDone = false;
+
+        function checkRead() {
+          if (readDone || pageLight.hidden) return;
+          var bottom = pageLight.scrollHeight - (pageLight.scrollTop + pageLight.clientHeight);
+          if (bottom <= 4) {
+            readDone = true;
+            try { window.localStorage.setItem("omai-read-tenshi-no-dokuhaku", "1"); } catch (e) {}
+          }
+        }
+        pageLight.addEventListener("scroll", checkRead, { passive: true });
+        window.addEventListener("resize", checkRead);
+
+        function showLightPage() {
+          pageDark.hidden = true;
+          pageLight.hidden = false;
+          pageLight.scrollTop = 0;
+          window.requestAnimationFrame(checkRead);
+        }
+
+        function typeLine(index) {
+          if (index >= lines.length) {
+            showLightPage();
+            return;
+          }
+          var text = lines[index];
+          var pos = 0;
+          lineEl.textContent = "";
+          function step() {
+            if (pos >= text.length) {
+              window.setTimeout(function () { typeLine(index + 1); }, 1000);
+              return;
+            }
+            var ch = text.charAt(pos);
+            pos += 1;
+            lineEl.textContent = text.slice(0, pos);
+            var delay = 65;
+            if (ch === "…") delay = 220;
+            else if (ch === "、") delay = 300;
+            window.setTimeout(step, delay);
+          }
+          step();
+        }
+
+        window.setTimeout(function () { typeLine(0); }, 600);
+      })();
+    </script>
+  </body>
+</html>

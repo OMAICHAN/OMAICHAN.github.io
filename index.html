@@ -1921,6 +1921,68 @@
       }
       .maid-close:focus-visible { outline: 2px solid #000; outline-offset: 2px; }
 
+      /* 「天使の独白」読了後：洋子以外の6人は黒背景・白文字になり、
+         天使名・花・花言葉が増える。洋子は白背景のまま「ミカエル」
+         だけ白文字で、なぞって選択すると浮かび上がる。 */
+      .maid-overlay.is-dark { background: #000; color: #fff; }
+      .maid-overlay.is-dark .maid-close { color: #fff; }
+      .maid-overlay.is-dark .maid-close:focus-visible { outline-color: #fff; }
+      .maid-extra { margin-top: 32px; }
+      .maid-extra[hidden] { display: none; }
+      .maid-extra p { margin: 0; }
+      .maid-angel-hidden { color: #fff; }
+      .maid-overlay .maid-angel-hidden::selection { background: #000; color: #fff; }
+
+      /* 合言葉入力窓（既存hentai-windowの雰囲気） */
+      .hentai-window.tenshi-window { width: min(320px, 88vw); }
+      .tenshi-form { display: flex; gap: 6px; margin: 0; }
+      .tenshi-input {
+        flex: 1 1 0%;
+        min-width: 0;
+        min-height: 44px;
+        padding: 8px 12px;
+        background: var(--bg-deep);
+        border: 2px solid var(--line);
+        color: var(--ink);
+        font: inherit;
+        font-size: 16px;
+        font-weight: 700;
+        text-align: center;
+      }
+      .tenshi-input:focus {
+        outline: none;
+        border-color: var(--pink-deep);
+        box-shadow: 3px 3px 0 var(--shadow);
+      }
+      .tenshi-input.is-shaking { animation: tenshi-shake 0.32s ease-in-out; }
+      @keyframes tenshi-shake {
+        0%, 100% { transform: translateX(0); }
+        25% { transform: translateX(-5px); }
+        50% { transform: translateX(5px); }
+        75% { transform: translateX(-3px); }
+      }
+      .tenshi-submit {
+        flex: none;
+        min-height: 44px;
+        padding: 6px 14px;
+        background: transparent;
+        border: 2px solid var(--line);
+        color: var(--ink);
+        font-family: "Zen Maru Gothic", sans-serif;
+        font-weight: 900;
+        font-size: 0.85rem;
+        letter-spacing: 0.14em;
+        cursor: pointer;
+      }
+      .tenshi-submit:hover, .tenshi-submit:focus-visible {
+        background: #ff3f8e;
+        border-color: #ff3f8e;
+        color: #fff;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .tenshi-input.is-shaking { animation: none; }
+      }
+
 
       /* ---------- ichigo search result（「いちご」の黒背景画面） ---------- */
       .ichigo-overlay {
@@ -2644,6 +2706,7 @@
           <figure class="gallery-item">
             <div class="gallery-img-wrap">
               <img
+                id="maidKumaImg"
                 src="assets/omai-gallery-01.jpg"
                 alt="おまいちゃんのイラスト。薄暗い部屋の椅子に座って、メイド帽をかぶったテディベアを抱きしめている。まわりにもテディベアが並んでいる。"
                 width="1205"
@@ -3086,6 +3149,17 @@
         <div class="sagashite-body" id="sagashiteBody">
           <p class="sagashite-text" id="sagashiteText"></p>
         </div>
+      </div>
+    </div>
+
+    <!-- ================= TENSHI POPUP（合言葉） ================= -->
+    <div class="hentai-overlay" id="tenshiOverlay" hidden>
+      <div class="hentai-window tenshi-window" role="dialog" aria-modal="true" aria-label="合言葉">
+        <button type="button" class="hentai-close" id="tenshiClose" aria-label="とじる">✕</button>
+        <form class="tenshi-form" id="tenshiForm">
+          <input class="tenshi-input" id="tenshiInput" type="text" aria-label="合言葉" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go" />
+          <button type="submit" class="tenshi-submit">ひらく</button>
+        </form>
       </div>
     </div>
 
@@ -4404,6 +4478,10 @@
         <p id="maidFacility"></p>
         <p id="maidDay"></p>
         <p id="maidYears"></p>
+        <div class="maid-extra" id="maidExtra" hidden>
+          <p id="maidAngel"></p>
+          <p id="maidFlower"></p>
+        </div>
       </div>
     </div>
 
@@ -4772,13 +4850,13 @@
           /* 「メイド」の白背景画面。柏木洋子から順に並び、
              名前を押すとその人の記録だけが出る。×かEscapeで戻る。 */
           var maids = [
-            { name: "柏木洋子", age: "25歳", origin: "出身：山梨県", facility: "出身施設：梨木原養護施設", day: "担当：日曜", years: "勤続：8年目" },
-            { name: "長谷川綾", age: "23歳", origin: "出身：神奈川県", facility: "出身施設：汐風台養護施設", day: "担当：月曜", years: "勤続：6年目" },
-            { name: "木村千夏", age: "24歳", origin: "出身：埼玉県", facility: "出身施設：若草原養護施設", day: "担当：火曜", years: "勤続：7年目" },
-            { name: "小川咲良", age: "20歳", origin: "出身：長野県", facility: "出身施設：霧ヶ原養護施設", day: "担当：水曜", years: "勤続：6年目" },
-            { name: "今井葉月", age: "18歳", origin: "出身：静岡県", facility: "出身施設：松並浜養護施設", day: "担当：木曜", years: "勤続：4年目" },
-            { name: "今井菜月", age: "18歳", origin: "出身：静岡県", facility: "出身施設：松並浜養護施設", day: "担当：金曜", years: "勤続：4年目" },
-            { name: "松本詩織", age: "19歳", origin: "出身：東京都", facility: "出身施設：緑野台養護施設", day: "担当：土曜", years: "勤続：5年目" }
+            { name: "柏木洋子", age: "25歳", origin: "出身：山梨県", facility: "出身施設：梨木原養護施設", day: "担当：日曜", years: "勤続：8年目", angel: "ミカエル", flower: "" },
+            { name: "長谷川綾", age: "23歳", origin: "出身：神奈川県", facility: "出身施設：汐風台養護施設", day: "担当：月曜", years: "勤続：6年目", angel: "ガブリエル", flower: "ベラドンナ「沈黙」" },
+            { name: "木村千夏", age: "24歳", origin: "出身：埼玉県", facility: "出身施設：若草原養護施設", day: "担当：火曜", years: "勤続：7年目", angel: "ラファエル", flower: "アセビ「献身」" },
+            { name: "小川咲良", age: "20歳", origin: "出身：長野県", facility: "出身施設：霧ヶ原養護施設", day: "担当：水曜", years: "勤続：6年目", angel: "ウリエル", flower: "ラナンキュラス「晴れやかな魅力」" },
+            { name: "今井葉月", age: "18歳", origin: "出身：静岡県", facility: "出身施設：松並浜養護施設", day: "担当：木曜", years: "勤続：4年目", angel: "サリエル", flower: "スズラン「再び幸せが訪れる」" },
+            { name: "今井菜月", age: "18歳", origin: "出身：静岡県", facility: "出身施設：松並浜養護施設", day: "担当：金曜", years: "勤続：4年目", angel: "ラグエル", flower: "スズラン「再び幸せが訪れる」" },
+            { name: "松本詩織", age: "19歳", origin: "出身：東京都", facility: "出身施設：緑野台養護施設", day: "担当：土曜", years: "勤続：5年目", angel: "レミエル", flower: "イヌサフラン「私の最良の日々は過ぎ去った」" }
           ];
           var maidOverlay = document.getElementById("maidOverlay");
           var maidClose = document.getElementById("maidClose");
@@ -4788,6 +4866,9 @@
           var maidFacility = document.getElementById("maidFacility");
           var maidDay = document.getElementById("maidDay");
           var maidYears = document.getElementById("maidYears");
+          var maidExtra = document.getElementById("maidExtra");
+          var maidAngel = document.getElementById("maidAngel");
+          var maidFlower = document.getElementById("maidFlower");
           if (maidOverlay && maidClose && maidName && maidAge && maidOrigin && maidFacility && maidDay && maidYears) {
             var lastMaidBtn = null;
             function openMaid(btn) {
@@ -4800,6 +4881,20 @@
               maidFacility.textContent = maid.facility;
               maidDay.textContent = maid.day;
               maidYears.textContent = maid.years;
+              /* 「天使の独白」を読み終わったあとだけ、洋子以外の6人は
+                 黒背景・白文字になり天使名・花・花言葉が増える。
+                 洋子は白背景のまま「ミカエル」だけ白文字で置く。 */
+              var tenshiRead = false;
+              try { tenshiRead = window.localStorage.getItem("omai-read-tenshi-no-dokuhaku") === "1"; } catch (err) {}
+              var isYoko = maid.name === "柏木洋子";
+              maidOverlay.classList.toggle("is-dark", tenshiRead && !isYoko);
+              if (maidExtra && maidAngel && maidFlower) {
+                maidExtra.hidden = !tenshiRead;
+                maidAngel.textContent = tenshiRead ? (maid.angel || "") : "";
+                maidAngel.className = isYoko ? "maid-angel-hidden" : "";
+                maidFlower.textContent = tenshiRead ? (maid.flower || "") : "";
+                maidFlower.hidden = !maid.flower;
+              }
               maidOverlay.hidden = false;
               maidOverlay.scrollTop = 0;
               /* 全画面表示にしたうえでキーボードを閉じ、×へ移す。
@@ -5018,6 +5113,56 @@
           }
         })();
 
+    </script>
+    <script>
+      (function () {
+        /* 「天使の独白」の入口。あとがきまで読み終わった人だけ、
+           ギャラリー1枚目のメイドくまちゃんをタップすると
+           合言葉入力窓が開く。未読了では何も起きない。 */
+        var img = document.getElementById("maidKumaImg");
+        var overlay = document.getElementById("tenshiOverlay");
+        var closeBtn = document.getElementById("tenshiClose");
+        var form = document.getElementById("tenshiForm");
+        var input = document.getElementById("tenshiInput");
+        if (!img || !overlay || !closeBtn || !form || !input) return;
+        function arigatouRead() {
+          try { return window.localStorage.getItem("omai-read-arigatou") === "1"; }
+          catch (e) { return false; }
+        }
+        function openWindow() {
+          overlay.hidden = false;
+          input.value = "";
+          input.classList.remove("is-shaking");
+          window.setTimeout(function () { input.focus(); }, 60);
+        }
+        function closeWindow() {
+          overlay.hidden = true;
+          input.value = "";
+          input.blur();
+        }
+        img.addEventListener("click", function () {
+          if (!arigatouRead()) return;
+          openWindow();
+        });
+        closeBtn.addEventListener("click", closeWindow);
+        overlay.addEventListener("click", function (e) {
+          if (e.target === overlay) closeWindow();
+        });
+        document.addEventListener("keydown", function (e) {
+          if (e.key === "Escape" && !overlay.hidden) closeWindow();
+        });
+        form.addEventListener("submit", function (e) {
+          e.preventDefault();
+          var word = input.value.trim();
+          if (word === "メイド" || word === "めいど") {
+            window.location.href = "tenshi/";
+            return;
+          }
+          input.classList.remove("is-shaking");
+          void input.offsetWidth;
+          input.classList.add("is-shaking");
+        });
+      })();
     </script>
   </body>
 </html>
