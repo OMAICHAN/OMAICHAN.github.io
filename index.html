@@ -4447,8 +4447,12 @@
             return false;
           }
         }
+        function isTopPage() {
+          var h = window.location.hash;
+          return h !== "#shiryo" && h !== "#iroiro" && h !== "#settei" && h !== "#himitsu" && h !== "#himitsu-page";
+        }
         function update() {
-          if (!hasSeen()) {
+          if (!hasSeen() || !isTopPage()) {
             foot.hidden = true;
             return;
           }
@@ -4473,6 +4477,7 @@
         window.addEventListener("pageshow", update);
         window.addEventListener("focus", update);
         window.addEventListener("storage", update);
+        window.addEventListener("hashchange", update);
         update();
       })();
     </script>
