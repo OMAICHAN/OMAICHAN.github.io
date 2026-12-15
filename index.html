@@ -5164,8 +5164,14 @@
           input.value = "";
           input.blur();
         }
-        img.addEventListener("click", function () {
+        img.addEventListener("click", function (e) {
           if (!arigatouRead()) return;
+          /* 判定は画像全体ではなく、抱えられているくまちゃんの部分だけ
+             （画像に対して横39.5%〜71%、縦36.5%〜70.2%）。 */
+          var rect = img.getBoundingClientRect();
+          var x = (e.clientX - rect.left) / rect.width;
+          var y = (e.clientY - rect.top) / rect.height;
+          if (x < 0.395 || x > 0.71 || y < 0.365 || y > 0.702) return;
           openWindow();
         });
         overlay.addEventListener("click", function (e) {
