@@ -4815,7 +4815,16 @@
             var maidBtns = maidList.querySelectorAll("[data-maid-index]");
             for (var mi = 0; mi < maidBtns.length; mi++) {
               (function (btn) {
-                bindSearchResultButton(btn, function () { openMaid(btn); });
+                /* メイドの名前ボタンだけは、いちご対策のpointerdown実行を
+                   使わず、対策前の通常のclick判定に戻す（実機で最初の
+                   タップの判定が大きくずれるため）。検索ボタン・候補・
+                   「いちご」・「唯什まいについて」はpointerdown実行のまま。
+                   clickがメニュー外クリック判定へ伝播して裏のMENUを
+                   閉じないよう、ここで止める。 */
+                btn.addEventListener("click", function (e) {
+                  e.stopPropagation();
+                  openMaid(btn);
+                });
               })(maidBtns[mi]);
             }
             /* ×もpointerdownで実行する。戻ったときMENUと検索結果が
