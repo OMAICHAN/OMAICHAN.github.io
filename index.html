@@ -3176,7 +3176,6 @@
     <!-- ================= TENSHI POPUP（合言葉） ================= -->
     <div class="hentai-overlay" id="tenshiOverlay" hidden>
       <div class="hentai-window tenshi-window" role="dialog" aria-modal="true" aria-label="合言葉">
-        <button type="button" class="hentai-close" id="tenshiClose" aria-label="とじる">✕</button>
         <form class="tenshi-form" id="tenshiForm">
           <input class="tenshi-input" id="tenshiInput" type="text" aria-label="合言葉" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go" />
           <button type="submit" class="tenshi-submit">ひらく</button>
@@ -5147,10 +5146,9 @@
            合言葉入力窓が開く。未読了では何も起きない。 */
         var img = document.getElementById("maidKumaImg");
         var overlay = document.getElementById("tenshiOverlay");
-        var closeBtn = document.getElementById("tenshiClose");
         var form = document.getElementById("tenshiForm");
         var input = document.getElementById("tenshiInput");
-        if (!img || !overlay || !closeBtn || !form || !input) return;
+        if (!img || !overlay || !form || !input) return;
         function arigatouRead() {
           try { return window.localStorage.getItem("omai-read-arigatou") === "1"; }
           catch (e) { return false; }
@@ -5170,7 +5168,6 @@
           if (!arigatouRead()) return;
           openWindow();
         });
-        closeBtn.addEventListener("click", closeWindow);
         overlay.addEventListener("click", function (e) {
           if (e.target === overlay) closeWindow();
         });
