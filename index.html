@@ -4812,17 +4812,69 @@
               maidOverlay.hidden = true;
               if (document.activeElement !== input && lastMaidBtn) lastMaidBtn.focus();
             }
+            /* メイドの名前ボタンは、clickの宛先で開く人を決めない。
+               実機Safariでは、キーボードを閉じた状態で「柏木洋子」を
+               押しても、タップ中の画面ずれでclickが約3行下の
+               「小川咲良」に届いてしまうことがある（名前と
+               data-maid-indexとmaids配列の対応自体は正しい）。
+               そこで指が触れた瞬間（pointerdown）に押したボタンを
+               記録し、指を離したとき（pointerup）に記録したボタンの
+               人の記録を開く。pointerupはdocumentで拾うので、画面が
+               ずれて指を離す位置が別の名前やメニュー外になっても、
+               記録した人が開く。あとから届くclickは宛先がずれていても
+               開かないよう、lastResultTapの飲み込みで止める。
+               スクロール操作と区別するため、pointerdownから10pxより
+               大きく動いた場合とpointercancelの場合は開かない。
+               キーボード操作（Enter／Space→click、detailが0）では
+               従来どおりその人の記録が開く。検索ボタン・候補・
+               「いちご」・「唯什まいについて」はpointerdown実行のまま。 */
+            var maidTap = null;
+            var maidSuppressClickUntil = 0;
+            document.addEventListener("pointermove", function (e) {
+              if (!maidTap || e.pointerId !== maidTap.id || maidTap.moved) return;
+              var dx = e.clientX - maidTap.x;
+              var dy = e.clientY - maidTap.y;
+              if (dx * dx + dy * dy > 100) maidTap.moved = true;
+            }, true);
+            document.addEventListener("pointerup", function (e) {
+              if (!maidTap || e.pointerId !== maidTap.id) return;
+              var tap = maidTap;
+              maidTap = null;
+              /* 動かして離した場合も、ずれclickや戻ってきたclickで
+                 開かないよう、直後のclickを1回だけ飲み込む。 */
+              lastResultTap = { at: Date.now() };
+              window.lastSearchResultTapAt = Date.now();
+              maidSuppressClickUntil = Date.now() + 1200;
+              if (tap.moved || maidList.hidden) return;
+              openMaid(tap.btn);
+            }, true);
+            document.addEventListener("pointercancel", function (e) {
+              if (maidTap && e.pointerId === maidTap.id) maidTap = null;
+            }, true);
             var maidBtns = maidList.querySelectorAll("[data-maid-index]");
             for (var mi = 0; mi < maidBtns.length; mi++) {
               (function (btn) {
-                /* メイドの名前ボタンだけは、いちご対策のpointerdown実行を
-                   使わず、対策前の通常のclick判定に戻す（実機で最初の
-                   タップの判定が大きくずれるため）。検索ボタン・候補・
-                   「いちご」・「唯什まいについて」はpointerdown実行のまま。
-                   clickがメニュー外クリック判定へ伝播して裏のMENUを
-                   閉じないよう、ここで止める。 */
+                btn.addEventListener("pointerdown", function (e) {
+                  if (!e.isPrimary || (e.pointerType === "mouse" && e.button !== 0)) return;
+                  /* フォーカスが移ってキーボードや画面が動く前に
+                     押したボタンを記録する。キーボードは記録画面を
+                     開く瞬間（openMaid内）まで閉じない。 */
+                  e.preventDefault();
+                  e.stopPropagation();
+                  maidTap = { btn: btn, id: e.pointerId, x: e.clientX, y: e.clientY, moved: false };
+                });
+                btn.addEventListener("keydown", function (e) {
+                  /* キーボードで押した分は、直前のタップのガードで
+                     無効にしない。 */
+                  if (e.key === "Enter" || e.key === " ") maidSuppressClickUntil = 0;
+                });
                 btn.addEventListener("click", function (e) {
                   e.stopPropagation();
+                  /* タップの分はpointerupで開き済み（または動かした
+                     ため開かないと決めた分）なので、宛先がずれていても
+                     clickでは開かない。キーボード操作のclick
+                     （detailが0）は従来どおり開く。 */
+                  if (e.detail !== 0 && Date.now() < maidSuppressClickUntil) return;
                   openMaid(btn);
                 });
               })(maidBtns[mi]);
